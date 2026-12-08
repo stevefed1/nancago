@@ -37,8 +37,8 @@ edition. The `.lean` files are the source, and they are what Lean verifies.**
 
 ### Serge Lang, *Complex Analysis* (GTM 103, 4th ed.)
 - **Chapter I. Complex Numbers and Functions**
-  - [§1 Definition](book/Lang/ComplexAnalysis/Ch01/S01_Definition.md): $\mathbb C$ as
-    $\mathbb R^2$, conjugation, the absolute value, and the triangle inequality proved Lang's way.
+  - [§1 Definition](book/Lang/ComplexAnalysis/Ch01/S01_Definition.md): $`\mathbb C`$ as
+    $`\mathbb R^2`$, conjugation, the absolute value, and the triangle inequality proved Lang's way.
 
 ### Serge Lang, *Algebra* (GTM 211)
 - *Not started.*

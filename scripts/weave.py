@@ -51,13 +51,29 @@ def clean_prose(body: str) -> str:
     return (first.strip() + "\n" + textwrap.dedent(rest)).strip()
 
 
+PROSE_TOKEN = re.compile(
+    r"(?P<keep>```.*?```|`[^`\n]*`|\$\$.*?\$\$)"  # fences, code spans, display math
+    r"|\$(?P<math>[^$\n]+?)\$",                     # inline math
+    re.S,
+)
+
+
+def github_math(prose: str) -> str:
+    """Rewrite inline `$x$` as GitHub's `$`x`$`, which renders even when adjacent to
+    other characters ("$A$", ($B$), …), where plain `$…$` silently fails.
+    Sources keep plain `$…$` so doc-gen4 also renders them."""
+    return PROSE_TOKEN.sub(
+        lambda m: m["keep"] if m["keep"] else f"$`{m['math']}`$", prose
+    )
+
+
 def chunks(text: str):
     """Yield ("prose" | "code", content) in source order."""
     pos = 0
     while (m := DOC_OPEN.search(text, pos)) is not None:
         yield "code", text[pos : m.start()]
         end = find_comment_end(text, m.end())
-        yield "prose", clean_prose(text[m.end() : end - 2])
+        yield "prose", github_math(clean_prose(text[m.end() : end - 2]))
         pos = end
     yield "code", text[pos:]
 

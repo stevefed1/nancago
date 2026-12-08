@@ -21,8 +21,10 @@
 - `/-! … -/` comments become prose; `/-- … -/` docstrings become prose just above their
   declaration; everything else becomes a ```lean block. Plain `--` and `/- -/` comments stay
   inside the code.
-- Write math as `$…$` and `$$…$$` (GitHub renders it). Inside tables, write $|z|$ as
-  `\lvert z\rvert`, because a bare `|` breaks the table.
+- In `.lean` sources, write math as plain `$…$` and `$$…$$` (doc-gen4's syntax). The weaver
+  rewrites inline `$x$` to GitHub's ``$`x`$``, because GitHub's plain `$…$` fails next to
+  other characters (`"$A$"`, `($B$)`). In **hand-written** `.md` files, write ``$`x`$``
+  directly. Inside tables, write $|z|$ as `\lvert z\rvert`, because a bare `|` breaks the table.
 - Links between chapters point at the woven `.md` files, relative to `book/`.
 - When adding a chapter, import it in `Nancago.lean` and link it from the README's "The book".
 

@@ -15,7 +15,7 @@ when it is a program?**
 2. Dependent types: quantifiers as functions and pairs
 3. Tactics: writing proofs interactively
 4. Typeclasses and the algebraic hierarchy
-5. Coercions: $\mathbb N \subset \mathbb Z \subset \mathbb Q \subset \mathbb R \subset \mathbb C$
+5. Coercions: $`\mathbb N \subset \mathbb Z \subset \mathbb Q \subset \mathbb R \subset \mathbb C`$
 6. Total functions and junk values
 7. Sets, subtypes and structures
 8. Filters: how Mathlib says "limit"
@@ -38,13 +38,13 @@ open Filter Topology Polynomial
 
 In Haskell, `const :: a -> b -> a` is a program. Under the Curry–Howard
 correspondence, the *type* `a -> b -> a` can be read as the proposition
-"$A$ implies ($B$ implies $A$)", and `const` as its proof.
+"$`A`$ implies ($`B`$ implies $`A`$)", and `const` as its proof.
 
 Haskell only lets you squint at this. Lean builds it in. There is a type `Prop` of
 propositions; each `p : Prop` is itself a type, and a *proof* of `p` is a term `h : p`.
 A `theorem` is a definition whose type happens to be a proposition.
 
-"$A \Rightarrow (B \Rightarrow A)$", proved by Haskell's `const`.
+"$`A \Rightarrow (B \Rightarrow A)`$", proved by Haskell's `const`.
 
 ```lean
 theorem const_proof (A B : Prop) : A → B → A := fun a _ => a
@@ -78,10 +78,10 @@ example (p : Prop) (h₁ h₂ : p) : h₁ = h₂ := rfl
 Haskell's types can mention other types; Lean's types can mention *values*. That
 one extra freedom is what lets types express mathematics.
 
-* A proof of $\forall n, P(n)$ is a **function** that takes `n` and returns a proof of
+* A proof of $`\forall n, P(n)`$ is a **function** that takes `n` and returns a proof of
   `P n`. The *type* of the output depends on the *value* of the input. This is a
   dependent function type, written `(n : ℕ) → P n` or `∀ n, P n`.
-* A proof of $\exists x, P(x)$ is a **pair**: a witness and a proof about it.
+* A proof of $`\exists x, P(x)`$ is a **pair**: a witness and a proof about it.
 * Equality `a = b` is itself a type. `rfl` inhabits `a = a`, and Lean accepts `rfl` for
   `a = b` whenever `a` and `b` compute to the same thing.
 
@@ -92,7 +92,7 @@ example : ∃ n : ℕ, n * n = 49 := ⟨7, rfl⟩
 ```
 
 Induction is structural recursion: a proof of `P (n + 1)` may call the proof of `P n`.
-Here is $2 \sum_{i=0}^{n} i = n(n+1)$, written as a recursive function:
+Here is $`2 \sum_{i=0}^{n} i = n(n+1)`$, written as a recursive function:
 
 ```lean
 theorem gauss : ∀ n : ℕ, 2 * (∑ i ∈ Finset.range (n + 1), i) = n * (n + 1)
@@ -128,7 +128,7 @@ The tactics you will meet most often:
 
 Here is a small proof written the way a textbook would write it:
 
-If $x^2 = 4$ and $x > 0$ then $x = 2$.
+If $`x^2 = 4`$ and $`x > 0`$ then $`x = 2`$.
 
 ```lean
 example (x : ℝ) (hsq : x ^ 2 = 4) (hpos : 0 < x) : x = 2 := by
@@ -163,9 +163,9 @@ generality.** Liouville's theorem is not about `ℂ → ℂ`. It is about
 version is the special case `E = F = ℂ`, which is why so many of our "bridge" files
 start by specialising a Mathlib statement.
 
-## 5. Coercions: $\mathbb N \subset \mathbb Z \subset \mathbb Q \subset \mathbb R \subset \mathbb C$
+## 5. Coercions: $`\mathbb N \subset \mathbb Z \subset \mathbb Q \subset \mathbb R \subset \mathbb C`$
 
-On paper, $\mathbb N \subset \mathbb R$. In Lean, `ℕ` and `ℝ` are different types, and
+On paper, $`\mathbb N \subset \mathbb R`$. In Lean, `ℕ` and `ℝ` are different types, and
 `(n : ℝ)` means "the image of `n` under the canonical map `ℕ → ℝ`". Lean inserts these
 casts automatically and displays them as `↑n`. The tactics `push_cast`, `norm_cast` and
 `exact_mod_cast` move casts around so you rarely have to think about them.
@@ -178,8 +178,8 @@ example (a b : ℕ) : ((a + b : ℕ) : ℂ) = (a : ℂ) + (b : ℂ) := by push_c
 
 ## 6. Total functions and junk values
 
-Every Lean function is total. So what is $1/0$? Mathlib's answer: **it is $0$**. Likewise
-$\sqrt{-1} = 0$ in `ℝ`, and natural-number subtraction truncates: $3 - 5 = 0$.
+Every Lean function is total. So what is $`1/0`$? Mathlib's answer: **it is $`0`$**. Likewise
+$`\sqrt{-1} = 0`$ in `ℝ`, and natural-number subtraction truncates: $`3 - 5 = 0`$.
 
 ```lean
 example : (1 : ℝ) / 0 = 0 := div_zero 1
@@ -212,7 +212,7 @@ A set of `α`s is just a predicate: `Set α` is defined as `α → Prop`, and me
 *subtype* `{x : α // p x}` packages an element with a proof about it. That is how you get
 "the type of points of the unit disc".
 
-Structures are records. Lang defines $\mathbb C$ as $\mathbb R^2$ with a special
+Structures are records. Lang defines $`\mathbb C`$ as $`\mathbb R^2`$ with a special
 multiplication, and so does Mathlib: `ℂ` is the structure `Complex` with fields
 `re : ℝ` and `im : ℝ`.
 
@@ -228,12 +228,12 @@ Lang's basic vocabulary translates as follows.
 
 | Lang | Mathlib |
 |---|---|
-| $U$ open | `IsOpen U` |
-| $U$ connected | `IsConnected U` (or `IsPreconnected`) |
-| $f$ holomorphic on $U$ | `DifferentiableOn ℂ f U` |
-| $f$ analytic at $z_0$ | `AnalyticAt ℂ f z₀` |
-| $f$ entire | `Differentiable ℂ f` |
-| $f'(z)$ | `deriv f z` |
+| $`U`$ open | `IsOpen U` |
+| $`U`$ connected | `IsConnected U` (or `IsPreconnected`) |
+| $`f`$ holomorphic on $`U`$ | `DifferentiableOn ℂ f U` |
+| $`f`$ analytic at $`z_0`$ | `AnalyticAt ℂ f z₀` |
+| $`f`$ entire | `Differentiable ℂ f` |
+| $`f'(z)`$ | `deriv f z` |
 
 On an open set, holomorphic and analytic agree. This is a deep theorem (Lang's
 Chapter II–III) that Mathlib proves via Cauchy's integral formula:
@@ -247,23 +247,23 @@ example (f : ℂ → ℂ) (U : Set ℂ) (hf : DifferentiableOn ℂ f U) (hU : Is
 ## 8. Filters: how Mathlib says "limit"
 
 This is the idea that most surprises newcomers. Lang has many notions of limit:
-$\lim_{z\to a}$, $\lim_{n\to\infty}$, $\lim_{|z|\to\infty}$, limits from the right,
-limits along a set, and so on. Each needs its own $\varepsilon$–$\delta$ definition and
+$`\lim_{z\to a}`$, $`\lim_{n\to\infty}`$, $`\lim_{|z|\to\infty}`$, limits from the right,
+limits along a set, and so on. Each needs its own $`\varepsilon`$–$`\delta`$ definition and
 its own copy of every theorem. Mathlib replaces all of them with one notion.
 
-A **filter** on $X$ is a collection of "large" subsets of $X$: closed under supersets and
+A **filter** on $`X`$ is a collection of "large" subsets of $`X`$: closed under supersets and
 finite intersections. Each kind of limit is a filter:
 
 | filter | its large sets | meaning |
 |---|---|---|
-| `𝓝 a` | sets containing a neighbourhood of $a$ | "$x$ near $a$" |
-| `atTop` (on `ℕ`) | sets containing some tail $\{n \ge N\}$ | "$n \to \infty$" |
-| `cocompact ℂ` | complements of compact sets | "$\lvert z\rvert \to \infty$" |
-| `𝓝[≠] a` | punctured neighbourhoods | "$x \to a$, $x \ne a$" |
+| `𝓝 a` | sets containing a neighbourhood of $`a`$ | "$`x`$ near $`a`$" |
+| `atTop` (on `ℕ`) | sets containing some tail $`\{n \ge N\}`$ | "$`n \to \infty`$" |
+| `cocompact ℂ` | complements of compact sets | "$`\lvert z\rvert \to \infty`$" |
+| `𝓝[≠] a` | punctured neighbourhoods | "$`x \to a`$, $`x \ne a`$" |
 
-Then **`Tendsto f l₁ l₂`** means: *the preimage of every $l_2$-large set is
-$l_1$-large*. "$f(x) \to b$ as $x \to a$" is `Tendsto f (𝓝 a) (𝓝 b)`.
-"$|f(z)| \to \infty$ as $|z|\to\infty$" is `Tendsto (‖f ·‖) (cocompact ℂ) atTop`. One
+Then **`Tendsto f l₁ l₂`** means: *the preimage of every $`l_2`$-large set is
+$`l_1`$-large*. "$`f(x) \to b`$ as $`x \to a`$" is `Tendsto f (𝓝 a) (𝓝 b)`.
+"$`|f(z)| \to \infty`$ as $`|z|\to\infty`$" is `Tendsto (‖f ·‖) (cocompact ℂ) atTop`. One
 definition and one composition lemma (`Tendsto.comp`) cover every case.
 
 Mathlib proves that the filter definition unfolds to the familiar one:
@@ -277,8 +277,8 @@ example : Tendsto (fun n : ℕ => 1 / (n : ℝ)) atTop (𝓝 0) :=
   tendsto_one_div_atTop_nhds_zero_nat
 ```
 
-A companion notion: `∀ᶠ x in l, P x` ("eventually, for $x$ along $l$, $P(x)$") means
-$\{x \mid P(x)\}$ is $l$-large. "For all $z$ sufficiently close to $z_0$" is
+A companion notion: `∀ᶠ x in l, P x` ("eventually, for $`x`$ along $`l`$, $`P(x)`$") means
+$`\{x \mid P(x)\}`$ is $`l`$-large. "For all $`z`$ sufficiently close to $`z_0`$" is
 `∀ᶠ z in 𝓝 z₀, …`, and Lang uses that phrase constantly.
 
 (For Haskell readers: `Filter` is a monad, and `Tendsto` is monotonicity of `map`.)
@@ -319,9 +319,9 @@ textbook proof:
 
 **Fundamental Theorem of Algebra.** A non-constant complex polynomial has a root.
 
-*Proof (Lang).* Suppose $f$ has no root. Then $g = 1/f$ is entire. Since
-$|f(z)| \to \infty$ as $|z| \to \infty$, we get $g(z) \to 0$, so $g$ is bounded and by
-Liouville's theorem constant, hence $g \equiv 0$. But $g(z) = 1/f(z)$ is never $0$.
+*Proof (Lang).* Suppose $`f`$ has no root. Then $`g = 1/f`$ is entire. Since
+$`|f(z)| \to \infty`$ as $`|z| \to \infty`$, we get $`g(z) \to 0`$, so $`g`$ is bounded and by
+Liouville's theorem constant, hence $`g \equiv 0`$. But $`g(z) = 1/f(z)`$ is never $`0`$.
 
 ```lean
 theorem fta (f : ℂ[X]) (hf : 0 < f.degree) : ∃ z : ℂ, f.IsRoot z := by
@@ -359,9 +359,9 @@ Some things to notice:
 
 ## 11. Finding your way around Mathlib
 
-* **Names are predictable.** A name spells out the statement: `mul_comm` is $ab = ba$,
-  `Complex.norm_conj` is $\lvert\bar z\rvert = \lvert z\rvert$, and `lt_of_le_of_lt` is
-  "$a < c$ from $a \le b$ and $b < c$". `_of_` separates the conclusion from the
+* **Names are predictable.** A name spells out the statement: `mul_comm` is $`ab = ba`$,
+  `Complex.norm_conj` is $`\lvert\bar z\rvert = \lvert z\rvert`$, and `lt_of_le_of_lt` is
+  "$`a < c`$ from $`a \le b`$ and $`b < c`$". `_of_` separates the conclusion from the
   hypotheses, and `_iff` marks an equivalence (`mul_eq_zero : a * b = 0 ↔ a = 0 ∨ b = 0`). See the
   [naming conventions](https://leanprover-community.github.io/contribute/naming.html).
 * **Search tactics:** `exact?` and `apply?` search the library for a lemma that fits the

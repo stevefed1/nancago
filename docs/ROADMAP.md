@@ -21,7 +21,7 @@ Chapters I–III have been surveyed against Mathlib, with every name checked:
 | Ch. | Title (Lang) | Mathlib coverage |
 |-----|---|---|
 | I   | Complex Numbers and Functions | **Surveyed.** Full, except classical Cauchy–Riemann and oriented angles (formulated differently). |
-| II  | Power Series | **Surveyed.** Mostly full. Formal and convergent series are not linked; local normal form $h^m$ missing. |
+| II  | Power Series | **Surveyed.** Mostly full. Formal and convergent series are not linked; local normal form $`h^m`$ missing. |
 | III | Cauchy's Theorem, First Part | **Surveyed.** Local theory full (Goursat, disc primitives, Cauchy formula, Liouville). General path integrals, the continuous-homotopy Cauchy theorem, and global primitives are **missing**. |
 | IV  | Winding Numbers and Cauchy's Theorem | Guess: **missing** (no winding number in Mathlib). |
 | V   | Applications of Cauchy's Integral Formula | Guess: partial (`RemovableSingularity`, `LocallyUniformLimit`). |
