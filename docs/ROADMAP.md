@@ -3,7 +3,8 @@
 ## Phase 0: Foundations (now)
 
 - [x] Lake project depending on Mathlib; first chapter file builds.
-- [ ] **Lean-for-mathematicians orientation** (`docs/LeanPrimer.md`): how types, `Prop`,
+- [x] Literate format: `.lean` sources woven to `book/*.md` by `scripts/weave.py`.
+- [x] **Lean primer** ([`book/Primer.md`](../book/Primer.md)): how types, `Prop`,
       typeclasses, coercions, and filters encode ordinary mathematics, written for a
       Haskell programmer.
 - [ ] **Mathlib map**: a guided tour of Mathlib's directory structure aligned with

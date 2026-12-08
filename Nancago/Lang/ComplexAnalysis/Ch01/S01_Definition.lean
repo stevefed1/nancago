@@ -3,80 +3,86 @@ import Mathlib
 /-!
 # Lang, *Complex Analysis*, Chapter I, §1: Definition
 
-Lang opens by defining `ℂ` as `ℝ²` with the multiplication
-`(a, b)(a', b') = (aa' - bb', ab' + a'b)`, then develops the
-absolute value `|z| = √(z z̄)` and its basic properties.
+Lang opens by defining $\mathbb C$ as $\mathbb R^2$ with the multiplication
+$$(a, b)(a', b') = (aa' - bb',\; ab' + a'b),$$
+then develops the conjugate $\bar z$ and the absolute value $\lvert z\rvert = \sqrt{z \bar z}$.
 
 ## How this file is organised
 
 Every file in `Nancago/Lang` follows the same three-part pattern:
 
-1. **Lang's statement**: quoted or paraphrased, with page reference.
-2. **Mathlib's version**: the name Mathlib uses (so you can `#check` it and
-   jump to the source), plus any notational gap between Lang and Mathlib.
-3. **A proof for humans**: either our own proof, written to mirror Lang's
-   argument step by step, or an explanation of how Mathlib's proof works.
+1. **Lang's statement**: quoted or paraphrased, with a section reference.
+2. **Mathlib's version**: the name Mathlib uses (so you can `#check` it and jump to the
+   source), plus any notational gap between Lang and Mathlib.
+3. **A proof for humans**: either our own proof, mirroring Lang's argument step by step,
+   or an explanation of how Mathlib's proof works.
 
 ## Notation bridge (Lang → Mathlib)
 
-| Lang         | Mathlib            | Notes                                         |
-|--------------|--------------------|-----------------------------------------------|
-| `|z|`        | `‖z‖`              | Mathlib uses the general *norm* on ℂ.         |
-| `z̄`          | `conj z` / `starRingEnd ℂ z` | needs `open ComplexConjugate`.     |
-| `Re z`       | `z.re`             |                                               |
-| `i`          | `Complex.I`        |                                               |
+| Lang | Mathlib | Notes |
+|---|---|---|
+| $\lvert z\rvert$ | `‖z‖` | Mathlib uses the general *norm* on `ℂ`. |
+| $\lvert z\rvert^2 = z\bar z$ | `Complex.normSq z` | a polynomial in `re`, `im`: no square root. |
+| $\bar z$ | `conj z` | needs `open ComplexConjugate`; displays as `(starRingEnd ℂ) z`. |
+| $\operatorname{Re} z$, $\operatorname{Im} z$ | `z.re`, `z.im` | |
+| $i$ | `Complex.I` | |
 -/
 
 namespace Nancago.Lang.ComplexAnalysis.Ch01
 
 open Complex ComplexConjugate
 
-/-! ## `ℂ` really is `ℝ²` with Lang's multiplication -/
+/-! ## $\mathbb C$ really is $\mathbb R^2$ with Lang's multiplication
 
-/-- Lang's definition of multiplication, componentwise. In Mathlib this holds
-construction: `simp` unfolds `Complex.mul_re`/`mul_im`, then `ring` finishes. -/
+In Mathlib, `ℂ` is a structure with two real fields `re` and `im`, so `⟨a, b⟩ : ℂ` is
+$a + bi$. Lang's formula for multiplication is then a theorem about components. -/
+
+/-- Lang's multiplication rule. `Complex.ext` reduces an equation in `ℂ` to equations of
+real and imaginary parts; `simp` computes those parts, and `ring` finishes. -/
 theorem mul_def (a b a' b' : ℝ) :
     (⟨a, b⟩ : ℂ) * ⟨a', b'⟩ = ⟨a * a' - b * b', a * b' + a' * b⟩ := by
   apply Complex.ext
   all_goals simp
   ring
 
-/-- `i² = -1`. -/
+/-- $i^2 = -1$. -/
 example : I ^ 2 = -1 := I_sq
 
 /-! ## The absolute value -/
 
-/-- **Lang, p. 3**: `|zw| = |z||w|`.  Mathlib: `Complex.norm_mul`. -/
+/-- $\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert$. Mathlib: `Complex.norm_mul`. -/
 example (z w : ℂ) : ‖z * w‖ = ‖z‖ * ‖w‖ := Complex.norm_mul z w
 
-/-- **Lang, p. 3**: `z z̄ = |z|²`.  Mathlib: `Complex.mul_conj`, which states it
-with the coercion `((normSq z : ℝ) : ℂ)`. -/
+/-- $z\bar z = \lvert z\rvert^2$. Mathlib: `Complex.mul_conj`, which states it with the
+coercion of `normSq z : ℝ` into `ℂ`. -/
 example (z : ℂ) : z * conj z = (‖z‖ ^ 2 : ℝ) := by
   rw [mul_conj, normSq_eq_norm_sq]
 
-/-- **Lang, p. 4**, the key identity behind the triangle inequality:
-`|z + w|² = |z|² + 2 Re(z w̄) + |w|²`.
+/-- The key identity behind the triangle inequality:
+$$\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\operatorname{Re}(z\bar w) + \lvert w\rvert^2.$$
 
-*Proof idea (Lang):* expand `(z + w)(z̄ + w̄)` and note
-`z w̄ + z̄ w = z w̄ + conj(z w̄) = 2 Re(z w̄)`.
+*Proof idea (Lang):* expand $(z + w)(\bar z + \bar w)$ and note that
+$z\bar w + \bar z w = z\bar w + \overline{z\bar w} = 2\operatorname{Re}(z\bar w)$.
 
-*In Lean:* `normSq` is the polynomial `re² + im²`, so after splitting every
-complex number into real and imaginary parts the identity is a polynomial
-identity over `ℝ`, which `ring` proves. -/
+*In Lean:* `normSq` is the polynomial $\operatorname{re}^2 + \operatorname{im}^2$, so once
+every complex number is split into real and imaginary parts the identity is a polynomial
+identity over $\mathbb R$, which `ring` proves. -/
 theorem normSq_add' (z w : ℂ) :
     normSq (z + w) = normSq z + 2 * (z * conj w).re + normSq w := by
   simp only [normSq_apply, add_re, add_im, mul_re, conj_re, conj_im]
   ring
 
-/-- **Lang, p. 4**: `Re z ≤ |z|`. -/
+/-- $\operatorname{Re} z \le \lvert z\rvert$. -/
 theorem re_le_norm' (z : ℂ) : z.re ≤ ‖z‖ := Complex.re_le_norm z
 
-/-- **Lang, p. 4**: the triangle inequality `|z + w| ≤ |z| + |w|`,
-proved the way Lang does it rather than by appeal to `norm_add_le`.
+/-- **The triangle inequality** $\lvert z + w\rvert \le \lvert z\rvert + \lvert w\rvert$,
+proved the way Lang does it rather than by citing Mathlib's `norm_add_le`.
 
-1. By `normSq_add'`, `|z + w|² = |z|² + 2 Re(z w̄) + |w|²`.
-2. `Re(z w̄) ≤ |z w̄| = |z||w|`.
-3. Hence `|z + w|² ≤ (|z| + |w|)²`; take square roots (both sides `≥ 0`). -/
+1. By `normSq_add'`,
+   $\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\operatorname{Re}(z\bar w) + \lvert w\rvert^2$.
+2. $\operatorname{Re}(z\bar w) \le \lvert z\bar w\rvert = \lvert z\rvert\,\lvert w\rvert$.
+3. Hence $\lvert z + w\rvert^2 \le (\lvert z\rvert + \lvert w\rvert)^2$. Both sides are
+   nonnegative, so take square roots. -/
 theorem triangle (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := by
   have step2 : (z * conj w).re ≤ ‖z‖ * ‖w‖ := by
     calc (z * conj w).re ≤ ‖z * conj w‖ := re_le_norm' _
@@ -88,17 +94,18 @@ theorem triangle (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := by
 
 /-! ## A preview of where we are heading
 
-Lang proves the following in Chapter III (via Cauchy's formula). We record the
-Mathlib names here so the reader can see them already working. -/
+Lang proves the following later in the book, as consequences of Cauchy's integral
+formula. We record the Mathlib names here so the reader can see them working already.
+The [Primer](../../../Primer.md#10-reading-real-mathlib-the-fundamental-theorem-of-algebra)
+unrolls the proof of the second one step by step. -/
 
-/-- **Liouville's theorem** (Lang, Ch. III, §7). -/
+/-- **Liouville's theorem.** A bounded entire function is constant. -/
 example (f : ℂ → ℂ) (hf : Differentiable ℂ f) (hb : Bornology.IsBounded (Set.range f)) :
     ∃ c, ∀ z, f z = c :=
   hf.exists_const_forall_eq_of_bounded hb
 
-/-- **Fundamental Theorem of Algebra** (Lang, Ch. III, §7), proved in Mathlib
-from Liouville exactly as Lang does: if `p` had no root, `1/p` would be
-entire and bounded, hence constant. -/
+/-- **Fundamental Theorem of Algebra**, proved in Mathlib from Liouville exactly as Lang
+does: if $p$ had no root, $1/p$ would be entire and bounded, hence constant. -/
 example (p : Polynomial ℂ) (hp : 0 < p.degree) : ∃ z, p.IsRoot z :=
   Complex.exists_root hp
 

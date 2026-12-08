@@ -2,52 +2,67 @@
 
 *A neo-Bourbaki approach to formalizing mathematics with Lean and automated theorem proving.*
 
-The name nods to Nancago, the fictional university (Nancy + Chicago) that the
-Bourbaki group gave as its affiliation. Bourbaki's ambition was to give a single,
-coherent, rigorous account of all of mathematics. Nancago's aim is the same,
-but in a form a machine checks and a human can still read.
+The name comes from Nancago, the fictional university (Nancy + Chicago) that the
+Bourbaki group gave as its affiliation. Bourbaki set out to give a single, coherent,
+rigorous account of all of mathematics. We have the same aim, in a form that a machine
+checks and a human can still read.
 
 ## Goals
 
-1. **Prove things.** Every statement in this repo is checked by Lean's kernel.
-2. **Explain proofs to humans.** Each file follows a classic text (starting with Serge
-   Lang), quotes or paraphrases its statements, and gives a proof that mirrors the
-   textbook argument. Where Mathlib already has the result, we explain how its proof
-   relates to the textbook proof.
-3. **Map the territory.** We align textbook developments (Lang, Bourbaki, …) with
-   [Mathlib](https://github.com/leanprover-community/mathlib4) and record where
-   the two agree, differ, or leave gaps.
-4. **Audit new results.** We check claimed formal proofs of major results by
-   confirming that the statement proved is the real one and that no extra axioms
-   are used.
+1. **Prove things.** Every statement in this repository is checked by Lean's kernel,
+   on top of [Mathlib](https://github.com/leanprover-community/mathlib4), the
+   community library of formalized mathematics.
+2. **Explain proofs to humans.** We follow classic texts, starting with Serge Lang. We
+   state each result as the author does, show where it lives in Mathlib, and give a proof
+   whose steps mirror the textbook argument.
+3. **Map the territory.** We record where textbook developments and Mathlib agree, differ,
+   or leave gaps, and look for shared structure across fields.
+4. **Audit new results.** When someone claims a formal proof of a major theorem, we check
+   that it proves the real statement and rests on no extra axioms.
 
-## Layout
+## How to read this repository
 
-```
-Nancago/
-  Lang/
-    ComplexAnalysis/   -- Lang, *Complex Analysis* (GTM 103), chapter by chapter
-      Ch01/S01_Definition.lean
-    Algebra/           -- Lang, *Algebra* (GTM 211), later
-  Audit/               -- analyses of external formal proofs (planned)
-docs/
-  ROADMAP.md           -- what we are doing, in what order
-```
+Nancago is written as a **literate program**, after Knuth. Each `.lean` file is a chapter:
+prose and mathematics in comments, interleaved with code that Lean checks. The script
+`scripts/weave.py` renders every `.lean` file into a Markdown page under [`book/`](book/),
+which GitHub displays with typeset math. **The pages under `book/` are the readable
+edition. The `.lean` files are the source, and they are what Lean verifies.**
 
-File naming: `Ch<NN>/S<NN>_<Title>.lean` matches Lang's chapter and section.
+## The book
+
+### Start here
+- [**A Lean primer for mathematicians who know Haskell**](book/Primer.md): propositions
+  as types, tactics, typeclasses, coercions, junk values, filters, and a line-by-line
+  reading of Mathlib's proof of the Fundamental Theorem of Algebra.
+
+### Serge Lang, *Complex Analysis* (GTM 103, 4th ed.)
+- **Chapter I. Complex Numbers and Functions**
+  - [§1 Definition](book/Lang/ComplexAnalysis/Ch01/S01_Definition.md): $\mathbb C$ as
+    $\mathbb R^2$, conjugation, the absolute value, and the triangle inequality proved Lang's way.
+
+### Serge Lang, *Algebra* (GTM 211)
+- *Not started.*
+
+### Audits of external formal proofs
+- *Not started.* See the [audit checklist](docs/ROADMAP.md#phase-3-audits-of-recent-results).
+
+## Project documents
+- [Roadmap](docs/ROADMAP.md): phases, chapter-by-chapter Mathlib coverage, and audit targets.
+- [Contributor conventions](CLAUDE.md): file layout, proof style, and the literate format.
 
 ## Building
 
 ```sh
-lake exe cache get   # download prebuilt Mathlib (do this after every Mathlib bump)
-lake build
+lake exe cache get          # download prebuilt Mathlib (after every Mathlib bump)
+lake build                  # check every proof
+python3 scripts/weave.py    # regenerate book/ from the .lean sources
 ```
 
-To check what a theorem ultimately rests on:
+To see what a theorem ultimately rests on:
 
 ```lean
 #print axioms Nancago.Lang.ComplexAnalysis.Ch01.triangle
--- [propext, Classical.choice, Quot.sound]  ← the three standard axioms; anything else is a red flag
+-- [propext, Classical.choice, Quot.sound]: the three standard axioms. Anything else is a red flag.
 ```
 
-Toolchain: Lean `v4.36.0`, Mathlib tag `v4.36.0` (see `lean-toolchain`, `lakefile.toml`).
+Toolchain: Lean `v4.36.0`, Mathlib `v4.36.0` (see `lean-toolchain` and `lakefile.toml`).
