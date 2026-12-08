@@ -15,27 +15,33 @@
 For each chapter: survey what Mathlib has, fill in gaps, and write the
 Lang-to-Mathlib bridge file with human-readable proofs.
 
-| Ch. | Title (Lang)                                   | Mathlib coverage (initial guess, to be verified)                                  |
-|-----|------------------------------------------------|-----------------------------------------------------------------------------|
-| I   | Complex Numbers and Functions                  | Strong: `Analysis/Complex/Basic`, `Norm`, `Exponential`, `Arg`                |
-| II  | Power Series                                   | Strong: `Analysis/Analytic/*`, `FormalMultilinearSeries`                     |
-| III | Cauchy's Theorem, First Part                   | Good: `CauchyIntegral` (rectangles/annuli), `HasPrimitives`, `Liouville`       |
-| IV  | Winding Numbers and Cauchy's Theorem           | **Weak**: general homology version of Cauchy is a likely gap                  |
-| V   | Applications of Cauchy's Integral Formula      | Partial: `RemovableSingularity`, `LocallyUniformLimit`, Laurent series?        |
-| VI  | Calculus of Residues                           | **Weak**: residue theorem in general form, argument principle, Rouché       |
-| VII | Conformal Mappings                             | Partial: `Schwarz`, `UpperHalfPlane`, `Conformal`                             |
-| VIII| Harmonic Functions                             | Partial: `Harmonic/*`, `Poisson`                                              |
-| IX  | Schwarz Reflection                             | ?                                                                           |
-| X   | The Riemann Mapping Theorem                    | Present: `RiemannMapping`                                                     |
-| XI  | Analytic Continuation Along Curves             | ?                                                                           |
-| XII | Applications of Max Modulus & Jensen's Formula | Good: `AbsMax`, `JensenFormula`, `PhragmenLindelof`, `BorelCaratheodory`      |
-| XIII| Entire and Meromorphic Functions               | Partial: Weierstrass products?, `ValueDistribution` (Nevanlinna)              |
-| XIV | Elliptic Functions                             | ? (`NumberTheory/ModularForms`, Weierstrass ℘)                                 |
-| XV  | The Gamma and Zeta Functions                   | Good: `SpecialFunctions/Gamma`, `LSeries/RiemannZeta`                         |
-| XVI | The Prime Number Theorem                       | Partial in Mathlib; full PNT in the external *PrimeNumberTheoremAnd* project  |
+Chapters I–III have been surveyed against Mathlib, with every name checked:
+[survey](surveys/Lang-ComplexAnalysis-Ch01-03.md). Rows marked "guess" are not yet surveyed.
 
-Gaps in Chapters IV and VI are where we are most likely to write new proofs and
-contribute back to Mathlib.
+| Ch. | Title (Lang) | Mathlib coverage |
+|-----|---|---|
+| I   | Complex Numbers and Functions | **Surveyed.** Full, except classical Cauchy–Riemann and oriented angles (formulated differently). |
+| II  | Power Series | **Surveyed.** Mostly full. Formal and convergent series are not linked; local normal form $h^m$ missing. |
+| III | Cauchy's Theorem, First Part | **Surveyed.** Local theory full (Goursat, disc primitives, Cauchy formula, Liouville). General path integrals, the continuous-homotopy Cauchy theorem, and global primitives are **missing**. |
+| IV  | Winding Numbers and Cauchy's Theorem | Guess: **missing** (no winding number in Mathlib). |
+| V   | Applications of Cauchy's Integral Formula | Guess: partial (`RemovableSingularity`, `LocallyUniformLimit`). |
+| VI  | Calculus of Residues | Guess: **weak** (residue theorem, argument principle, Rouché). |
+| VII | Conformal Mappings | Guess: partial (`Schwarz`, `UpperHalfPlane`, `Conformal`). |
+| VIII| Harmonic Functions | Guess: partial (`Harmonic/*`, `Poisson`). |
+| IX  | Schwarz Reflection | ? |
+| X   | The Riemann Mapping Theorem | Guess: in progress upstream (`RiemannMapping`, lemmas private). |
+| XI  | Analytic Continuation Along Curves | ? |
+| XII | Applications of Max Modulus & Jensen's Formula | Guess: good (`AbsMax`, `JensenFormula`, `PhragmenLindelof`, `BorelCaratheodory`). |
+| XIII| Entire and Meromorphic Functions | Guess: partial (`ValueDistribution`). |
+| XIV | Elliptic Functions | ? (`NumberTheory/ModularForms`) |
+| XV  | The Gamma and Zeta Functions | Guess: good (`SpecialFunctions/Gamma`, `LSeries/RiemannZeta`). |
+| XVI | The Prime Number Theorem | Guess: partial; full PNT in the external *PrimeNumberTheoremAnd* project. |
+
+**The Ch. III gaps are the critical path.** Ch. IV (winding numbers, global Cauchy) and
+Ch. VI (residues) depend on general path integrals: the fundamental theorem of calculus
+along paths, ML-estimates, the continuous-homotopy Cauchy theorem, and global primitives
+on simply connected domains. Building these is real new mathematics for Lean, and the most
+likely thing we can contribute back to Mathlib.
 
 ## Phase 2: Lang, *Algebra* (GTM 211)
 

@@ -48,6 +48,7 @@ edition. The `.lean` files are the source, and they are what Lean verifies.**
 
 ## Project documents
 - [Roadmap](docs/ROADMAP.md): phases, chapter-by-chapter Mathlib coverage, and audit targets.
+- [Survey: Lang *Complex Analysis* Ch. I–III vs Mathlib](docs/surveys/Lang-ComplexAnalysis-Ch01-03.md): section-by-section coverage and gaps.
 - [Contributor conventions](CLAUDE.md): file layout, proof style, and the literate format.
 
 ## Building
