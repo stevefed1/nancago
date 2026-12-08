@@ -24,7 +24,8 @@
 - In `.lean` sources, write math as plain `$…$` and `$$…$$` (doc-gen4's syntax). The weaver
   rewrites inline `$x$` to GitHub's ``$`x`$``, because GitHub's plain `$…$` fails next to
   other characters (`"$A$"`, `($B$)`). In **hand-written** `.md` files, write ``$`x`$``
-  directly. Inside tables, write $|z|$ as `\lvert z\rvert`, because a bare `|` breaks the table.
+  directly. Keep each inline math expression on one line (the weaver won't convert one
+  that wraps). Inside tables, write $|z|$ as `\lvert z\rvert`, because a bare `|` breaks the table.
 - Links between chapters point at the woven `.md` files, relative to `book/`.
 - When adding a chapter, import it in `Nancago.lean` and link it from the README's "The book".
 

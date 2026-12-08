@@ -42,8 +42,43 @@ propositions; each `p : Prop` is itself a type, and a *proof* of `p` is a term `
 A `theorem` is a definition whose type happens to be a proposition.
 -/
 
+/-!
+### Anatomy of a declaration
+
+Every theorem in this primer has the same shape:
+
+```
+theorem const_proof (A B : Prop) : A → B → A := fun a _ => a
+--      name        parameters    : statement := proof
+```
+
+* **`:` means "has type"**, like Haskell's `::`. What follows it is the *statement*,
+  which is the type of the proof.
+* **`:=` means "is defined as"**, like Haskell's `=`. What follows it is the *proof*,
+  the value of that type.
+* **Parameters** in parentheses, before the colon, are named arguments that can be used
+  in both the statement and the proof.
+
+So Lean puts a Haskell type signature and its definition on one line. The Haskell
+equivalent of the declaration above is
+
+```haskell
+constProof :: a -> b -> a
+constProof = \a _ -> a
+```
+
+`example` is a `theorem` with no name: Lean checks it and then discards it. `def` is used
+for definitions that are data rather than proofs.
+-/
+
 /-- "$A \Rightarrow (B \Rightarrow A)$", proved by Haskell's `const`. -/
 theorem const_proof (A B : Prop) : A → B → A := fun a _ => a
+
+/-!
+**Reading the code.** `fun a _ => a` is Haskell's `\a _ -> a`. The `_` is an argument
+that is ignored. `→` is `->`, and it associates to the right: `A → B → A` means
+`A → (B → A)`.
+-/
 
 /-!
 The logical connectives are ordinary data types. `∧` is a pair, `∨` is `Either`,
@@ -60,6 +95,26 @@ example (A B : Prop) : A ∨ B → B ∨ A
 example (A : Prop) : A → ¬¬A := fun a notA => notA a
 
 /-!
+**Reading the code.**
+
+* **`⟨a, b⟩`** is the *anonymous constructor*. Angle brackets build any value whose type
+  has exactly one constructor, and Lean works out which constructor from the expected
+  type. After `fun`, the same brackets *pattern-match*. Here `⟨b, a⟩` means
+  `And.intro b a`. It is like a Haskell tuple, but it works for any single-constructor
+  type.
+* **`.inl` / `.inr`** are the two constructors of `Or`, Lean's version of `Left` and
+  `Right` for `Either`. The names mean "inject left/right":
+  `Or.inl : A → A ∨ B` and `Or.inr : B → A ∨ B`. The leading dot tells Lean to look the
+  name up in the namespace of the expected type. Here the expected type is `Or`, so
+  `.inl a` means `Or.inl a`. (Lean's actual `Either`, for data, is `Sum`, with
+  constructors `Sum.inl` and `Sum.inr`.)
+* **The `|` lines** define by pattern matching, like Haskell's equations. The argument
+  being matched is the `A ∨ B` after the colon, so it never needs a name.
+* **`¬¬A`** unfolds to `(A → False) → False`. The proof takes `a : A` and
+  `notA : A → False`, and applies one to the other.
+-/
+
+/-!
 One crucial difference from data: **proofs are irrelevant**. Any two proofs of the same
 proposition are equal, and Lean knows it definitionally. The kernel cares *that* a
 proof exists, never *which* one. (This project cares which one, because our second goal
@@ -67,6 +122,22 @@ is explanation.)
 -/
 
 example (p : Prop) (h₁ h₂ : p) : h₁ = h₂ := rfl
+
+/-!
+**Reading the code.**
+
+* **`rfl`** ("reflexivity") is the proof that `a = a`. Its type is
+  `@rfl : ∀ {α : Sort u} {a : α}, a = a`. In Haskell terms it is `Refl :: a :~: a` from
+  `Data.Type.Equality`.
+* **The curly braces** in that type mark *implicit* arguments, which Lean infers rather
+  than you passing them.
+* **When `rfl` works.** Lean accepts `rfl` as a proof of `a = b` whenever `a` and `b` are
+  *definitionally equal*: unfolding definitions and computing turns them into the same
+  term. Here the kernel's built-in proof-irrelevance rule makes `h₁` and `h₂`
+  definitionally equal.
+* **`h₁`, `h₂`** are ordinary identifiers; subscripts are just Unicode characters (type
+  `h\1` in the editor). By convention, `h` names a hypothesis.
+-/
 
 /-!
 ## 2. Dependent types: quantifiers as functions and pairs
@@ -87,6 +158,20 @@ theorem add_zero' : ∀ n : ℕ, n + 0 = n := fun _ => rfl
 example : ∃ n : ℕ, n * n = 49 := ⟨7, rfl⟩
 
 /-!
+**Reading the code.**
+
+* **`fun _ => rfl`.** For each `n`, `n + 0` *computes* to `n`, because `+` on `ℕ` is
+  defined by recursion on its **second** argument: `n + 0 = n` and
+  `n + (m+1) = (n + m) + 1`.
+* **`0 + n = n` is different.** It is *not* provable by `rfl`: with `n` a variable, the
+  recursion is stuck, so Lean cannot compute. It needs a proof by induction (Mathlib's
+  `zero_add`). The distinction between what holds by computation (*definitional*
+  equality) and what needs an argument (*propositional* equality) comes up constantly.
+* **`⟨7, rfl⟩`.** A proof of an `∃` is a pair, so the anonymous constructor builds it
+  again: the witness `7`, and a proof that `7 * 7 = 49`, which holds by computation.
+-/
+
+/-!
 Induction is structural recursion: a proof of `P (n + 1)` may call the proof of `P n`.
 Here is $2 \sum_{i=0}^{n} i = n(n+1)$, written as a recursive function:
 -/
@@ -96,6 +181,36 @@ theorem gauss : ∀ n : ℕ, 2 * (∑ i ∈ Finset.range (n + 1), i) = n * (n + 
   | k + 1 => by
     rw [Finset.sum_range_succ, mul_add, gauss k]  -- `gauss k` is the inductive hypothesis
     ring
+
+/-!
+**Reading the code.**
+
+* **`∑ i ∈ Finset.range (n + 1), i`** is notation for $\sum_{i=0}^{n} i$. Read it as
+  "the sum, over `i` in `range (n + 1)`, of `i`". The comma ends the binder, and
+  everything after it is the summand. It is not a tuple. It is shorthand for the function
+  call
+
+      Finset.sum (Finset.range (n + 1)) (fun i => i)
+
+  that is, a finite set and a function to add up over it. In Haskell it would be
+  `sum (map (\i -> i) [0..n])`. `Finset.range m` is the finite set
+  $\{0, 1, \dots, m-1\}$, so `range (n + 1)` is $\{0, \dots, n\}$. Libraries can define
+  binder notation like this. You will also see `∏ i ∈ s, f i`, `⋃ i, s i`, and
+  `∫ x in a..b, f x`.
+* **The outer parentheses** in `2 * (…)` only group.
+* **The `| 0` and `| k + 1` cases** pattern-match on the natural number, exactly as a
+  recursive Haskell function would. In the `0` case both sides compute to `0`, so `rfl`
+  works.
+* **`by`** switches from writing a term to writing a tactic script (§3).
+* **`rw [e₁, e₂, e₃]`** rewrites the goal with each equation in turn:
+  * `Finset.sum_range_succ` splits off the last term:
+    $\sum_{i<m+1} f(i) = \sum_{i<m} f(i) + f(m)$.
+  * `mul_add` distributes the `2`.
+  * `gauss k` replaces $2\sum_{i \le k} i$ with $k(k+1)$. This is a recursive call, so
+    it *is* the inductive hypothesis. Lean checks that the recursion terminates
+    (`k < k + 1`).
+* **`ring`** proves the polynomial identity that remains.
+-/
 
 /-!
 ## 3. Tactics: writing proofs interactively
@@ -133,6 +248,21 @@ example (x : ℝ) (hsq : x ^ 2 = 4) (hpos : 0 < x) : x = 2 := by
   · linarith          -- case `x + 2 = 0` contradicts `x > 0`
 
 /-!
+**Reading the code.**
+
+* **`have factored : … := by ring_nf; linarith`** proves and names an intermediate fact.
+  `;` runs tactics in sequence. `ring_nf` puts the goal in polynomial normal form
+  ($x^2 - 4 = 0$), and `linarith` closes it using `hsq`.
+* **`mul_eq_zero`** is the lemma `a * b = 0 ↔ a = 0 ∨ b = 0`. **`.mp`** ("modus ponens")
+  takes the left-to-right direction of an `↔`, and `.mpr` takes the other. So
+  `mul_eq_zero.mp factored : x - 2 = 0 ∨ x + 2 = 0`.
+* **`rcases … with h | h`** splits the `∨` into two goals, each with its own hypothesis
+  `h`. This is the `.inl` / `.inr` match from §1, in tactic form.
+* **`·`** focuses on one goal at a time. Indentation is significant, as in Haskell.
+* **`--`** starts a line comment.
+-/
+
+/-!
 ## 4. Typeclasses and the algebraic hierarchy
 
 Lean's typeclasses work like Haskell's, but Mathlib uses them to encode Bourbaki's
@@ -149,6 +279,19 @@ theorem diff_of_squares {R : Type*} [CommRing R] (a b : R) :
 example (z w : ℂ) : z ^ 2 - w ^ 2 = (z + w) * (z - w) := diff_of_squares z w
 example (a b : ZMod 7) : a ^ 2 - b ^ 2 = (a + b) * (a - b) := diff_of_squares a b
 example (A B : Polynomial ℚ) : A ^ 2 - B ^ 2 = (A + B) * (A - B) := diff_of_squares A B
+
+/-!
+**Reading the code.**
+
+* **`{R : Type*}`** is an *implicit* argument: Lean infers `R` from the types of `a` and
+  `b`. `Type*` means "a type in any universe". Universes are Lean's stratification that
+  avoids Russell-style paradoxes, and you can mostly ignore them.
+* **`[CommRing R]`** is an *instance* argument, Haskell's `CommRing r =>` constraint.
+  Lean finds it by typeclass search at each use.
+* **`diff_of_squares z w`** passes only the explicit arguments. Lean fills in
+  `R := ℂ` and finds the `CommRing ℂ` instance in Mathlib. A theorem is a function, and
+  applying it to arguments specialises it. `ZMod 7` is $\mathbb Z/7\mathbb Z$.
+-/
 
 /-!
 This has a big consequence for reading Mathlib. **Theorems are stated in maximal
@@ -172,6 +315,19 @@ example (n : ℕ) (h : 3 ≤ n) : (3 : ℝ) ≤ n := by exact_mod_cast h
 example (a b : ℕ) : ((a + b : ℕ) : ℂ) = (a : ℂ) + (b : ℂ) := by push_cast; rfl
 
 /-!
+**Reading the code.**
+
+* **`(3 : ℝ)`** is a type ascription, like Haskell's `(3 :: Double)`. As in Haskell,
+  numerals are overloaded.
+* **`exact_mod_cast h`.** `h` says `3 ≤ n` in `ℕ`, and the goal says the same thing
+  after casting to `ℝ`. The tactic normalises the casts on both and matches them up.
+* **`((a + b : ℕ) : ℂ)`** adds in `ℕ` and then casts the result; the right-hand side casts
+  first and then adds. `push_cast` pushes casts inward,
+  turning $\uparrow(a+b)$ into $\uparrow a + \uparrow b$, after which the two sides are
+  identical and `rfl` closes the goal.
+-/
+
+/-!
 ## 6. Total functions and junk values
 
 Every Lean function is total. So what is $1/0$? Mathlib's answer: **it is $0$**. Likewise
@@ -183,11 +339,27 @@ example : Real.sqrt (-1) = 0 := Real.sqrt_eq_zero_of_nonpos (by norm_num)
 example : (3 : ℕ) - 5 = 0 := rfl
 
 /-!
+**Reading the code.**
+
+* **A lemma is a function.** `div_zero : ∀ a, a / 0 = 0`, so `div_zero 1` is its
+  instance at `a = 1`.
+* **`Real.sqrt_eq_zero_of_nonpos`** needs a proof that `-1 ≤ 0`. `(by norm_num)` proves
+  it on the spot: `by` can appear anywhere a term is expected.
+* **`(3 : ℕ) - 5 = 0`** holds by computation, so `rfl` works.
+-/
+
+/-!
 This is not a cheat. The hypothesis moves from the *definition* to the *theorems*: you
 cannot cancel a division without proving the denominator is nonzero.
 -/
 
 example (a b : ℝ) (hb : b ≠ 0) : a / b * b = a := div_mul_cancel₀ a hb
+
+/-!
+**Reading the code.** Hypotheses are arguments too. Passing `hb` is how you supply
+`b ≠ 0`. The `₀` suffix is Mathlib's convention for the version of a lemma that needs a
+"nonzero" side condition.
+-/
 
 /-!
 For complex analysis, the important junk values are `deriv f z`, which is `0` where
@@ -199,6 +371,12 @@ hypothesis. When you translate Lang, check that hypothesis is there.
 example : deriv (fun x : ℝ => |x|) 0 = 0 := by
   apply deriv_zero_of_not_differentiableAt
   exact not_differentiableAt_abs_zero
+
+/-!
+**Reading the code.** `apply` uses the lemma "not differentiable ⇒ `deriv` is `0`" and
+leaves its hypothesis as the new goal, `¬ DifferentiableAt ℝ (fun x => |x|) 0`. `exact`
+closes that goal with a Mathlib lemma.
+-/
 
 /-!
 ## 7. Sets, subtypes and structures
@@ -220,6 +398,17 @@ example (z : ℂ) : z ∈ Metric.ball (0 : ℂ) 1 ↔ ‖z‖ < 1 := by simp
 example : (⟨3, 4⟩ : ℂ).re = 3 := rfl
 
 /-!
+**Reading the code.**
+
+* **`{w | P w}`** is set-builder notation. **`Iff.rfl`** is `rfl` for `↔`: both sides
+  unfold to the same proposition.
+* **`Metric.ball (0 : ℂ) 1`** is the open ball $\{z : \lvert z - 0\rvert < 1\}$. `simp`
+  unfolds the membership and simplifies `‖z - 0‖` to `‖z‖`.
+* **`(⟨3, 4⟩ : ℂ)`** is the anonymous constructor again, building `Complex.mk 3 4`, which
+  is $3 + 4i$. **`.re`** projects out a field, like a Haskell record accessor.
+-/
+
+/-!
 Lang's basic vocabulary translates as follows.
 
 | Lang | Mathlib |
@@ -238,6 +427,12 @@ Chapter II–III) that Mathlib proves via Cauchy's integral formula:
 example (f : ℂ → ℂ) (U : Set ℂ) (hf : DifferentiableOn ℂ f U) (hU : IsOpen U) :
     AnalyticOnNhd ℂ f U :=
   hf.analyticOnNhd hU
+
+/-!
+**Reading the code.** `hf.analyticOnNhd hU` uses *dot notation*. Since
+`hf : DifferentiableOn ℂ f U`, it means `DifferentiableOn.analyticOnNhd hf hU`, a Mathlib
+lemma applied to our two hypotheses. §10 says more.
+-/
 
 /-!
 ## 8. Filters: how Mathlib says "limit"
@@ -271,6 +466,18 @@ example (f : ℝ → ℝ) (a b : ℝ) :
 
 example : Tendsto (fun n : ℕ => 1 / (n : ℝ)) atTop (𝓝 0) :=
   tendsto_one_div_atTop_nhds_zero_nat
+
+/-!
+**Reading the code.**
+
+* **`∀ ε > 0, …`** is shorthand for `∀ ε, ε > 0 → …`, and **`∃ δ > 0, …`** for
+  `∃ δ, δ > 0 ∧ …`.
+* **The proofs** are just names of Mathlib lemmas whose statements match exactly.
+* **`𝓝`** is notation for `nhds`, available because of `open Topology` at the top of the
+  file.
+* **`fun n : ℕ => 1 / (n : ℝ)`** is the sequence $1/n$. The cast is needed because
+  division in `ℕ` would round down.
+-/
 
 /-!
 A companion notion: `∀ᶠ x in l, P x` ("eventually, for $x$ along $l$, $P(x)$") means
@@ -341,6 +548,20 @@ theorem fta (f : ℂ[X]) (hf : 0 < f.degree) : ∃ z : ℂ, f.IsRoot z := by
     g_entire.apply_eq_of_tendsto_cocompact z g_small
   -- But `1/f(0) = 0` forces `f(0) = 0`, contradicting `no_root`.
   exact no_root 0 (by simpa using g_zero 0)
+
+/-!
+**Reading the code.**
+
+* **`ℂ[X]`** is notation for `Polynomial ℂ` (from `open Polynomial`), and `f.eval z` is
+  $f(z)$.
+* **`⁻¹`** is the multiplicative inverse; recall from §6 that $0^{-1} = 0$.
+* **`by_contra! no_root`** assumes the negation of the goal and calls it `no_root`. The `!`
+  also simplifies `¬∃ z, f.IsRoot z` to `∀ z, ¬ f.IsRoot z`.
+* **`fun z => …`** in `g_zero` proves a `∀`, which is a function (§2).
+* **`simpa using e`** simplifies both the goal and `e`, then closes the goal with `e`.
+  Here `(f.eval 0)⁻¹ = 0` simplifies to `f.eval 0 = 0`, which is what `f.IsRoot 0`
+  means.
+-/
 
 /-!
 Some things to notice:
