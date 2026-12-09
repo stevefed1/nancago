@@ -65,8 +65,6 @@ line. `example` is a nameless `theorem`.
 <b>theorem</b> <a href="#decl-two-plus-two" title="FAQ.two_plus_two : 2 + 2 = 4">two_plus_two</a> : 2 + 2 = 4 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
 </pre>
 
-<sub>**Uses from Mathlib:** [`rfl`](https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343 "rfl {α : Sort u} {a : α} : a = a")</sub>
-
 <a id="2-what-are-inl-and-inr-and-why-does-mean-so-many-things"></a>
 
 ### 2. What are `.inl` and `.inr`, and why does `.` mean so many things?

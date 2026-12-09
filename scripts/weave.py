@@ -465,12 +465,11 @@ def code_line(line: str, refs: list[dict], graph: "Graph", src: Path) -> str:
     return "".join(out)
 
 
-def code_block(content: str, first_line: int, notes: dict[int, list[str]],
+def code_block(numbered: list[tuple[int, str]], notes: dict[int, list[str]],
                refs: dict[int, list[dict]], graph: "Graph", src: Path) -> str | None:
-    """A chunk of Lean as a <pre> block: GitHub cannot put links inside ```lean blocks,
-    but keeps <a>, <span title>, <b> and <i> inside <pre>."""
-    lines = content.split("\n")
-    numbered = list(enumerate(lines, start=first_line))
+    """Numbered lines of Lean as a <pre> block: GitHub cannot put links inside ```lean
+    blocks, but keeps <a>, <span title>, <b> and <i> inside <pre>."""
+    numbered = list(numbered)
     while numbered and not numbered[0][1].strip():
         numbered.pop(0)
     while numbered and not numbered[-1][1].strip():
@@ -484,6 +483,7 @@ def code_block(content: str, first_line: int, notes: dict[int, list[str]],
     return "<pre>\n" + "\n".join(out) + "\n</pre>"
 
 
+MODIFIER = re.compile(r"^(omit|include|set_option)\b.*\bin\s*$")
 DECL = re.compile(
     r"^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable)\s+)*"
     r"(?:theorem|lemma|def|abbrev|instance|structure|inductive|class)\s+([^\s:(\[{]+)",
@@ -564,9 +564,18 @@ def weave(src: Path, graph: Graph) -> str:
     for r in info["refs"]:
         refs.setdefault(r["line"], []).append(r)
     body = []  # [kind, rendered, declared name or None]
+    carry: list[tuple[int, str]] = []  # an `omit … in` line waiting for its declaration
     for kind, content, first_line in chunks(text):
         if kind == "code":
-            rendered = code_block(content, first_line, notes, refs, graph, src)
+            numbered = carry + list(enumerate(content.split("\n"), start=first_line))
+            carry = []
+            # `omit [h] in` must precede a declaration's docstring in Lean, but belongs
+            # with the declaration's code when reading
+            while numbered and not numbered[-1][1].strip():
+                numbered.pop()
+            if numbered and MODIFIER.match(numbered[-1][1]):
+                carry = [numbered.pop()]
+            rendered = code_block(numbered, notes, refs, graph, src)
             decl = DECL.search(content)
             deps = graph.footer(src, first_line, first_line + content.count("\n"))
             if rendered and deps:

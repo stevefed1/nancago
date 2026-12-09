@@ -34,10 +34,10 @@ elab_rules : command
   for (n, ci) in env.constants.toList do
     if ns.getId.isPrefixOf n && !n.isInternal && !exempt.any (·.isSuffixOf n) then
       if let some v := ci.value? (allowOpaque := true) then
+        -- instances are typeclass plumbing (e.g. order structure used by `nlinarith`),
+        -- not cited theorems
         let cited := v.getUsedConstants.filter fun c =>
-          (env.find? c).any (·.isTheorem) && isSuspect c
-        -- instances about ordered real numbers are fine
-        let cited := cited.filter fun c => c != ``StarOrderedRing.toExistsAddOfLE
+          (env.find? c).any (·.isTheorem) && isSuspect c && !Meta.isInstanceCore env c
         if cited.isEmpty then clean := clean + 1
         else logWarning m!"{n} cites {cited.toList}"
   logInfo m!"{clean} declarations under {ns.getId} follow the ground rules"
@@ -49,6 +49,7 @@ elab_rules : command
 -- `algHom_cases` cite `map_add`/`map_mul`/`map_neg`/`map_one` for a homomorphism φ
 -- between models: preserving these is what "homomorphism" means.
 -- Lang I §2: `expi_eq` and `cexp_eq` are bridge lemmas to Mathlib's `Complex.exp`.
+-- Lang I §3: nothing exempt.
 #cited_theorems Nancago.Lang.ComplexAnalysis.Ch01 except
   mathlibModel repr_eq conj_eq cabs_eq ofReal_ofNat inv_one_add_I algHom_apply algHom_cases
   expi_eq cexp_eq

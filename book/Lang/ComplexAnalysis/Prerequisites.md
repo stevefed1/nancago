@@ -24,6 +24,10 @@ assume it. The list grows as we read further into the book.
 | $`e^x`$ ($`x`$ real) | `exp x` | the real exponential |
 | $`\pi`$ | `pi` | half the period of $`\cos`$ and $`\sin`$ |
 
+Interfaces must be pinned down carefully. For instance, $`\pi > 0`$ does not follow from
+the other facts: replacing $`\sin`$ by $`-\sin`$ and $`\pi`$ by $`-\pi`$ satisfies all of them.
+So `pi_pos` is listed separately.
+
 <a id="contents"></a>
 
 ## Contents
@@ -33,6 +37,8 @@ assume it. The list grows as we read further into the book.
   - [`sin_zero`](#decl-sin-zero): $`\sin 0 = 0`$ and $`\cos 0 = 1`$.
   - [`cos_pi`](#decl-cos-pi): $`\cos\pi = -1`$ and $`\sin\pi = 0`$: two quarter turns.
   - [`cos_two_pi`](#decl-cos-two-pi): $`\cos 2\pi = 1`$ and $`\sin 2\pi = 0`$: two half turns.
+  - [`cos_sin_int_mul_two_pi`](#decl-cos-sin-int-mul-two-pi): $`\cos 2\pi k = 1`$ and $`\sin 2\pi k = 0`$ for every integer $`k`$: by induction, adding or removing one full turn at a time.
+  - [`exists_int_angle_mem_Ico`](#decl-exists-int-angle-mem-ico): Every angle can be moved into $`[0, 2\pi)`$ by adding a whole number of turns: take $`k = -\lfloor \theta / 2\pi \rfloor`$.
 - [Today's implementation: Mathlib](#today-s-implementation-mathlib)
   - [`mathlibCalculus`](#decl-mathlibcalculus): Mathlib's real analysis implements the interface.
 
@@ -72,6 +78,10 @@ course in calculus.
   <i>-- a quarter turn: cos (π/2) = 0, sin (π/2) = 1</i>
   <span title="cos_pi_div_two : cos (pi / 2) = 0">cos_pi_div_two</span> : <span title="cos : ℝ → ℝ">cos</span> (<span title="pi : ℝ">pi</span> / 2) = 0
   <span title="sin_pi_div_two : sin (pi / 2) = 1">sin_pi_div_two</span> : <span title="sin : ℝ → ℝ">sin</span> (<span title="pi : ℝ">pi</span> / 2) = 1
+  <i>-- π is positive (§3; the axioms above also hold for cos, -sin and -π)</i>
+  <span title="pi_pos : 0 &lt; pi">pi_pos</span> : 0 &lt; <span title="pi : ℝ">pi</span>
+  <i>-- cos x = 1 only at the multiples of 2π (§3: the n-th roots of a number)</i>
+  <span title="cos_eq_one : ∀ (x : ℝ), cos x = 1 → ∃ k, x = 2 * pi * ↑k">cos_eq_one</span> : ∀ <span title="x : ℝ">x</span>, <span title="cos : ℝ → ℝ">cos</span> <span title="x : ℝ">x</span> = 1 → ∃ <span title="k : ℤ">k</span> : ℤ, <span title="x : ℝ">x</span> = 2 * <span title="pi : ℝ">pi</span> * <span title="k : ℤ">k</span>
   <i>-- e^(x + y) = e^x e^y</i>
   <span title="exp_add : ∀ (x y : ℝ), exp (x + y) = exp x * exp y">exp_add</span> : ∀ <span title="x : ℝ">x</span> <span title="y : ℝ">y</span>, <span title="exp : ℝ → ℝ">exp</span> (<span title="x : ℝ">x</span> + <span title="y : ℝ">y</span>) = <span title="exp : ℝ → ℝ">exp</span> <span title="x : ℝ">x</span> * <span title="exp : ℝ → ℝ">exp</span> <span title="y : ℝ">y</span>
   <i>-- polar coordinates: every point (x, y) is (r cos θ, r sin θ) for some angle θ,</i>
@@ -87,37 +97,55 @@ course in calculus.
 
 <sub>`cos` **Used to build:** [`expi`](Ch01/S02_PolarForm.md#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C")</sub>
 
-<details><summary><sub><code>cos</code> <b>Results about it</b> (9)</sub></summary>
+<details><summary><sub><code>cos</code> <b>Results about it</b> (12)</sub></summary>
 
-<sub>[`re_expi`](Ch01/S02_PolarForm.md#decl-re-expi "LangComplex.re_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : re (expi θ) = cos θ"), [`cos_add`](#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`sin_add`](#decl-calculus "Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y"), [`cos_sq_add_sin_sq`](#decl-calculus "Calculus.cos_sq_add_sin_sq [self : Calculus] (x : ℝ) : cos x ^ 2 + sin x ^ 2 = 1"), [`cos_pi_div_two`](#decl-calculus "Calculus.cos_pi_div_two [self : Calculus] : cos (pi / 2) = 0"), [`polar`](#decl-calculus "Calculus.polar [self : Calculus] (x y : ℝ) : ∃ θ, x = √(x ^ 2 + y ^ 2) * cos θ ∧ y = √(x ^ 2 + y ^ 2) * sin θ"), [`cos_zero`](#decl-sin-zero "Calculus.cos_zero [Calculus] : cos 0 = 1"), [`cos_pi`](#decl-cos-pi "Calculus.cos_pi [Calculus] : cos pi = -1"), [`cos_two_pi`](#decl-cos-two-pi "Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1")</sub>
+<sub>[`re_expi`](Ch01/S02_PolarForm.md#decl-re-expi "LangComplex.re_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : re (expi θ) = cos θ"), [`re_polar_pow`](Ch01/S03_ComplexValuedFunctions.md#decl-re-polar-pow "LangComplex.re_polar_pow {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (r θ : ℝ) (n : ℕ) : re ((↑r * expi θ) ^ n) = r ^ n * cos (↑n * θ)"), [`cos_add`](#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`sin_add`](#decl-calculus "Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y"), [`cos_sq_add_sin_sq`](#decl-calculus "Calculus.cos_sq_add_sin_sq [self : Calculus] (x : ℝ) : cos x ^ 2 + sin x ^ 2 = 1"), [`cos_pi_div_two`](#decl-calculus "Calculus.cos_pi_div_two [self : Calculus] : cos (pi / 2) = 0"), [`cos_eq_one`](#decl-calculus "Calculus.cos_eq_one [self : Calculus] (x : ℝ) : cos x = 1 → ∃ k, x = 2 * pi * ↑k"), [`polar`](#decl-calculus "Calculus.polar [self : Calculus] (x y : ℝ) : ∃ θ, x = √(x ^ 2 + y ^ 2) * cos θ ∧ y = √(x ^ 2 + y ^ 2) * sin θ"), [`cos_zero`](#decl-sin-zero "Calculus.cos_zero [Calculus] : cos 0 = 1"), [`cos_pi`](#decl-cos-pi "Calculus.cos_pi [Calculus] : cos pi = -1"), [`cos_two_pi`](#decl-cos-two-pi "Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1"), [`cos_sin_int_mul_two_pi`](#decl-cos-sin-int-mul-two-pi "Calculus.cos_sin_int_mul_two_pi [Calculus] (k : ℤ) : cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0")</sub>
 
 </details>
 
-<sub>`sin` **Used to build:** [`expi`](Ch01/S02_PolarForm.md#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C")</sub>
+<sub>`sin` **Used to build:** [`expi`](Ch01/S02_PolarForm.md#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C"), [`exampleFn`](Ch01/S03_ComplexValuedFunctions.md#decl-examplefn "LangComplex.exampleFn {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (z : C) : C")</sub>
 
-<details><summary><sub><code>sin</code> <b>Results about it</b> (9)</sub></summary>
+<details><summary><sub><code>sin</code> <b>Results about it</b> (11)</sub></summary>
 
-<sub>[`im_expi`](Ch01/S02_PolarForm.md#decl-re-expi "LangComplex.im_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : im (expi θ) = sin θ"), [`cos_add`](#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`sin_add`](#decl-calculus "Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y"), [`cos_sq_add_sin_sq`](#decl-calculus "Calculus.cos_sq_add_sin_sq [self : Calculus] (x : ℝ) : cos x ^ 2 + sin x ^ 2 = 1"), [`sin_pi_div_two`](#decl-calculus "Calculus.sin_pi_div_two [self : Calculus] : sin (pi / 2) = 1"), [`polar`](#decl-calculus "Calculus.polar [self : Calculus] (x y : ℝ) : ∃ θ, x = √(x ^ 2 + y ^ 2) * cos θ ∧ y = √(x ^ 2 + y ^ 2) * sin θ"), [`sin_zero`](#decl-sin-zero "Calculus.sin_zero [Calculus] : sin 0 = 0"), [`sin_pi`](#decl-cos-pi "Calculus.sin_pi [Calculus] : sin pi = 0"), [`sin_two_pi`](#decl-cos-two-pi "Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0")</sub>
+<sub>[`im_expi`](Ch01/S02_PolarForm.md#decl-re-expi "LangComplex.im_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : im (expi θ) = sin θ"), [`im_polar_pow`](Ch01/S03_ComplexValuedFunctions.md#decl-re-polar-pow "LangComplex.im_polar_pow {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (r θ : ℝ) (n : ℕ) : im ((↑r * expi θ) ^ n) = r ^ n * sin (↑n * θ)"), [`cos_add`](#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`sin_add`](#decl-calculus "Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y"), [`cos_sq_add_sin_sq`](#decl-calculus "Calculus.cos_sq_add_sin_sq [self : Calculus] (x : ℝ) : cos x ^ 2 + sin x ^ 2 = 1"), [`sin_pi_div_two`](#decl-calculus "Calculus.sin_pi_div_two [self : Calculus] : sin (pi / 2) = 1"), [`polar`](#decl-calculus "Calculus.polar [self : Calculus] (x y : ℝ) : ∃ θ, x = √(x ^ 2 + y ^ 2) * cos θ ∧ y = √(x ^ 2 + y ^ 2) * sin θ"), [`sin_zero`](#decl-sin-zero "Calculus.sin_zero [Calculus] : sin 0 = 0"), [`sin_pi`](#decl-cos-pi "Calculus.sin_pi [Calculus] : sin pi = 0"), [`sin_two_pi`](#decl-cos-two-pi "Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0"), [`cos_sin_int_mul_two_pi`](#decl-cos-sin-int-mul-two-pi "Calculus.cos_sin_int_mul_two_pi [Calculus] (k : ℤ) : cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0")</sub>
 
 </details>
 
 <sub>`exp` **Used to build:** [`cexp`](Ch01/S02_PolarForm.md#decl-cexp "LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C") · **Unfolded by:** [`cexp_eq`](Ch01/S02_PolarForm.md#decl-expi-eq "LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z") · **Results about it:** [`exp_add`](#decl-calculus "Calculus.exp_add [self : Calculus] (x y : ℝ) : exp (x + y) = exp x * exp y")</sub>
 
-<details><summary><sub><code>pi</code> <b>Results about it</b> (10)</sub></summary>
+<sub>`pi` **Used to build:** [`sector`](Ch01/S03_ComplexValuedFunctions.md#decl-sector "LangComplex.sector {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (n : ℕ) : Set C"), [`zeta`](Ch01/S03_ComplexValuedFunctions.md#decl-zeta "LangComplex.zeta {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (n : ℕ) : C")</sub>
 
-<sub>[`expi_pi`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi pi = -1"), [`expi_two_pi`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (2 * pi) = 1"), [`expi_pi_div_two`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_pi_div_two {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (pi / 2) = i"), [`expi_add_two_pi`](Ch01/S02_PolarForm.md#decl-expi-add-two-pi "LangComplex.expi_add_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : expi (θ + 2 * pi) = expi θ"), [`cos_pi_div_two`](#decl-calculus "Calculus.cos_pi_div_two [self : Calculus] : cos (pi / 2) = 0"), [`sin_pi_div_two`](#decl-calculus "Calculus.sin_pi_div_two [self : Calculus] : sin (pi / 2) = 1"), [`cos_pi`](#decl-cos-pi "Calculus.cos_pi [Calculus] : cos pi = -1"), [`sin_pi`](#decl-cos-pi "Calculus.sin_pi [Calculus] : sin pi = 0"), [`cos_two_pi`](#decl-cos-two-pi "Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1"), [`sin_two_pi`](#decl-cos-two-pi "Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0")</sub>
+<details><summary><sub><code>pi</code> <b>Results about it</b> (21)</sub></summary>
+
+<sub>[`expi_pi`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi pi = -1"), [`expi_two_pi`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (2 * pi) = 1"), [`expi_pi_div_two`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_pi_div_two {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (pi / 2) = i"), [`expi_add_two_pi`](Ch01/S02_PolarForm.md#decl-expi-add-two-pi "LangComplex.expi_add_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : expi (θ + 2 * pi) = expi θ"), [`expi_add_int_mul_two_pi`](Ch01/S03_ComplexValuedFunctions.md#decl-expi-add-int-mul-two-pi "LangComplex.expi_add_int_mul_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) (k : ℤ) : expi (θ + 2 * pi * ↑k) = expi θ"), [`polar_form_Ico`](Ch01/S03_ComplexValuedFunctions.md#decl-polar-form-ico "LangComplex.polar_form_Ico {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (z : C) : ∃ θ, 0 ≤ θ ∧ θ < 2 * pi ∧ z = ↑(cabs z) * expi θ"), [`expi_eq_expi_iff`](Ch01/S03_ComplexValuedFunctions.md#decl-expi-eq-expi-iff "LangComplex.expi_eq_expi_iff {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (a b : ℝ) : expi a = expi b ↔ ∃ k, a = b + 2 * pi * ↑k"), [`pow_eq_polar_iff`](Ch01/S03_ComplexValuedFunctions.md#decl-pow-eq-polar-iff "LangComplex.pow_eq_polar_iff {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] {n : ℕ} (hn : 0 < n) {r : ℝ} (hr : 0 < r) (θ : ℝ) (w : C) : w ^ n = ↑r * expi θ ↔ ∃ k < n, w = ↑(r ^ (↑n)⁻¹) * expi (θ / ↑n + 2 * pi * ↑k / ↑n)"), [`nthRoot_injective`](Ch01/S03_ComplexValuedFunctions.md#decl-nthroot-injective "LangComplex.nthRoot_injective {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] {n : ℕ} (hn : 0 < n) (θ : ℝ) {j k : ℕ} (hj : j < n) (hk : k < n) (h : expi (θ / ↑n + 2 * pi * ↑j / ↑n) = expi (θ / ↑n + 2 * pi * ↑k / ↑n)) : j = k"), [`zeta_pow`](Ch01/S03_ComplexValuedFunctions.md#decl-zeta-pow "LangComplex.zeta_pow {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (n k : ℕ) : zeta n ^ k = expi (2 * pi * ↑k / ↑n)"), [`nthRoot_eq_mul_zeta_pow`](Ch01/S03_ComplexValuedFunctions.md#decl-nthroot-eq-mul-zeta-pow "LangComplex.nthRoot_eq_mul_zeta_pow {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (n k : ℕ) (θ : ℝ) : expi (θ / ↑n + 2 * pi * ↑k / ↑n) = expi (θ / ↑n) * zeta n ^ k"), [`cos_pi_div_two`](#decl-calculus "Calculus.cos_pi_div_two [self : Calculus] : cos (pi / 2) = 0"), [`sin_pi_div_two`](#decl-calculus "Calculus.sin_pi_div_two [self : Calculus] : sin (pi / 2) = 1"), [`pi_pos`](#decl-calculus "Calculus.pi_pos [self : Calculus] : 0 < pi"), [`cos_eq_one`](#decl-calculus "Calculus.cos_eq_one [self : Calculus] (x : ℝ) : cos x = 1 → ∃ k, x = 2 * pi * ↑k"), [`cos_pi`](#decl-cos-pi "Calculus.cos_pi [Calculus] : cos pi = -1"), [`sin_pi`](#decl-cos-pi "Calculus.sin_pi [Calculus] : sin pi = 0"), [`cos_two_pi`](#decl-cos-two-pi "Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1"), [`sin_two_pi`](#decl-cos-two-pi "Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0"), [`cos_sin_int_mul_two_pi`](#decl-cos-sin-int-mul-two-pi "Calculus.cos_sin_int_mul_two_pi [Calculus] (k : ℤ) : cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0"), [`exists_int_angle_mem_Ico`](#decl-exists-int-angle-mem-ico "Calculus.exists_int_angle_mem_Ico [Calculus] (θ : ℝ) : ∃ k, 0 ≤ θ + 2 * pi * ↑k ∧ θ + 2 * pi * ↑k < 2 * pi")</sub>
 
 </details>
 
-<sub>`cos_add` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ")<br>**Used by:** [`expi_add_two_pi`](Ch01/S02_PolarForm.md#decl-expi-add-two-pi "LangComplex.expi_add_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : expi (θ + 2 * pi) = expi θ"), [`expi_add`](Ch01/S02_PolarForm.md#decl-expi-add "LangComplex.expi_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ φ : ℝ) : expi θ * expi φ = expi (θ + φ)"), [`sin_zero`](#decl-sin-zero "Calculus.sin_zero [Calculus] : sin 0 = 0"), [`cos_zero`](#decl-sin-zero "Calculus.cos_zero [Calculus] : cos 0 = 1"), [`cos_pi`](#decl-cos-pi "Calculus.cos_pi [Calculus] : cos pi = -1"), [`cos_two_pi`](#decl-cos-two-pi "Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1")</sub>
+<sub>`cos_add` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ")</sub>
 
-<sub>`sin_add` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ")<br>**Used by:** [`expi_add_two_pi`](Ch01/S02_PolarForm.md#decl-expi-add-two-pi "LangComplex.expi_add_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : expi (θ + 2 * pi) = expi θ"), [`expi_add`](Ch01/S02_PolarForm.md#decl-expi-add "LangComplex.expi_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ φ : ℝ) : expi θ * expi φ = expi (θ + φ)"), [`sin_zero`](#decl-sin-zero "Calculus.sin_zero [Calculus] : sin 0 = 0"), [`sin_pi`](#decl-cos-pi "Calculus.sin_pi [Calculus] : sin pi = 0"), [`sin_two_pi`](#decl-cos-two-pi "Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0")</sub>
+<details><summary><sub><code>cos_add</code> <b>Used by</b> (8)</sub></summary>
 
-<sub>`cos_sq_add_sin_sq` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ")<br>**Used by:** [`cabs_expi`](Ch01/S02_PolarForm.md#decl-cabs-expi "LangComplex.cabs_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : cabs (expi θ) = 1"), [`sin_zero`](#decl-sin-zero "Calculus.sin_zero [Calculus] : sin 0 = 0"), [`cos_zero`](#decl-sin-zero "Calculus.cos_zero [Calculus] : cos 0 = 1")</sub>
+<sub>[`expi_add_two_pi`](Ch01/S02_PolarForm.md#decl-expi-add-two-pi "LangComplex.expi_add_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : expi (θ + 2 * pi) = expi θ"), [`expi_add`](Ch01/S02_PolarForm.md#decl-expi-add "LangComplex.expi_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ φ : ℝ) : expi θ * expi φ = expi (θ + φ)"), [`expi_add_int_mul_two_pi`](Ch01/S03_ComplexValuedFunctions.md#decl-expi-add-int-mul-two-pi "LangComplex.expi_add_int_mul_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) (k : ℤ) : expi (θ + 2 * pi * ↑k) = expi θ"), [`sin_zero`](#decl-sin-zero "Calculus.sin_zero [Calculus] : sin 0 = 0"), [`cos_zero`](#decl-sin-zero "Calculus.cos_zero [Calculus] : cos 0 = 1"), [`cos_pi`](#decl-cos-pi "Calculus.cos_pi [Calculus] : cos pi = -1"), [`cos_two_pi`](#decl-cos-two-pi "Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1"), [`cos_sin_int_mul_two_pi`](#decl-cos-sin-int-mul-two-pi "Calculus.cos_sin_int_mul_two_pi [Calculus] (k : ℤ) : cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0")</sub>
+
+</details>
+
+<sub>`sin_add` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ")</sub>
+
+<details><summary><sub><code>sin_add</code> <b>Used by</b> (7)</sub></summary>
+
+<sub>[`expi_add_two_pi`](Ch01/S02_PolarForm.md#decl-expi-add-two-pi "LangComplex.expi_add_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : expi (θ + 2 * pi) = expi θ"), [`expi_add`](Ch01/S02_PolarForm.md#decl-expi-add "LangComplex.expi_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ φ : ℝ) : expi θ * expi φ = expi (θ + φ)"), [`expi_add_int_mul_two_pi`](Ch01/S03_ComplexValuedFunctions.md#decl-expi-add-int-mul-two-pi "LangComplex.expi_add_int_mul_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) (k : ℤ) : expi (θ + 2 * pi * ↑k) = expi θ"), [`sin_zero`](#decl-sin-zero "Calculus.sin_zero [Calculus] : sin 0 = 0"), [`sin_pi`](#decl-cos-pi "Calculus.sin_pi [Calculus] : sin pi = 0"), [`sin_two_pi`](#decl-cos-two-pi "Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0"), [`cos_sin_int_mul_two_pi`](#decl-cos-sin-int-mul-two-pi "Calculus.cos_sin_int_mul_two_pi [Calculus] (k : ℤ) : cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0")</sub>
+
+</details>
+
+<sub>`cos_sq_add_sin_sq` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ")<br>**Used by:** [`cabs_expi`](Ch01/S02_PolarForm.md#decl-cabs-expi "LangComplex.cabs_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : cabs (expi θ) = 1"), [`cabs_polar`](Ch01/S03_ComplexValuedFunctions.md#decl-cabs-polar "LangComplex.cabs_polar {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] {r : ℝ} (hr : 0 ≤ r) (θ : ℝ) : cabs (↑r * expi θ) = r"), [`sin_zero`](#decl-sin-zero "Calculus.sin_zero [Calculus] : sin 0 = 0"), [`cos_zero`](#decl-sin-zero "Calculus.cos_zero [Calculus] : cos 0 = 1")</sub>
 
 <sub>`cos_pi_div_two` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ")<br>**Used by:** [`expi_pi_div_two`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_pi_div_two {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (pi / 2) = i"), [`cos_pi`](#decl-cos-pi "Calculus.cos_pi [Calculus] : cos pi = -1"), [`sin_pi`](#decl-cos-pi "Calculus.sin_pi [Calculus] : sin pi = 0")</sub>
 
 <sub>`sin_pi_div_two` **About:** [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ"), [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ")<br>**Used by:** [`expi_pi_div_two`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_pi_div_two {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (pi / 2) = i"), [`cos_pi`](#decl-cos-pi "Calculus.cos_pi [Calculus] : cos pi = -1"), [`sin_pi`](#decl-cos-pi "Calculus.sin_pi [Calculus] : sin pi = 0")</sub>
+
+<sub>`pi_pos` **About:** [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ")<br>**Used by:** [`nthRoot_injective`](Ch01/S03_ComplexValuedFunctions.md#decl-nthroot-injective "LangComplex.nthRoot_injective {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] {n : ℕ} (hn : 0 < n) (θ : ℝ) {j k : ℕ} (hj : j < n) (hk : k < n) (h : expi (θ / ↑n + 2 * pi * ↑j / ↑n) = expi (θ / ↑n + 2 * pi * ↑k / ↑n)) : j = k"), [`exists_int_angle_mem_Ico`](#decl-exists-int-angle-mem-ico "Calculus.exists_int_angle_mem_Ico [Calculus] (θ : ℝ) : ∃ k, 0 ≤ θ + 2 * pi * ↑k ∧ θ + 2 * pi * ↑k < 2 * pi")</sub>
+
+<sub>`cos_eq_one` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ")<br>**Used by:** [`expi_eq_expi_iff`](Ch01/S03_ComplexValuedFunctions.md#decl-expi-eq-expi-iff "LangComplex.expi_eq_expi_iff {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (a b : ℝ) : expi a = expi b ↔ ∃ k, a = b + 2 * pi * ↑k")</sub>
 
 <sub>`exp_add` **About:** [`exp`](#decl-calculus "Calculus.exp [self : Calculus] : ℝ → ℝ")<br>**Used by:** [`cexp_add`](Ch01/S02_PolarForm.md#decl-cexp-add "LangComplex.cexp_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α β : C) : cexp (α + β) = cexp α * cexp β")</sub>
 
@@ -187,9 +215,9 @@ So $`s = 0`$, hence $`c^2 = 1`$ and $`c = c^2 - s^2 = 1`$.
   <i>-- ✓ goal closed</i>
 </pre>
 
-<sub>`sin_zero` **About:** [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ") · **Uses:** [`cos_add`](#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`sin_add`](#decl-calculus "Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y"), [`cos_sq_add_sin_sq`](#decl-calculus "Calculus.cos_sq_add_sin_sq [self : Calculus] (x : ℝ) : cos x ^ 2 + sin x ^ 2 = 1") · **Uses from Mathlib:** [`add_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L94 "add_zero {M : Type u_2} [AddZeroClass M] (a : M) : a + 0 = a"), [`mul_eq_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Defs.lean#L293 "mul_eq_zero {M₀ : Type u_1} [MulZeroClass M₀] [NoZeroDivisors M₀] {a b : M₀} : a * b = 0 ↔ a = 0 ∨ b = 0")<br>**Used by:** [`expi_zero`](Ch01/S02_PolarForm.md#decl-expi-zero "LangComplex.expi_zero {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi 0 = 1"), [`cos_zero`](#decl-sin-zero "Calculus.cos_zero [Calculus] : cos 0 = 1")</sub>
+<sub>`sin_zero` **About:** [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ") · **Uses:** [`cos_add`](#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`sin_add`](#decl-calculus "Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y"), [`cos_sq_add_sin_sq`](#decl-calculus "Calculus.cos_sq_add_sin_sq [self : Calculus] (x : ℝ) : cos x ^ 2 + sin x ^ 2 = 1")<br>**Used by:** [`expi_zero`](Ch01/S02_PolarForm.md#decl-expi-zero "LangComplex.expi_zero {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi 0 = 1"), [`cos_zero`](#decl-sin-zero "Calculus.cos_zero [Calculus] : cos 0 = 1"), [`cos_sin_int_mul_two_pi`](#decl-cos-sin-int-mul-two-pi "Calculus.cos_sin_int_mul_two_pi [Calculus] (k : ℤ) : cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0")</sub>
 
-<sub>`cos_zero` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ") · **Uses:** [`cos_add`](#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`cos_sq_add_sin_sq`](#decl-calculus "Calculus.cos_sq_add_sin_sq [self : Calculus] (x : ℝ) : cos x ^ 2 + sin x ^ 2 = 1"), [`sin_zero`](#decl-sin-zero "Calculus.sin_zero [Calculus] : sin 0 = 0") · **Uses from Mathlib:** [`add_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L94 "add_zero {M : Type u_2} [AddZeroClass M] (a : M) : a + 0 = a")<br>**Used by:** [`expi_zero`](Ch01/S02_PolarForm.md#decl-expi-zero "LangComplex.expi_zero {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi 0 = 1")</sub>
+<sub>`cos_zero` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ") · **Uses:** [`cos_add`](#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`cos_sq_add_sin_sq`](#decl-calculus "Calculus.cos_sq_add_sin_sq [self : Calculus] (x : ℝ) : cos x ^ 2 + sin x ^ 2 = 1"), [`sin_zero`](#decl-sin-zero "Calculus.sin_zero [Calculus] : sin 0 = 0")<br>**Used by:** [`expi_zero`](Ch01/S02_PolarForm.md#decl-expi-zero "LangComplex.expi_zero {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi 0 = 1"), [`cos_sin_int_mul_two_pi`](#decl-cos-sin-int-mul-two-pi "Calculus.cos_sin_int_mul_two_pi [Calculus] (k : ℤ) : cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0")</sub>
 
 <a id="decl-cos-pi"></a>
 
@@ -233,9 +261,9 @@ $`\cos\pi = -1`$ and $`\sin\pi = 0`$: two quarter turns.
   <i>-- ✓ goal closed</i>
 </pre>
 
-<sub>`cos_pi` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Uses:** [`cos_add`](#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`cos_pi_div_two`](#decl-calculus "Calculus.cos_pi_div_two [self : Calculus] : cos (pi / 2) = 0"), [`sin_pi_div_two`](#decl-calculus "Calculus.sin_pi_div_two [self : Calculus] : sin (pi / 2) = 1") · **Uses from Mathlib:** [`add_halves`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Field/Basic.lean#L79 "add_halves {K : Type u_1} [DivisionSemiring K] [NeZero 2] (a : K) : a / 2 + a / 2 = a")<br>**Used by:** [`expi_pi`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi pi = -1"), [`cos_two_pi`](#decl-cos-two-pi "Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1"), [`sin_two_pi`](#decl-cos-two-pi "Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0")</sub>
+<sub>`cos_pi` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Uses:** [`cos_add`](#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`cos_pi_div_two`](#decl-calculus "Calculus.cos_pi_div_two [self : Calculus] : cos (pi / 2) = 0"), [`sin_pi_div_two`](#decl-calculus "Calculus.sin_pi_div_two [self : Calculus] : sin (pi / 2) = 1")<br>**Used by:** [`expi_pi`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi pi = -1"), [`cos_two_pi`](#decl-cos-two-pi "Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1"), [`sin_two_pi`](#decl-cos-two-pi "Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0")</sub>
 
-<sub>`sin_pi` **About:** [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ"), [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Uses:** [`sin_add`](#decl-calculus "Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y"), [`cos_pi_div_two`](#decl-calculus "Calculus.cos_pi_div_two [self : Calculus] : cos (pi / 2) = 0"), [`sin_pi_div_two`](#decl-calculus "Calculus.sin_pi_div_two [self : Calculus] : sin (pi / 2) = 1") · **Uses from Mathlib:** [`add_halves`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Field/Basic.lean#L79 "add_halves {K : Type u_1} [DivisionSemiring K] [NeZero 2] (a : K) : a / 2 + a / 2 = a")<br>**Used by:** [`expi_pi`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi pi = -1"), [`cos_two_pi`](#decl-cos-two-pi "Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1"), [`sin_two_pi`](#decl-cos-two-pi "Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0")</sub>
+<sub>`sin_pi` **About:** [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ"), [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Uses:** [`sin_add`](#decl-calculus "Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y"), [`cos_pi_div_two`](#decl-calculus "Calculus.cos_pi_div_two [self : Calculus] : cos (pi / 2) = 0"), [`sin_pi_div_two`](#decl-calculus "Calculus.sin_pi_div_two [self : Calculus] : sin (pi / 2) = 1")<br>**Used by:** [`expi_pi`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi pi = -1"), [`cos_two_pi`](#decl-cos-two-pi "Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1"), [`sin_two_pi`](#decl-cos-two-pi "Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0")</sub>
 
 <a id="decl-cos-two-pi"></a>
 
@@ -277,13 +305,190 @@ $`\cos 2\pi = 1`$ and $`\sin 2\pi = 0`$: two half turns.
   <i>--   ⊢ sin (2 * pi) = 0</i>
   linarith only [<span title="h : sin (2 * pi) = 0 * -1 + -1 * 0">h</span>]
   <i>-- ✓ goal closed</i>
+</pre>
+
+<sub>`cos_two_pi` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Uses:** [`cos_add`](#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`cos_pi`](#decl-cos-pi "Calculus.cos_pi [Calculus] : cos pi = -1"), [`sin_pi`](#decl-cos-pi "Calculus.sin_pi [Calculus] : sin pi = 0")<br>**Used by:** [`expi_two_pi`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (2 * pi) = 1"), [`expi_add_two_pi`](Ch01/S02_PolarForm.md#decl-expi-add-two-pi "LangComplex.expi_add_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : expi (θ + 2 * pi) = expi θ"), [`cos_sin_int_mul_two_pi`](#decl-cos-sin-int-mul-two-pi "Calculus.cos_sin_int_mul_two_pi [Calculus] (k : ℤ) : cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0")</sub>
+
+<sub>`sin_two_pi` **About:** [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ"), [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Uses:** [`sin_add`](#decl-calculus "Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y"), [`cos_pi`](#decl-cos-pi "Calculus.cos_pi [Calculus] : cos pi = -1"), [`sin_pi`](#decl-cos-pi "Calculus.sin_pi [Calculus] : sin pi = 0")<br>**Used by:** [`expi_two_pi`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (2 * pi) = 1"), [`expi_add_two_pi`](Ch01/S02_PolarForm.md#decl-expi-add-two-pi "LangComplex.expi_add_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : expi (θ + 2 * pi) = expi θ"), [`cos_sin_int_mul_two_pi`](#decl-cos-sin-int-mul-two-pi "Calculus.cos_sin_int_mul_two_pi [Calculus] (k : ℤ) : cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0")</sub>
+
+<a id="decl-cos-sin-int-mul-two-pi"></a>
+
+$`\cos 2\pi k = 1`$ and $`\sin 2\pi k = 0`$ for every integer $`k`$: by induction, adding
+or removing one full turn at a time. Removing a turn uses $`\cos(-2\pi) = 1`$ and
+$`\sin(-2\pi) = 0`$, which come from $`\theta = 2\pi + (-2\pi) = 0`$.
+
+<pre>
+<b>theorem</b> <a href="#decl-cos-sin-int-mul-two-pi" title="Calculus.cos_sin_int_mul_two_pi [Calculus] (k : ℤ) : cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0">cos_sin_int_mul_two_pi</a> (<span title="k : ℤ">k</span> : ℤ) :
+    <a href="#decl-calculus" title="Calculus.cos [self : Calculus] : ℝ → ℝ">cos</a> (2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> * <span title="k : ℤ">k</span>) = 1 ∧ <a href="#decl-calculus" title="Calculus.sin [self : Calculus] : ℝ → ℝ">sin</a> (2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> * <span title="k : ℤ">k</span>) = 0 := <b>by</b>
+  <i>-- k : ℤ</i>
+  <i>-- ⊢ cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0</i>
+  <b>have</b> <span title="hc : cos (2 * pi + -(2 * pi)) = cos (2 * pi) * cos (-(2 * pi)) - sin (2 * pi) * sin (-(2 * pi))">hc</span> := <a href="#decl-calculus" title="Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y">cos_add</a> (2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a>) (-(2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a>))
+  <i>-- hc :</i>
+  <i>--   cos (2 * pi + -(2 * pi)) =</i>
+  <i>--     cos (2 * pi) * cos (-(2 * pi)) - sin (2 * pi) * sin (-(2 * pi))</i>
+  <i>-- ⊢ cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0</i>
+  <b>have</b> <span title="hs : sin (2 * pi + -(2 * pi)) = sin (2 * pi) * cos (-(2 * pi)) + cos (2 * pi) * sin (-(2 * pi))">hs</span> := <a href="#decl-calculus" title="Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y">sin_add</a> (2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a>) (-(2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a>))
+  <i>-- hs :</i>
+  <i>--   sin (2 * pi + -(2 * pi)) =</i>
+  <i>--     sin (2 * pi) * cos (-(2 * pi)) + cos (2 * pi) * sin (-(2 * pi))</i>
+  <i>-- ⊢ cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0</i>
+  rw [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Defs.lean#L61" title="add_neg_cancel {G : Type u_1} [AddGroup G] (a : G) : a + -a = 0">add_neg_cancel</a>, <a href="#decl-sin-zero" title="Calculus.cos_zero [Calculus] : cos 0 = 1">cos_zero</a>, <a href="#decl-cos-two-pi" title="Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1">cos_two_pi</a>, <a href="#decl-cos-two-pi" title="Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0">sin_two_pi</a>] <b>at</b> <span title="hc : cos (2 * pi + -(2 * pi)) = cos (2 * pi) * cos (-(2 * pi)) - sin (2 * pi) * sin (-(2 * pi))">hc</span>
+  <i>-- after rewriting with `add_neg_cancel`:</i>
+  <i>--   hc : cos 0 = cos (2 * pi) * cos (-(2 * pi)) - sin (2 * pi) * sin (-(2 * pi))</i>
+  <i>--   ⊢ cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0</i>
+  <i>-- after rewriting with `cos_zero`:</i>
+  <i>--   hc : 1 = cos (2 * pi) * cos (-(2 * pi)) - sin (2 * pi) * sin (-(2 * pi))</i>
+  <i>--   ⊢ cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0</i>
+  <i>-- after rewriting with `cos_two_pi`:</i>
+  <i>--   hc : 1 = 1 * cos (-(2 * pi)) - sin (2 * pi) * sin (-(2 * pi))</i>
+  <i>--   ⊢ cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0</i>
+  <i>-- after rewriting with `sin_two_pi`:</i>
+  <i>--   hc : 1 = 1 * cos (-(2 * pi)) - 0 * sin (-(2 * pi))</i>
+  <i>--   ⊢ cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0</i>
+  rw [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Defs.lean#L61" title="add_neg_cancel {G : Type u_1} [AddGroup G] (a : G) : a + -a = 0">add_neg_cancel</a>, <a href="#decl-sin-zero" title="Calculus.sin_zero [Calculus] : sin 0 = 0">sin_zero</a>, <a href="#decl-cos-two-pi" title="Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1">cos_two_pi</a>, <a href="#decl-cos-two-pi" title="Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0">sin_two_pi</a>] <b>at</b> <span title="hs : sin (2 * pi + -(2 * pi)) = sin (2 * pi) * cos (-(2 * pi)) + cos (2 * pi) * sin (-(2 * pi))">hs</span>
+  <i>-- after rewriting with `add_neg_cancel`:</i>
+  <i>--   hs : sin 0 = sin (2 * pi) * cos (-(2 * pi)) + cos (2 * pi) * sin (-(2 * pi))</i>
+  <i>--   ⊢ cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0</i>
+  <i>-- after rewriting with `sin_zero`:</i>
+  <i>--   hs : 0 = sin (2 * pi) * cos (-(2 * pi)) + cos (2 * pi) * sin (-(2 * pi))</i>
+  <i>--   ⊢ cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0</i>
+  <i>-- after rewriting with `cos_two_pi`:</i>
+  <i>--   hs : 0 = sin (2 * pi) * cos (-(2 * pi)) + 1 * sin (-(2 * pi))</i>
+  <i>--   ⊢ cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0</i>
+  <i>-- after rewriting with `sin_two_pi`:</i>
+  <i>--   hs : 0 = 0 * cos (-(2 * pi)) + 1 * sin (-(2 * pi))</i>
+  <i>--   ⊢ cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0</i>
+  induction <span title="k : ℤ">k</span> using <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Int/Init.lean#L75" title="Int.induction_on {motive : ℤ → Prop} (i : ℤ) (zero : motive 0) (succ : ∀ (i : ℕ), motive ↑i → motive (↑i + 1)) (pred : ∀ (i : ℕ), motive (-↑i) → motive (-↑i - 1)) : motive i">Int.induction_on</a> <b>with</b>
+  | zero =&gt; simp only [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Int/Cast/Basic.lean#L66" title="Int.cast_zero {R : Type u} [AddGroupWithOne R] : ↑0 = 0">Int.cast_zero</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Defs.lean#L42" title="MulZeroClass.mul_zero {M₀ : Type u} [self : MulZeroClass M₀] (a : M₀) : a * 0 = 0">mul_zero</a>, <a href="#decl-sin-zero" title="Calculus.cos_zero [Calculus] : cos 0 = 1">cos_zero</a>, <a href="#decl-sin-zero" title="Calculus.sin_zero [Calculus] : sin 0 = 0">sin_zero</a>, <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/SimpLemmas.lean#L273" title="and_self (p : Prop) : (p ∧ p) = p">and_self</a>]
+            <i>-- ✓ goal closed</i>
+  | <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Int/Init.lean#L38" title="Int.succ (a : ℤ) : ℤ">succ</a> <span title="k : ℕ">k</span> <span title="ih : cos (2 * pi * ↑↑k) = 1 ∧ sin (2 * pi * ↑↑k) = 0">ih</span> =&gt;
+    push_cast <b>at</b> <span title="ih : cos (2 * pi * ↑↑k) = 1 ∧ sin (2 * pi * ↑↑k) = 0">ih</span> ⊢
+    <i>-- case succ</i>
+    <i>-- ih : cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0</i>
+    <i>-- ⊢ cos (2 * pi * (↑k + 1)) = 1 ∧ sin (2 * pi * (↑k + 1)) = 0</i>
+    obtain ⟨<span title="ihc : cos (2 * pi * ↑k) = 1">ihc</span>, <span title="ihs : sin (2 * pi * ↑k) = 0">ihs</span>⟩ := <span title="ih : cos (2 * pi * ↑k) = 1 ∧ sin (2 * pi * ↑k) = 0">ih</span>
+    <i>-- case succ</i>
+    <i>-- ihc : cos (2 * pi * ↑k) = 1</i>
+    <i>-- ihs : sin (2 * pi * ↑k) = 0</i>
+    <i>-- ⊢ cos (2 * pi * (↑k + 1)) = 1 ∧ sin (2 * pi * (↑k + 1)) = 0</i>
+    <b>have</b> <span title="e : 2 * pi * (↑k + 1) = 2 * pi * ↑k + 2 * pi">e</span> : 2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> * ((<span title="k : ℕ">k</span> : ℝ) + 1) = 2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> * <span title="k : ℕ">k</span> + 2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> := <b>by</b> ring
+    <i>-- case succ</i>
+    <i>-- e : 2 * pi * (↑k + 1) = 2 * pi * ↑k + 2 * pi</i>
+    <i>-- ⊢ cos (2 * pi * (↑k + 1)) = 1 ∧ sin (2 * pi * (↑k + 1)) = 0</i>
+    rw [<span title="e : 2 * pi * (↑k + 1) = 2 * pi * ↑k + 2 * pi">e</span>, <a href="#decl-calculus" title="Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y">cos_add</a>, <a href="#decl-calculus" title="Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y">sin_add</a>, <span title="ihc : cos (2 * pi * ↑k) = 1">ihc</span>, <span title="ihs : sin (2 * pi * ↑k) = 0">ihs</span>, <a href="#decl-cos-two-pi" title="Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1">cos_two_pi</a>, <a href="#decl-cos-two-pi" title="Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0">sin_two_pi</a>]
+    <i>-- after rewriting with `e`:</i>
+    <i>--   case succ</i>
+    <i>--   ⊢ cos (2 * pi * ↑k + 2 * pi) = 1 ∧ sin (2 * pi * ↑k + 2 * pi) = 0</i>
+    <i>-- after rewriting with `cos_add`:</i>
+    <i>--   case succ</i>
+    <i>--   ⊢ cos (2 * pi * ↑k) * cos (2 * pi) - sin (2 * pi * ↑k) * sin (2 * pi) = 1 ∧</i>
+    <i>--       sin (2 * pi * ↑k + 2 * pi) = 0</i>
+    <i>-- after rewriting with `sin_add`:</i>
+    <i>--   case succ</i>
+    <i>--   ⊢ cos (2 * pi * ↑k) * cos (2 * pi) - sin (2 * pi * ↑k) * sin (2 * pi) = 1 ∧</i>
+    <i>--       sin (2 * pi * ↑k) * cos (2 * pi) + cos (2 * pi * ↑k) * sin (2 * pi) = 0</i>
+    <i>-- after rewriting with `ihc`:</i>
+    <i>--   case succ</i>
+    <i>--   ⊢ 1 * cos (2 * pi) - sin (2 * pi * ↑k) * sin (2 * pi) = 1 ∧</i>
+    <i>--       sin (2 * pi * ↑k) * cos (2 * pi) + 1 * sin (2 * pi) = 0</i>
+    <i>-- after rewriting with `ihs`:</i>
+    <i>--   case succ</i>
+    <i>--   ⊢ 1 * cos (2 * pi) - 0 * sin (2 * pi) = 1 ∧ 0 * cos (2 * pi) + 1 * sin (2 * pi) = 0</i>
+    <i>-- after rewriting with `cos_two_pi`:</i>
+    <i>--   case succ</i>
+    <i>--   ⊢ 1 * 1 - 0 * sin (2 * pi) = 1 ∧ 0 * 1 + 1 * sin (2 * pi) = 0</i>
+    <i>-- after rewriting with `sin_two_pi`:</i>
+    <i>--   case succ</i>
+    <i>--   ⊢ 1 * 1 - 0 * 0 = 1 ∧ 0 * 1 + 1 * 0 = 0</i>
+    constructor &lt;;&gt; ring
+    <i>-- ✓ goal closed</i>
+  | <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Int/Init.lean#L41" title="Int.pred (a : ℤ) : ℤ">pred</a> <span title="k : ℕ">k</span> <span title="ih : cos (2 * pi * ↑(-↑k)) = 1 ∧ sin (2 * pi * ↑(-↑k)) = 0">ih</span> =&gt;
+    push_cast <b>at</b> <span title="ih : cos (2 * pi * ↑(-↑k)) = 1 ∧ sin (2 * pi * ↑(-↑k)) = 0">ih</span> ⊢
+    <i>-- case pred</i>
+    <i>-- ih : cos (2 * pi * -↑k) = 1 ∧ sin (2 * pi * -↑k) = 0</i>
+    <i>-- ⊢ cos (2 * pi * (-↑k - 1)) = 1 ∧ sin (2 * pi * (-↑k - 1)) = 0</i>
+    obtain ⟨<span title="ihc : cos (2 * pi * -↑k) = 1">ihc</span>, <span title="ihs : sin (2 * pi * -↑k) = 0">ihs</span>⟩ := <span title="ih : cos (2 * pi * -↑k) = 1 ∧ sin (2 * pi * -↑k) = 0">ih</span>
+    <i>-- case pred</i>
+    <i>-- ihc : cos (2 * pi * -↑k) = 1</i>
+    <i>-- ihs : sin (2 * pi * -↑k) = 0</i>
+    <i>-- ⊢ cos (2 * pi * (-↑k - 1)) = 1 ∧ sin (2 * pi * (-↑k - 1)) = 0</i>
+    <b>have</b> <span title="e : 2 * pi * (-↑k - 1) = 2 * pi * -↑k + -(2 * pi)">e</span> : 2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> * (-(<span title="k : ℕ">k</span> : ℝ) - 1) = 2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> * -(<span title="k : ℕ">k</span> : ℝ) + -(2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a>) := <b>by</b> ring
+    <i>-- case pred</i>
+    <i>-- e : 2 * pi * (-↑k - 1) = 2 * pi * -↑k + -(2 * pi)</i>
+    <i>-- ⊢ cos (2 * pi * (-↑k - 1)) = 1 ∧ sin (2 * pi * (-↑k - 1)) = 0</i>
+    rw [<span title="e : 2 * pi * (-↑k - 1) = 2 * pi * -↑k + -(2 * pi)">e</span>, <a href="#decl-calculus" title="Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y">cos_add</a>, <a href="#decl-calculus" title="Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y">sin_add</a>, <span title="ihc : cos (2 * pi * -↑k) = 1">ihc</span>, <span title="ihs : sin (2 * pi * -↑k) = 0">ihs</span>]
+    <i>-- after rewriting with `e`:</i>
+    <i>--   case pred</i>
+    <i>--   ⊢ cos (2 * pi * -↑k + -(2 * pi)) = 1 ∧ sin (2 * pi * -↑k + -(2 * pi)) = 0</i>
+    <i>-- after rewriting with `cos_add`:</i>
+    <i>--   case pred</i>
+    <i>--   ⊢ cos (2 * pi * -↑k) * cos (-(2 * pi)) - sin (2 * pi * -↑k) * sin (-(2 * pi)) = 1 ∧</i>
+    <i>--       sin (2 * pi * -↑k + -(2 * pi)) = 0</i>
+    <i>-- after rewriting with `sin_add`:</i>
+    <i>--   case pred</i>
+    <i>--   ⊢ cos (2 * pi * -↑k) * cos (-(2 * pi)) - sin (2 * pi * -↑k) * sin (-(2 * pi)) = 1 ∧</i>
+    <i>--       sin (2 * pi * -↑k) * cos (-(2 * pi)) + cos (2 * pi * -↑k) * sin (-(2 * pi)) = 0</i>
+    <i>-- after rewriting with `ihc`:</i>
+    <i>--   case pred</i>
+    <i>--   ⊢ 1 * cos (-(2 * pi)) - sin (2 * pi * -↑k) * sin (-(2 * pi)) = 1 ∧</i>
+    <i>--       sin (2 * pi * -↑k) * cos (-(2 * pi)) + 1 * sin (-(2 * pi)) = 0</i>
+    <i>-- after rewriting with `ihs`:</i>
+    <i>--   case pred</i>
+    <i>--   ⊢ 1 * cos (-(2 * pi)) - 0 * sin (-(2 * pi)) = 1 ∧</i>
+    <i>--       0 * cos (-(2 * pi)) + 1 * sin (-(2 * pi)) = 0</i>
+    constructor &lt;;&gt; linarith only [<span title="hc : 1 = 1 * cos (-(2 * pi)) - 0 * sin (-(2 * pi))">hc</span>, <span title="hs : 0 = 0 * cos (-(2 * pi)) + 1 * sin (-(2 * pi))">hs</span>]
+  <i>-- ✓ goal closed</i>
+</pre>
+
+<sub>**About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ"), [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Uses:** [`cos_add`](#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`sin_add`](#decl-calculus "Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y"), [`sin_zero`](#decl-sin-zero "Calculus.sin_zero [Calculus] : sin 0 = 0"), [`cos_zero`](#decl-sin-zero "Calculus.cos_zero [Calculus] : cos 0 = 1"), [`cos_two_pi`](#decl-cos-two-pi "Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1"), [`sin_two_pi`](#decl-cos-two-pi "Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0")<br>**Used by:** [`expi_add_int_mul_two_pi`](Ch01/S03_ComplexValuedFunctions.md#decl-expi-add-int-mul-two-pi "LangComplex.expi_add_int_mul_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) (k : ℤ) : expi (θ + 2 * pi * ↑k) = expi θ")</sub>
+
+<a id="decl-exists-int-angle-mem-ico"></a>
+
+Every angle can be moved into $`[0, 2\pi)`$ by adding a whole number of turns:
+take $`k = -\lfloor \theta / 2\pi \rfloor`$.
+
+<pre>
+<b>theorem</b> <a href="#decl-exists-int-angle-mem-ico" title="Calculus.exists_int_angle_mem_Ico [Calculus] (θ : ℝ) : ∃ k, 0 ≤ θ + 2 * pi * ↑k ∧ θ + 2 * pi * ↑k &lt; 2 * pi">exists_int_angle_mem_Ico</a> (<span title="θ : ℝ">θ</span> : ℝ) :
+    ∃ <span title="k : ℤ">k</span> : ℤ, 0 ≤ <span title="θ : ℝ">θ</span> + 2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> * <span title="k : ℤ">k</span> ∧ <span title="θ : ℝ">θ</span> + 2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> * <span title="k : ℤ">k</span> &lt; 2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> := <b>by</b>
+  <i>-- θ : ℝ</i>
+  <i>-- ⊢ ∃ k, 0 ≤ θ + 2 * pi * ↑k ∧ θ + 2 * pi * ↑k &lt; 2 * pi</i>
+  <b>have</b> <span title="h2pi : 0 &lt; 2 * pi">h2pi</span> : 0 &lt; 2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> := <b>by</b> linarith only [<a href="#decl-calculus" title="Calculus.pi_pos [self : Calculus] : 0 &lt; pi">pi_pos</a>]
+  <i>-- h2pi : 0 &lt; 2 * pi</i>
+  <i>-- ⊢ ∃ k, 0 ≤ θ + 2 * pi * ↑k ∧ θ + 2 * pi * ↑k &lt; 2 * pi</i>
+  <b>have</b> <span title="hx : 2 * pi * (θ / (2 * pi)) = θ">hx</span> : 2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> * (<span title="θ : ℝ">θ</span> / (2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a>)) = <span title="θ : ℝ">θ</span> := <b>by</b>
+    <b>have</b> <span title="this : pi ≠ 0"></span>:= <a href="#decl-calculus" title="Calculus.pi_pos [self : Calculus] : 0 &lt; pi">pi_pos</a>.ne'
+    <i>-- this : pi ≠ 0</i>
+    <i>-- ⊢ 2 * pi * (θ / (2 * pi)) = θ</i>
+    field_simp
+  <i>-- hx : 2 * pi * (θ / (2 * pi)) = θ</i>
+  <i>-- ⊢ ∃ k, 0 ≤ θ + 2 * pi * ↑k ∧ θ + 2 * pi * ↑k &lt; 2 * pi</i>
+  <b>have</b> <span title="h1 : ↑⌊θ / (2 * pi)⌋ ≤ θ / (2 * pi)">h1</span> := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Floor/Defs.lean#L307" title="Int.floor_le {α : Type u_1} [Ring α] [LinearOrder α] [FloorRing α] (a : α) : ↑⌊a⌋ ≤ a">Int.floor_le</a> (<span title="θ : ℝ">θ</span> / (2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a>))
+  <i>-- h1 : ↑⌊θ / (2 * pi)⌋ ≤ θ / (2 * pi)</i>
+  <i>-- ⊢ ∃ k, 0 ≤ θ + 2 * pi * ↑k ∧ θ + 2 * pi * ↑k &lt; 2 * pi</i>
+  <b>have</b> <span title="h2 : θ / (2 * pi) &lt; ↑⌊θ / (2 * pi)⌋ + 1">h2</span> := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Floor/Ring.lean#L127" title="Int.lt_floor_add_one {R : Type u_2} [Ring R] [LinearOrder R] [FloorRing R] (a : R) : a &lt; ↑⌊a⌋ + 1">Int.lt_floor_add_one</a> (<span title="θ : ℝ">θ</span> / (2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a>))
+  <i>-- h2 : θ / (2 * pi) &lt; ↑⌊θ / (2 * pi)⌋ + 1</i>
+  <i>-- ⊢ ∃ k, 0 ≤ θ + 2 * pi * ↑k ∧ θ + 2 * pi * ↑k &lt; 2 * pi</i>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨-⌊θ / (2 * pi)⌋, ?_, ?_⟩</a>
+  <i>-- case refine_1</i>
+  <i>-- ⊢ 0 ≤ θ + 2 * pi * ↑(-⌊θ / (2 * pi)⌋)</i>
+  <i>--</i>
+  <i>-- case refine_2</i>
+  <i>-- ⊢ θ + 2 * pi * ↑(-⌊θ / (2 * pi)⌋) &lt; 2 * pi</i>
+  · push_cast
+    <i>-- case refine_1</i>
+    <i>-- ⊢ 0 ≤ θ + 2 * pi * -↑⌊θ / (2 * pi)⌋</i>
+    nlinarith only [<span title="h1 : ↑⌊θ / (2 * pi)⌋ ≤ θ / (2 * pi)">h1</span>, <span title="h2pi : 0 &lt; 2 * pi">h2pi</span>, <span title="hx : 2 * pi * (θ / (2 * pi)) = θ">hx</span>]
+    <i>-- ✓ goal closed</i>
+  · push_cast
+    <i>-- case refine_2</i>
+    <i>-- ⊢ θ + 2 * pi * -↑⌊θ / (2 * pi)⌋ &lt; 2 * pi</i>
+    nlinarith only [<span title="h2 : θ / (2 * pi) &lt; ↑⌊θ / (2 * pi)⌋ + 1">h2</span>, <span title="h2pi : 0 &lt; 2 * pi">h2pi</span>, <span title="hx : 2 * pi * (θ / (2 * pi)) = θ">hx</span>]
+    <i>-- ✓ goal closed</i>
 
 <b>end</b> Calculus
 </pre>
 
-<sub>`cos_two_pi` **About:** [`cos`](#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Uses:** [`cos_add`](#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`cos_pi`](#decl-cos-pi "Calculus.cos_pi [Calculus] : cos pi = -1"), [`sin_pi`](#decl-cos-pi "Calculus.sin_pi [Calculus] : sin pi = 0") · **Uses from Mathlib:** [`two_mul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Defs.lean#L180 "two_mul {α : Type u} [NonAssocSemiring α] (n : α) : 2 * n = n + n")<br>**Used by:** [`expi_two_pi`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (2 * pi) = 1"), [`expi_add_two_pi`](Ch01/S02_PolarForm.md#decl-expi-add-two-pi "LangComplex.expi_add_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : expi (θ + 2 * pi) = expi θ")</sub>
-
-<sub>`sin_two_pi` **About:** [`sin`](#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ"), [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Uses:** [`sin_add`](#decl-calculus "Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y"), [`cos_pi`](#decl-cos-pi "Calculus.cos_pi [Calculus] : cos pi = -1"), [`sin_pi`](#decl-cos-pi "Calculus.sin_pi [Calculus] : sin pi = 0") · **Uses from Mathlib:** [`two_mul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Defs.lean#L180 "two_mul {α : Type u} [NonAssocSemiring α] (n : α) : 2 * n = n + n")<br>**Used by:** [`expi_two_pi`](Ch01/S02_PolarForm.md#decl-expi-pi "LangComplex.expi_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (2 * pi) = 1"), [`expi_add_two_pi`](Ch01/S02_PolarForm.md#decl-expi-add-two-pi "LangComplex.expi_add_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : expi (θ + 2 * pi) = expi θ")</sub>
+<sub>**About:** [`pi`](#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Uses:** [`pi_pos`](#decl-calculus "Calculus.pi_pos [self : Calculus] : 0 < pi")<br>**Used by:** [`polar_form_Ico`](Ch01/S03_ComplexValuedFunctions.md#decl-polar-form-ico "LangComplex.polar_form_Ico {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (z : C) : ∃ θ, 0 ≤ θ ∧ θ < 2 * pi ∧ z = ↑(cabs z) * expi θ")</sub>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -310,6 +515,17 @@ Mathlib's real analysis implements the interface.
   cos_sq_add_sin_sq := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L668" title="Real.cos_sq_add_sin_sq (x : ℝ) : Real.cos x ^ 2 + Real.sin x ^ 2 = 1">Real.cos_sq_add_sin_sq</a>
   cos_pi_div_two := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L135" title="Real.cos_pi_div_two : Real.cos (Real.pi / 2) = 0">Real.cos_pi_div_two</a>
   sin_pi_div_two := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L455" title="Real.sin_pi_div_two : Real.sin (Real.pi / 2) = 1">Real.sin_pi_div_two</a>
+  pi_pos := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L158" title="Real.pi_pos : 0 &lt; Real.pi">Real.pi_pos</a>
+  cos_eq_one <span title="x : ℝ">x</span> <span title="h : Real.cos x = 1">h</span> := <b>by</b>
+    <i>-- x : ℝ</i>
+    <i>-- h : Real.cos x = 1</i>
+    <i>-- ⊢ ∃ k, x = 2 * Real.pi * ↑k</i>
+    obtain ⟨<span title="k : ℤ">k</span>, <span title="hk : ↑k * (2 * Real.pi) = x">hk</span>⟩ := (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L545" title="Real.cos_eq_one_iff (x : ℝ) : Real.cos x = 1 ↔ ∃ n, ↑n * (2 * Real.pi) = x">Real.cos_eq_one_iff</a> <span title="x : ℝ">x</span>).mp <span title="h : Real.cos x = 1">h</span>
+    <i>-- k : ℤ</i>
+    <i>-- hk : ↑k * (2 * Real.pi) = x</i>
+    <i>-- ⊢ ∃ k, x = 2 * Real.pi * ↑k</i>
+    exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨k, by rw [← hk]; ring⟩</a>
+    <i>-- ✓ goal closed</i>
   exp_add := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L207" title="Real.exp_add (x y : ℝ) : Real.exp (x + y) = Real.exp x * Real.exp y">Real.exp_add</a>
   polar <span title="x : ℝ">x</span> <span title="y : ℝ">y</span> := <b>by</b>
     <i>-- x y : ℝ</i>
@@ -351,7 +567,7 @@ Mathlib's real analysis implements the interface.
 <b>end</b>
 </pre>
 
-<sub>**Built from:** [`Calculus`](#decl-calculus "Calculus : Type") · **Uses from Mathlib:** [`Real.cos_add`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L606 "Real.cos_add (x y : ℝ) : Real.cos (x + y) = Real.cos x * Real.cos y - Real.sin x * Real.sin y"), [`Real.sin_add`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L593 "Real.sin_add (x y : ℝ) : Real.sin (x + y) = Real.sin x * Real.cos y + Real.cos x * Real.sin y"), [`Real.cos_sq_add_sin_sq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L668 "Real.cos_sq_add_sin_sq (x : ℝ) : Real.cos x ^ 2 + Real.sin x ^ 2 = 1"), [`Real.cos_pi_div_two`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L135 "Real.cos_pi_div_two : Real.cos (Real.pi / 2) = 0"), [`Real.sin_pi_div_two`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L455 "Real.sin_pi_div_two : Real.sin (Real.pi / 2) = 1"), [`Real.exp_add`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L207 "Real.exp_add (x y : ℝ) : Real.exp (x + y) = Real.exp x * Real.exp y"), [`Complex.norm_def`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Norm.lean#L31 "Complex.norm_def (z : ℂ) : ‖z‖ = √(Complex.normSq z)"), [`Complex.normSq_mk`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L538 "Complex.normSq_mk (x y : ℝ) : Complex.normSq { re := x, im := y } = x * x + y * y"), [`Exists.intro`](https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339 "Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p"), [`Complex.norm_mul_cos_arg`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean#L67 "Complex.norm_mul_cos_arg (x : ℂ) : ‖x‖ * Real.cos x.arg = x.re"), [`Complex.norm_mul_sin_arg`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean#L71 "Complex.norm_mul_sin_arg (x : ℂ) : ‖x‖ * Real.sin x.arg = x.im")<br>**Unfolded by:** [`cexp_eq`](Ch01/S02_PolarForm.md#decl-expi-eq "LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z") · **Results about it:** [`expi_eq`](Ch01/S02_PolarForm.md#decl-expi-eq "LangComplex.expi_eq (θ : ℝ) : expi θ = Complex.exp (↑θ * Complex.I)"), [`cexp_eq`](Ch01/S02_PolarForm.md#decl-expi-eq "LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z")</sub>
+<sub>**Built from:** [`Calculus`](#decl-calculus "Calculus : Type")<br>**Unfolded by:** [`cexp_eq`](Ch01/S02_PolarForm.md#decl-expi-eq "LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z") · **Results about it:** [`expi_eq`](Ch01/S02_PolarForm.md#decl-expi-eq "LangComplex.expi_eq (θ : ℝ) : expi θ = Complex.exp (↑θ * Complex.I)"), [`cexp_eq`](Ch01/S02_PolarForm.md#decl-expi-eq "LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z")</sub>
 
 <sub>[↑ contents](#contents)</sub>
 

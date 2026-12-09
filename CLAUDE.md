@@ -50,6 +50,8 @@
   them in `.lake/nancago/goals/`, keyed on the file, the extractor and `lake-manifest.json`.
   Never hand-write `-- ⊢ …` comments; let the weaver produce them. The display rules are
   in `annotations()` in `weave.py`.
+- When a theorem does not need every section variable, write `omit [h] in` before its
+  docstring (Lean's order); the weaver moves that line down into the theorem's code.
 - Proofs meant for reading should make dependencies visible where it helps, e.g.
   `linarith only [h₁, h₂]`. To demonstrate that something *fails*, use
   `fail_if_success tac`, which Lean checks.

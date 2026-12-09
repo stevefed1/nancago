@@ -197,8 +197,6 @@ one extra freedom is what lets types express mathematics.
 <b>example</b> : ∃ <span title="n : ℕ">n</span> : ℕ, <span title="n : ℕ">n</span> * <span title="n : ℕ">n</span> = 49 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">Exists.intro</a> 7 <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
 </pre>
 
-<sub>**Uses from Mathlib:** [`rfl`](https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343 "rfl {α : Sort u} {a : α} : a = a")</sub>
-
 **Reading the code.**
 
 * **`fun _ => rfl`.** For each `n`, `n + 0` *computes* to `n`, because `+` on `ℕ` is
@@ -243,8 +241,6 @@ Here is $`2 \sum_{i=0}^{n} i = n(n+1)`$, written as a recursive function:
     ring
     <i>-- ✓ goal closed</i>
 </pre>
-
-<sub>**Uses from Mathlib:** [`rfl`](https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343 "rfl {α : Sort u} {a : α} : a = a"), [`Finset.sum_range_succ`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean#L559 "Finset.sum_range_succ {M : Type u_4} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) : ∑ x ∈ Finset.range (n + 1), f x = ∑ x ∈ Finset.range n, f x + f n"), [`mul_add`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Defs.lean#L91 "mul_add {R : Type v} [Mul R] [Add R] [LeftDistribClass R] (a b c : R) : a * (b + c) = a * b + a * c")</sub>
 
 **Reading the code.**
 
@@ -711,8 +707,6 @@ Liouville's theorem constant, hence $`g \equiv 0`$. But $`g(z) = 1/f(z)`$ is nev
   exact <span title="no_root : ∀ (z : ℂ), ¬f.IsRoot z">no_root</span> 0 (<b>by</b> simpa using <span title="g_zero : ∀ (z : ℂ), (eval z f)⁻¹ = 0">g_zero</span> 0)
   <i>-- ✓ goal closed</i>
 </pre>
-
-<sub>**Uses from Mathlib:** [`tendsto_norm_cobounded_atTop`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Bounded.lean#L51 "tendsto_norm_cobounded_atTop {E : Type u_2} [SeminormedAddGroup E] : Tendsto norm (Bornology.cobounded E) atTop"), [`Metric.cobounded_eq_cocompact`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Bounded.lean#L615 "Metric.cobounded_eq_cocompact {α : Type u} [PseudoMetricSpace α] [ProperSpace α] : Bornology.cobounded α = cocompact α"), [`Filter.tendsto_inv₀_cobounded`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Field/Lemmas.lean#L90 "Filter.tendsto_inv₀_cobounded {α : Type u_1} [NormedDivisionRing α] : Tendsto Inv.inv (Bornology.cobounded α) (𝓝 0)"), [`tendsto_norm_atTop_iff_cobounded`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Bounded.lean#L46 "tendsto_norm_atTop_iff_cobounded {α : Type u_1} {E : Type u_2} [SeminormedAddGroup E] {f : α → E} {l : Filter α} : Tendsto (fun x => ‖f x‖) l atTop ↔ Tendsto f l (Bornology.cobounded E)")</sub>
 
 **Reading the code.**
 

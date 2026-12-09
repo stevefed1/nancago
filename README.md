@@ -72,6 +72,9 @@ no record in the proof. We recover most of these from the goal states.
   - [§2 Polar Form](book/Lang/ComplexAnalysis/Ch01/S02_PolarForm.md): $`e^{i\theta}`$,
     polar form, Theorems 2.1 and 2.2 ($`e^{\alpha+\beta} = e^\alpha e^\beta`$), de Moivre;
     Mathlib's `Complex.exp` recovered.
+  - [§3 Complex Valued Functions](book/Lang/ComplexAnalysis/Ch01/S03_ComplexValuedFunctions.md):
+    real and imaginary parts; the power function wraps a sector around the disc; the
+    $`n`$-th roots of a complex number and the roots of unity.
 - [What Lang assumes from calculus](book/Lang/ComplexAnalysis/Prerequisites.md): the
   facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
   uses, as an interface. Mathlib implements it today; our own calculus could replace it.

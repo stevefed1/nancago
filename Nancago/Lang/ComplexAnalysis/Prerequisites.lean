@@ -26,6 +26,10 @@ assume it. The list grows as we read further into the book.
 | $\cos\theta$, $\sin\theta$ | `cos θ`, `sin θ` | the real functions |
 | $e^x$ ($x$ real) | `exp x` | the real exponential |
 | $\pi$ | `pi` | half the period of $\cos$ and $\sin$ |
+
+Interfaces must be pinned down carefully. For instance, $\pi > 0$ does not follow from
+the other facts: replacing $\sin$ by $-\sin$ and $\pi$ by $-\pi$ satisfies all of them.
+So `pi_pos` is listed separately.
 -/
 
 @[expose] public section
@@ -52,6 +56,10 @@ class Calculus where
   -- a quarter turn: cos (π/2) = 0, sin (π/2) = 1
   cos_pi_div_two : cos (pi / 2) = 0
   sin_pi_div_two : sin (pi / 2) = 1
+  -- π is positive (§3; the axioms above also hold for cos, -sin and -π)
+  pi_pos : 0 < pi
+  -- cos x = 1 only at the multiples of 2π (§3: the n-th roots of a number)
+  cos_eq_one : ∀ x, cos x = 1 → ∃ k : ℤ, x = 2 * pi * k
   -- e^(x + y) = e^x e^y
   exp_add : ∀ x y, exp (x + y) = exp x * exp y
   -- polar coordinates: every point (x, y) is (r cos θ, r sin θ) for some angle θ,
@@ -110,6 +118,46 @@ theorem sin_two_pi : sin (2 * pi) = 0 := by
   rw [cos_pi, sin_pi, ← two_mul] at h
   linarith only [h]
 
+/-- $\cos 2\pi k = 1$ and $\sin 2\pi k = 0$ for every integer $k$: by induction, adding
+or removing one full turn at a time. Removing a turn uses $\cos(-2\pi) = 1$ and
+$\sin(-2\pi) = 0$, which come from $\theta = 2\pi + (-2\pi) = 0$. -/
+theorem cos_sin_int_mul_two_pi (k : ℤ) :
+    cos (2 * pi * k) = 1 ∧ sin (2 * pi * k) = 0 := by
+  have hc := cos_add (2 * pi) (-(2 * pi))
+  have hs := sin_add (2 * pi) (-(2 * pi))
+  rw [add_neg_cancel, cos_zero, cos_two_pi, sin_two_pi] at hc
+  rw [add_neg_cancel, sin_zero, cos_two_pi, sin_two_pi] at hs
+  induction k using Int.induction_on with
+  | zero => simp only [Int.cast_zero, mul_zero, cos_zero, sin_zero, and_self]
+  | succ k ih =>
+    push_cast at ih ⊢
+    obtain ⟨ihc, ihs⟩ := ih
+    have e : 2 * pi * ((k : ℝ) + 1) = 2 * pi * k + 2 * pi := by ring
+    rw [e, cos_add, sin_add, ihc, ihs, cos_two_pi, sin_two_pi]
+    constructor <;> ring
+  | pred k ih =>
+    push_cast at ih ⊢
+    obtain ⟨ihc, ihs⟩ := ih
+    have e : 2 * pi * (-(k : ℝ) - 1) = 2 * pi * -(k : ℝ) + -(2 * pi) := by ring
+    rw [e, cos_add, sin_add, ihc, ihs]
+    constructor <;> linarith only [hc, hs]
+
+/-- Every angle can be moved into $[0, 2\pi)$ by adding a whole number of turns:
+take $k = -\lfloor \theta / 2\pi \rfloor$. -/
+theorem exists_int_angle_mem_Ico (θ : ℝ) :
+    ∃ k : ℤ, 0 ≤ θ + 2 * pi * k ∧ θ + 2 * pi * k < 2 * pi := by
+  have h2pi : 0 < 2 * pi := by linarith only [pi_pos]
+  have hx : 2 * pi * (θ / (2 * pi)) = θ := by
+    have := pi_pos.ne'
+    field_simp
+  have h1 := Int.floor_le (θ / (2 * pi))
+  have h2 := Int.lt_floor_add_one (θ / (2 * pi))
+  refine ⟨-⌊θ / (2 * pi)⌋, ?_, ?_⟩
+  · push_cast
+    nlinarith only [h1, h2pi, hx]
+  · push_cast
+    nlinarith only [h2, h2pi, hx]
+
 end Calculus
 
 /-! ## Today's implementation: Mathlib
@@ -129,6 +177,10 @@ noncomputable instance mathlibCalculus : Calculus where
   cos_sq_add_sin_sq := Real.cos_sq_add_sin_sq
   cos_pi_div_two := Real.cos_pi_div_two
   sin_pi_div_two := Real.sin_pi_div_two
+  pi_pos := Real.pi_pos
+  cos_eq_one x h := by
+    obtain ⟨k, hk⟩ := (Real.cos_eq_one_iff x).mp h
+    exact ⟨k, by rw [← hk]; ring⟩
   exp_add := Real.exp_add
   polar x y := by
     have hr : √(x ^ 2 + y ^ 2) = ‖(⟨x, y⟩ : ℂ)‖ := by

@@ -114,9 +114,8 @@ def refs (fm : FileMap) (tree : InfoTree) : IO (Array Ref) :=
         let r ← findDeclarationRanges? n
         let sig ← PrettyPrinter.ppSignature n
         return (r.map (·.selectionRange.pos.line) |>.getD 0, sig.fmt.pretty 100)
-      let isTheorem ← ctx.runMetaM ti.lctx do
-        let some ci := env.find? n | return false
-        isProp ci.type
+      -- theorems proper, not constructors such as `Exists.intro` (from `⟨_, _⟩`)
+      let isTheorem := (env.find? n).any (·.isTheorem)
       return acc.push { base with name := toString n, module, defLine, hover, isTheorem }
     | .fvar id =>
       let hover ← ctx.runMetaM ti.lctx do
