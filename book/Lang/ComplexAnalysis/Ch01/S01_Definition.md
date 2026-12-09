@@ -153,7 +153,7 @@ class LangComplex (C : Type*) [CommRing C] [Algebra ℝ C] where
   repr : ∀ z : C, ∃! p : ℝ × ℝ, z = (p.1 : C) + (p.2 : C) * i
 ```
 
-<sub>`LangComplex` **Used by:** [`mathlibModel`](#decl-mathlibmodel)<br>`i` **Used by:** [`re`](#decl-re), [`im`](#decl-im), [`conj`](#decl-conj), [`iso`](#decl-iso)<br>`i_mul_i` **Used by:** [`mul_repr`](#decl-mul-repr), [`mul_conj`](#decl-mul-conj), [`inv_one_add_I`](#decl-inv-one-add-i), [`conj_mul`](#decl-conj-mul), [`algHom_cases`](#decl-alghom-cases), [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso)<br>`repr` **Used by:** [`re`](#decl-re), [`im`](#decl-im), [`re_add_im`](#decl-re-add-im), [`eq_of_repr`](#decl-eq-of-repr)</sub>
+<sub>`LangComplex` **Used by:** [`mathlibModel`](#decl-mathlibmodel)<br>`i` **Used by:** [`re`](#decl-re), [`im`](#decl-im), [`conj`](#decl-conj), [`iso`](#decl-iso), [`expi`](S02_PolarForm.md#decl-expi)<br>`i_mul_i` **Used by:** [`mul_repr`](#decl-mul-repr), [`mul_conj`](#decl-mul-conj), [`inv_one_add_I`](#decl-inv-one-add-i), [`conj_mul`](#decl-conj-mul), [`algHom_cases`](#decl-alghom-cases), [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso)<br>`repr` **Used by:** [`re`](#decl-re), [`im`](#decl-im), [`re_add_im`](#decl-re-add-im), [`eq_of_repr`](#decl-eq-of-repr)</sub>
 
 <a id="decl-no-real-sqrt-neg-one"></a>
 
@@ -209,7 +209,7 @@ The real part: the $`a`$ in $`z = a + bi`$.
 noncomputable def re (z : C) : ℝ := (repr z).exists.choose.1
 ```
 
-<sub>**Uses:** [`i`](#decl-langcomplex), [`repr`](#decl-langcomplex) · **Used by:** [`conj`](#decl-conj), [`inv`](#decl-inv), [`cabs`](#decl-cabs), [`iso`](#decl-iso)</sub>
+<sub>**Uses:** [`i`](#decl-langcomplex), [`repr`](#decl-langcomplex) · **Used by:** [`conj`](#decl-conj), [`inv`](#decl-inv), [`cabs`](#decl-cabs), [`iso`](#decl-iso), [`cexp`](S02_PolarForm.md#decl-cexp)</sub>
 
 <a id="decl-im"></a>
 
@@ -219,7 +219,7 @@ The imaginary part: the $`b`$ in $`z = a + bi`$.
 noncomputable def im (z : C) : ℝ := (repr z).exists.choose.2
 ```
 
-<sub>**Uses:** [`i`](#decl-langcomplex), [`repr`](#decl-langcomplex) · **Used by:** [`conj`](#decl-conj), [`inv`](#decl-inv), [`cabs`](#decl-cabs), [`iso`](#decl-iso)</sub>
+<sub>**Uses:** [`i`](#decl-langcomplex), [`repr`](#decl-langcomplex) · **Used by:** [`conj`](#decl-conj), [`inv`](#decl-inv), [`cabs`](#decl-cabs), [`iso`](#decl-iso), [`cexp`](S02_PolarForm.md#decl-cexp)</sub>
 
 <a id="decl-re-add-im"></a>
 
@@ -242,7 +242,7 @@ theorem exists_repr (z : C) : ∃ a b : ℝ, z = (a : C) + (b : C) * i :=
   ⟨_, _, re_add_im z⟩
 ```
 
-<sub>**Uses:** [`re_add_im`](#decl-re-add-im) · **Used by:** [`mul_conj`](#decl-mul-conj), [`conj_mul`](#decl-conj-mul), [`conj_add`](#decl-conj-add), [`conj_conj`](#decl-conj-conj), [`add_conj`](#decl-add-conj), [`cabs_conj`](#decl-cabs-conj), [`cabs_neg`](#decl-cabs-neg), [`sqrt_neg_one`](#decl-sqrt-neg-one), [`iso`](#decl-iso)</sub>
+<sub>**Uses:** [`re_add_im`](#decl-re-add-im) · **Used by:** [`mul_conj`](#decl-mul-conj), [`conj_mul`](#decl-conj-mul), [`conj_add`](#decl-conj-add), [`conj_conj`](#decl-conj-conj), [`add_conj`](#decl-add-conj), [`cabs_conj`](#decl-cabs-conj), [`cabs_neg`](#decl-cabs-neg), [`sqrt_neg_one`](#decl-sqrt-neg-one), [`iso`](#decl-iso), [`polar_form`](S02_PolarForm.md#decl-polar-form), [`cexp_add`](S02_PolarForm.md#decl-cexp-add)</sub>
 
 <a id="decl-eq-of-repr"></a>
 
@@ -258,7 +258,7 @@ theorem re_repr (a b : ℝ) : re ((a : C) + (b : C) * i) = a := (eq_of_repr rfl)
 theorem im_repr (a b : ℝ) : im ((a : C) + (b : C) * i) = b := (eq_of_repr rfl).2
 ```
 
-<sub>`eq_of_repr` **Uses:** [`repr`](#decl-langcomplex), [`re_add_im`](#decl-re-add-im) · **Used by:** [`re_repr`](#decl-eq-of-repr), [`im_repr`](#decl-eq-of-repr), [`ofReal_inj`](#decl-ofreal-inj), [`re_eq`](#decl-coe-eq), [`im_eq`](#decl-coe-eq), [`repr_inj`](#decl-repr-inj)<br>`re_repr` **Uses:** [`eq_of_repr`](#decl-eq-of-repr) · **Used by:** [`conj_repr`](#decl-conj-repr), [`mul_conj`](#decl-mul-conj), [`add_conj`](#decl-add-conj), [`cabs_conj`](#decl-cabs-conj), [`triangle_sum`](#decl-triangle-sum), [`cabs_neg`](#decl-cabs-neg), [`repr_inj`](#decl-repr-inj), [`iso`](#decl-iso), [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso)<br>`im_repr` **Uses:** [`eq_of_repr`](#decl-eq-of-repr) · **Used by:** [`conj_repr`](#decl-conj-repr), [`mul_conj`](#decl-mul-conj), [`cabs_conj`](#decl-cabs-conj), [`triangle_sum`](#decl-triangle-sum), [`cabs_neg`](#decl-cabs-neg), [`repr_inj`](#decl-repr-inj), [`iso`](#decl-iso), [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso)</sub>
+<sub>`eq_of_repr` **Uses:** [`repr`](#decl-langcomplex), [`re_add_im`](#decl-re-add-im) · **Used by:** [`re_repr`](#decl-eq-of-repr), [`im_repr`](#decl-eq-of-repr), [`ofReal_inj`](#decl-ofreal-inj), [`re_eq`](#decl-coe-eq), [`im_eq`](#decl-coe-eq), [`repr_inj`](#decl-repr-inj)<br>`re_repr` **Uses:** [`eq_of_repr`](#decl-eq-of-repr) · **Used by:** [`conj_repr`](#decl-conj-repr), [`mul_conj`](#decl-mul-conj), [`add_conj`](#decl-add-conj), [`cabs_conj`](#decl-cabs-conj), [`triangle_sum`](#decl-triangle-sum), [`cabs_neg`](#decl-cabs-neg), [`repr_inj`](#decl-repr-inj), [`iso`](#decl-iso), [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso), [`re_expi`](S02_PolarForm.md#decl-re-expi), [`polar_form`](S02_PolarForm.md#decl-polar-form), [`cexp_add`](S02_PolarForm.md#decl-cexp-add)<br>`im_repr` **Uses:** [`eq_of_repr`](#decl-eq-of-repr) · **Used by:** [`conj_repr`](#decl-conj-repr), [`mul_conj`](#decl-mul-conj), [`cabs_conj`](#decl-cabs-conj), [`triangle_sum`](#decl-triangle-sum), [`cabs_neg`](#decl-cabs-neg), [`repr_inj`](#decl-repr-inj), [`iso`](#decl-iso), [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso), [`im_expi`](S02_PolarForm.md#decl-re-expi), [`polar_form`](S02_PolarForm.md#decl-polar-form), [`cexp_add`](S02_PolarForm.md#decl-cexp-add)</sub>
 
 <a id="decl-ofreal-inj"></a>
 
@@ -348,7 +348,7 @@ theorem add_repr (a b c d : ℝ) :
   -- ✓ goal closed
 ```
 
-<sub>**Used by:** [`conj_add`](#decl-conj-add), [`iso`](#decl-iso)</sub>
+<sub>**Used by:** [`conj_add`](#decl-conj-add), [`iso`](#decl-iso), [`cexp_add`](S02_PolarForm.md#decl-cexp-add)</sub>
 
 Lang's example: $`(2 + 3i) + (-1 + 5i) = 1 + 8i`$.
 
@@ -392,7 +392,7 @@ theorem mul_repr (a b c d : ℝ) :
   -- ✓ goal closed
 ```
 
-<sub>**Uses:** [`i_mul_i`](#decl-langcomplex) · **Used by:** [`conj_mul`](#decl-conj-mul), [`sqrt_neg_one`](#decl-sqrt-neg-one), [`iso`](#decl-iso)</sub>
+<sub>**Uses:** [`i_mul_i`](#decl-langcomplex) · **Used by:** [`conj_mul`](#decl-conj-mul), [`sqrt_neg_one`](#decl-sqrt-neg-one), [`iso`](#decl-iso), [`expi_add`](S02_PolarForm.md#decl-expi-add)</sub>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -1191,7 +1191,7 @@ In the model, Lang's $`i`$ is Mathlib's `Complex.I`.
 theorem i_eq : (i : ℂ) = Complex.I := rfl
 ```
 
-<sub>**Used by:** [`repr_eq`](#decl-coe-eq), [`conj_eq`](#decl-coe-eq)</sub>
+<sub>**Used by:** [`repr_eq`](#decl-coe-eq), [`conj_eq`](#decl-coe-eq), [`expi_eq`](S02_PolarForm.md#decl-expi-eq)</sub>
 
 <a id="decl-coe-eq"></a>
 
@@ -1255,7 +1255,7 @@ theorem cabs_eq (z : ℂ) : cabs z = ‖z‖ := by
   -- ✓ goal closed
 ```
 
-<sub>`coe_eq` **Used by:** [`repr_eq`](#decl-coe-eq), [`conj_eq`](#decl-coe-eq)<br>`repr_eq` **Uses:** [`i_eq`](#decl-i-eq), [`coe_eq`](#decl-coe-eq) · **Used by:** [`re_eq`](#decl-coe-eq), [`im_eq`](#decl-coe-eq)<br>`re_eq` **Uses:** [`eq_of_repr`](#decl-eq-of-repr), [`repr_eq`](#decl-coe-eq) · **Used by:** [`conj_eq`](#decl-coe-eq), [`cabs_eq`](#decl-coe-eq)<br>`im_eq` **Uses:** [`eq_of_repr`](#decl-eq-of-repr), [`repr_eq`](#decl-coe-eq) · **Used by:** [`conj_eq`](#decl-coe-eq), [`cabs_eq`](#decl-coe-eq)<br>`conj_eq` **Uses:** [`i_eq`](#decl-i-eq), [`coe_eq`](#decl-coe-eq), [`re_eq`](#decl-coe-eq), [`im_eq`](#decl-coe-eq)<br>`cabs_eq` **Uses:** [`re_eq`](#decl-coe-eq), [`im_eq`](#decl-coe-eq)</sub>
+<sub>`coe_eq` **Used by:** [`repr_eq`](#decl-coe-eq), [`conj_eq`](#decl-coe-eq), [`cexp_eq`](S02_PolarForm.md#decl-expi-eq)<br>`repr_eq` **Uses:** [`i_eq`](#decl-i-eq), [`coe_eq`](#decl-coe-eq) · **Used by:** [`re_eq`](#decl-coe-eq), [`im_eq`](#decl-coe-eq)<br>`re_eq` **Uses:** [`eq_of_repr`](#decl-eq-of-repr), [`repr_eq`](#decl-coe-eq) · **Used by:** [`conj_eq`](#decl-coe-eq), [`cabs_eq`](#decl-coe-eq), [`cexp_eq`](S02_PolarForm.md#decl-expi-eq)<br>`im_eq` **Uses:** [`eq_of_repr`](#decl-eq-of-repr), [`repr_eq`](#decl-coe-eq) · **Used by:** [`conj_eq`](#decl-coe-eq), [`cabs_eq`](#decl-coe-eq), [`cexp_eq`](S02_PolarForm.md#decl-expi-eq)<br>`conj_eq` **Uses:** [`i_eq`](#decl-i-eq), [`coe_eq`](#decl-coe-eq), [`re_eq`](#decl-coe-eq), [`im_eq`](#decl-coe-eq)<br>`cabs_eq` **Uses:** [`re_eq`](#decl-coe-eq), [`im_eq`](#decl-coe-eq)</sub>
 
 So Lang's Theorem 1.2, proved above from his axioms alone, gives Mathlib's
 `norm_mul` and `norm_add_le` for `ℂ`.

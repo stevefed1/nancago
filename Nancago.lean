@@ -2,4 +2,6 @@ module
 
 public import Nancago.Primer
 public import Nancago.FAQ
+public import Nancago.Lang.ComplexAnalysis.Prerequisites
 public import Nancago.Lang.ComplexAnalysis.Ch01.S01_Definition
+public import Nancago.Lang.ComplexAnalysis.Ch01.S02_PolarForm

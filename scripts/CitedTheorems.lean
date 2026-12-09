@@ -48,5 +48,7 @@ elab_rules : command
 -- condition 1 (real arithmetic is preserved). In the coda, `algHom_apply` and
 -- `algHom_cases` cite `map_add`/`map_mul`/`map_neg`/`map_one` for a homomorphism φ
 -- between models: preserving these is what "homomorphism" means.
+-- Lang I §2: `expi_eq` and `cexp_eq` are bridge lemmas to Mathlib's `Complex.exp`.
 #cited_theorems Nancago.Lang.ComplexAnalysis.Ch01 except
   mathlibModel repr_eq conj_eq cabs_eq ofReal_ofNat inv_one_add_I algHom_apply algHom_cases
+  expi_eq cexp_eq

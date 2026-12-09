@@ -55,6 +55,12 @@ theorem back to the axioms it rests on.
     the complex numbers as a Lean interface; conjugation, inverses, Theorems 1.1 and 1.2
     proved from the axioms alone; Mathlib's ℂ shown to be a model; and a coda proving
     that every model *is* ℂ, in exactly two ways ($`i \mapsto \pm i`$).
+  - [§2 Polar Form](book/Lang/ComplexAnalysis/Ch01/S02_PolarForm.md): $`e^{i\theta}`$,
+    polar form, Theorems 2.1 and 2.2 ($`e^{\alpha+\beta} = e^\alpha e^\beta`$), de Moivre;
+    Mathlib's `Complex.exp` recovered.
+- [What Lang assumes from calculus](book/Lang/ComplexAnalysis/Prerequisites.md): the
+  facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
+  uses, as an interface. Mathlib implements it today; our own calculus could replace it.
 
 ### Serge Lang, *Algebra* (GTM 211)
 - *Not started.*
