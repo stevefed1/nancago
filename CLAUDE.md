@@ -9,6 +9,10 @@
 - The remote repository uses SHA-256 object format.
 
 ## Build
+- `/workspace` is a bind mount from the host (macOS), where Lean's mmap-heavy loading of
+  `.olean` files is ~10× slower (`import Mathlib`: 22 s vs 2 s). So `/workspace/.lake` is
+  a separate Docker volume on the VM's own disk. Keep it that way; if it is ever empty or
+  missing, run `lake exe cache get && lake build`.
 - `lake build` builds everything; `lake env lean <file>` checks a single scratch file.
 - Use `exact?`, `apply?`, `simp?` in a scratch file to find Mathlib lemma names. Names
   change often, so never trust memory: verify every name you write in prose too.
