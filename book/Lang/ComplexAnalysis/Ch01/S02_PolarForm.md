@@ -46,29 +46,29 @@ unit circle. Then every complex number is $`re^{i\theta}`$, and multiplying comp
 - [Mathlib's view](#mathlib-s-view)
   - [`expi_eq`](#decl-expi-eq)
 
-```lean
-module
+<pre>
+<b>module</b>
 
-public import Nancago.Lang.ComplexAnalysis.Ch01.S01_Definition
-public import Nancago.Lang.ComplexAnalysis.Prerequisites
-```
+<b>public</b> <b>import</b> Nancago.Lang.ComplexAnalysis.Ch01.S01_Definition
+<b>public</b> <b>import</b> Nancago.Lang.ComplexAnalysis.Prerequisites
+</pre>
 
-```lean
-@[expose] public section
+<pre>
+@[expose] <b>public</b> <b>section</b>
 
--- See `Prerequisites.lean`: results hold for every implementation of `Calculus`.
+<i>-- See `Prerequisites.lean`: results hold for every implementation of `Calculus`.</i>
 set_option linter.concreteInstances false
 
-open scoped algebraMap
+<b>open</b> <b>scoped</b> algebraMap
 
-namespace Nancago.Lang.ComplexAnalysis.Ch01
+<b>namespace</b> Nancago.Lang.ComplexAnalysis.Ch01
 
-open Calculus
+<b>open</b> Calculus
 
-namespace LangComplex
+<b>namespace</b> LangComplex
 
-variable {C : Type*} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus]
-```
+<b>variable</b> {<span title="C : Type u_1">C</span> : Type*} [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Defs.lean#L413" title="CommRing (α : Type u) : Type u">CommRing</a> <span title="C : Type u_1">C</span>] [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Algebra/Defs.lean#L94" title="Algebra (R : Type u) (A : Type v) [CommSemiring R] [Semiring A] : Type (max u v)">Algebra</a> ℝ <span title="C : Type u_1">C</span>] [<a href="S01_Definition.md#decl-langcomplex" title="LangComplex (C : Type u_1) [CommRing C] [Algebra ℝ C] : Type u_1">LangComplex</a> <span title="C : Type u_1">C</span>] [<a href="../Prerequisites.md#decl-calculus" title="Calculus : Type">Calculus</a>]
+</pre>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -83,136 +83,154 @@ connects it to exponentials, and Theorem 2.1 will justify the name.
 
 $`e^{i\theta} = \cos\theta + i\sin\theta`$.
 
-```lean
-noncomputable def expi (θ : ℝ) : C := (cos θ : C) + (sin θ : C) * i
-```
+<pre>
+<b>noncomputable</b> <b>def</b> <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> (<span title="θ : ℝ">θ</span> : ℝ) : <span title="C : Type u_1">C</span> := (<a href="../Prerequisites.md#decl-calculus" title="Calculus.cos [self : Calculus] : ℝ → ℝ">cos</a> <span title="θ : ℝ">θ</span> : <span title="C : Type u_1">C</span>) + (<a href="../Prerequisites.md#decl-calculus" title="Calculus.sin [self : Calculus] : ℝ → ℝ">sin</a> <span title="θ : ℝ">θ</span> : <span title="C : Type u_1">C</span>) * <a href="S01_Definition.md#decl-langcomplex" title="LangComplex.i {C : Type u_1} {inst✝ : CommRing C} {inst✝¹ : Algebra ℝ C} [self : LangComplex C] : C">i</a>
+</pre>
 
-<sub>**Uses:** [`i`](S01_Definition.md#decl-langcomplex), [`cos`](../Prerequisites.md#decl-calculus), [`sin`](../Prerequisites.md#decl-calculus) · **Used by:** [`cexp`](#decl-cexp)</sub>
+<sub>**Built from:** [`i`](S01_Definition.md#decl-langcomplex "LangComplex.i {C : Type u_1} {inst✝ : CommRing C} {inst✝¹ : Algebra ℝ C} [self : LangComplex C] : C"), [`cos`](../Prerequisites.md#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ"), [`sin`](../Prerequisites.md#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ")<br>**Used to build:** [`cexp`](#decl-cexp "LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C")</sub>
+
+<details><summary><sub><b>Unfolded by</b> (8)</sub></summary>
+
+<sub>[`expi_pi`](#decl-expi-pi "LangComplex.expi_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi pi = -1"), [`expi_two_pi`](#decl-expi-pi "LangComplex.expi_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (2 * pi) = 1"), [`expi_pi_div_two`](#decl-expi-pi "LangComplex.expi_pi_div_two {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (pi / 2) = i"), [`expi_add_two_pi`](#decl-expi-add-two-pi "LangComplex.expi_add_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : expi (θ + 2 * pi) = expi θ"), [`polar_form`](#decl-polar-form "LangComplex.polar_form {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (z : C) : ∃ θ, z = ↑(cabs z) * expi θ"), [`expi_add`](#decl-expi-add "LangComplex.expi_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ φ : ℝ) : expi θ * expi φ = expi (θ + φ)"), [`expi_zero`](#decl-expi-zero "LangComplex.expi_zero {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi 0 = 1"), [`expi_eq`](#decl-expi-eq "LangComplex.expi_eq (θ : ℝ) : expi θ = Complex.exp (↑θ * Complex.I)")</sub>
+
+</details>
+
+<details><summary><sub><b>Results about it</b> (13)</sub></summary>
+
+<sub>[`re_expi`](#decl-re-expi "LangComplex.re_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : re (expi θ) = cos θ"), [`im_expi`](#decl-re-expi "LangComplex.im_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : im (expi θ) = sin θ"), [`cabs_expi`](#decl-cabs-expi "LangComplex.cabs_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : cabs (expi θ) = 1"), [`expi_pi`](#decl-expi-pi "LangComplex.expi_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi pi = -1"), [`expi_two_pi`](#decl-expi-pi "LangComplex.expi_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (2 * pi) = 1"), [`expi_pi_div_two`](#decl-expi-pi "LangComplex.expi_pi_div_two {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (pi / 2) = i"), [`expi_add_two_pi`](#decl-expi-add-two-pi "LangComplex.expi_add_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : expi (θ + 2 * pi) = expi θ"), [`polar_form`](#decl-polar-form "LangComplex.polar_form {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (z : C) : ∃ θ, z = ↑(cabs z) * expi θ"), [`expi_add`](#decl-expi-add "LangComplex.expi_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ φ : ℝ) : expi θ * expi φ = expi (θ + φ)"), [`expi_zero`](#decl-expi-zero "LangComplex.expi_zero {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi 0 = 1"), [`polar_mul`](#decl-polar-mul "LangComplex.polar_mul {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (r₁ r₂ θ₁ θ₂ : ℝ) : ↑r₁ * expi θ₁ * (↑r₂ * expi θ₂) = ↑(r₁ * r₂) * expi (θ₁ + θ₂)"), [`expi_pow`](#decl-expi-pow "LangComplex.expi_pow {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) (n : ℕ) : expi θ ^ n = expi (↑n * θ)"), [`expi_eq`](#decl-expi-eq "LangComplex.expi_eq (θ : ℝ) : expi θ = Complex.exp (↑θ * Complex.I)")</sub>
+
+</details>
 
 <a id="decl-re-expi"></a>
 
 $`e^{i\theta}`$ has real part $`\cos\theta`$ and imaginary part $`\sin\theta`$.
 
-```lean
-theorem re_expi (θ : ℝ) : re (expi θ : C) = cos θ := re_repr _ _
+<pre>
+<b>theorem</b> <a href="#decl-re-expi" title="LangComplex.re_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : re (expi θ) = cos θ">re_expi</a> (<span title="θ : ℝ">θ</span> : ℝ) : <a href="S01_Definition.md#decl-re" title="LangComplex.re {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ">re</a> (<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> <span title="θ : ℝ">θ</span> : <span title="C : Type u_1">C</span>) = <a href="../Prerequisites.md#decl-calculus" title="Calculus.cos [self : Calculus] : ℝ → ℝ">cos</a> <span title="θ : ℝ">θ</span> := <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.re_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : re (↑a + ↑b * i) = a">re_repr</a> _ _
 
-theorem im_expi (θ : ℝ) : im (expi θ : C) = sin θ := im_repr _ _
-```
+<b>theorem</b> <a href="#decl-re-expi" title="LangComplex.im_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : im (expi θ) = sin θ">im_expi</a> (<span title="θ : ℝ">θ</span> : ℝ) : <a href="S01_Definition.md#decl-im" title="LangComplex.im {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ">im</a> (<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> <span title="θ : ℝ">θ</span> : <span title="C : Type u_1">C</span>) = <a href="../Prerequisites.md#decl-calculus" title="Calculus.sin [self : Calculus] : ℝ → ℝ">sin</a> <span title="θ : ℝ">θ</span> := <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.im_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : im (↑a + ↑b * i) = b">im_repr</a> _ _
+</pre>
 
-<sub>`re_expi` **Uses:** [`re_repr`](S01_Definition.md#decl-eq-of-repr) · **Used by:** [`cabs_expi`](#decl-cabs-expi)<br>`im_expi` **Uses:** [`im_repr`](S01_Definition.md#decl-eq-of-repr) · **Used by:** [`cabs_expi`](#decl-cabs-expi)</sub>
+<sub>`re_expi` **About:** [`re`](S01_Definition.md#decl-re "LangComplex.re {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ"), [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C"), [`cos`](../Prerequisites.md#decl-calculus "Calculus.cos [self : Calculus] : ℝ → ℝ") · **Uses:** [`re_repr`](S01_Definition.md#decl-eq-of-repr "LangComplex.re_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : re (↑a + ↑b * i) = a")<br>**Used by:** [`cabs_expi`](#decl-cabs-expi "LangComplex.cabs_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : cabs (expi θ) = 1")</sub>
+
+<sub>`im_expi` **About:** [`im`](S01_Definition.md#decl-im "LangComplex.im {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ"), [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C"), [`sin`](../Prerequisites.md#decl-calculus "Calculus.sin [self : Calculus] : ℝ → ℝ") · **Uses:** [`im_repr`](S01_Definition.md#decl-eq-of-repr "LangComplex.im_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : im (↑a + ↑b * i) = b")<br>**Used by:** [`cabs_expi`](#decl-cabs-expi "LangComplex.cabs_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : cabs (expi θ) = 1")</sub>
 
 <a id="decl-cabs-expi"></a>
 
 $`e^{i\theta}`$ lies on the unit circle: $`\lvert e^{i\theta}\rvert = 1`$, because
 $`\cos^2\theta + \sin^2\theta = 1`$.
 
-```lean
-theorem cabs_expi (θ : ℝ) : cabs (expi θ : C) = 1 := by
-  -- C : Type u_1
-  -- θ : ℝ
-  -- ⊢ cabs (expi θ) = 1
-  rw [cabs, re_expi, im_expi, cos_sq_add_sin_sq, Real.sqrt_one]
-  -- after rewriting with `cabs`:
-  --   ⊢ √(re (expi θ) ^ 2 + im (expi θ) ^ 2) = 1
-  -- after rewriting with `re_expi`:
-  --   ⊢ √(cos θ ^ 2 + im (expi θ) ^ 2) = 1
-  -- after rewriting with `im_expi`:
-  --   ⊢ √(cos θ ^ 2 + sin θ ^ 2) = 1
-  -- after rewriting with `cos_sq_add_sin_sq`:
-  --   ⊢ √1 = 1
-  -- after rewriting with `Real.sqrt_one`:
-  --   ⊢ 1 = 1
-  -- ✓ goal closed (`rw` finishes by trying `rfl`)
-```
+<pre>
+<b>theorem</b> <a href="#decl-cabs-expi" title="LangComplex.cabs_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : cabs (expi θ) = 1">cabs_expi</a> (<span title="θ : ℝ">θ</span> : ℝ) : <a href="S01_Definition.md#decl-cabs" title="LangComplex.cabs {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ">cabs</a> (<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> <span title="θ : ℝ">θ</span> : <span title="C : Type u_1">C</span>) = 1 := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- θ : ℝ</i>
+  <i>-- ⊢ cabs (expi θ) = 1</i>
+  rw [<a href="S01_Definition.md#decl-cabs" title="LangComplex.cabs {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ">cabs</a>, <a href="#decl-re-expi" title="LangComplex.re_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : re (expi θ) = cos θ">re_expi</a>, <a href="#decl-re-expi" title="LangComplex.im_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : im (expi θ) = sin θ">im_expi</a>, <a href="../Prerequisites.md#decl-calculus" title="Calculus.cos_sq_add_sin_sq [self : Calculus] (x : ℝ) : cos x ^ 2 + sin x ^ 2 = 1">cos_sq_add_sin_sq</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Real/Sqrt.lean#L194" title="Real.sqrt_one : √1 = 1">Real.sqrt_one</a>]
+  <i>-- after rewriting with `cabs`:</i>
+  <i>--   ⊢ √(re (expi θ) ^ 2 + im (expi θ) ^ 2) = 1</i>
+  <i>-- after rewriting with `re_expi`:</i>
+  <i>--   ⊢ √(cos θ ^ 2 + im (expi θ) ^ 2) = 1</i>
+  <i>-- after rewriting with `im_expi`:</i>
+  <i>--   ⊢ √(cos θ ^ 2 + sin θ ^ 2) = 1</i>
+  <i>-- after rewriting with `cos_sq_add_sin_sq`:</i>
+  <i>--   ⊢ √1 = 1</i>
+  <i>-- after rewriting with `Real.sqrt_one`:</i>
+  <i>--   ⊢ 1 = 1</i>
+  <i>-- ✓ goal closed (`rw` finishes by trying `rfl`)</i>
+</pre>
 
-<sub>**Uses:** [`re_expi`](#decl-re-expi), [`im_expi`](#decl-re-expi), [`cos_sq_add_sin_sq`](../Prerequisites.md#decl-calculus)</sub>
+<sub>**About:** [`cabs`](S01_Definition.md#decl-cabs "LangComplex.cabs {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ"), [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Unfolds:** [`cabs`](S01_Definition.md#decl-cabs "LangComplex.cabs {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ") · **Uses:** [`re_expi`](#decl-re-expi "LangComplex.re_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : re (expi θ) = cos θ"), [`im_expi`](#decl-re-expi "LangComplex.im_expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : im (expi θ) = sin θ"), [`cos_sq_add_sin_sq`](../Prerequisites.md#decl-calculus "Calculus.cos_sq_add_sin_sq [self : Calculus] (x : ℝ) : cos x ^ 2 + sin x ^ 2 = 1") · **Uses from Mathlib:** [`Real.sqrt_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Real/Sqrt.lean#L194 "Real.sqrt_one : √1 = 1")</sub>
 
 Lang's examples (p. 9): $`e^{i\pi} = -1`$, $`e^{2\pi i} = 1`$, $`e^{i\pi/2} = i`$. Each
 is a value of $`\cos`$ and $`\sin`$ that `Calculus` provides or derives.
 
 <a id="decl-expi-pi"></a>
 
-```lean
-theorem expi_pi : (expi pi : C) = -1 := by
-  -- C : Type u_1
-  -- ⊢ expi pi = -1
-  rw [expi, cos_pi, sin_pi]
-  -- after rewriting with `expi`:
-  --   ⊢ ↑(cos pi) + ↑(sin pi) * i = -1
-  -- after rewriting with `cos_pi`:
-  --   ⊢ ↑(-1) + ↑(sin pi) * i = -1
-  -- after rewriting with `sin_pi`:
-  --   ⊢ ↑(-1) + ↑0 * i = -1
+<pre>
+<b>theorem</b> <a href="#decl-expi-pi" title="LangComplex.expi_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi pi = -1">expi_pi</a> : (<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> <a href="../Prerequisites.md#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> : <span title="C : Type u_1">C</span>) = -1 := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- ⊢ expi pi = -1</i>
+  rw [<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a>, <a href="../Prerequisites.md#decl-cos-pi" title="Calculus.cos_pi [Calculus] : cos pi = -1">cos_pi</a>, <a href="../Prerequisites.md#decl-cos-pi" title="Calculus.sin_pi [Calculus] : sin pi = 0">sin_pi</a>]
+  <i>-- after rewriting with `expi`:</i>
+  <i>--   ⊢ ↑(cos pi) + ↑(sin pi) * i = -1</i>
+  <i>-- after rewriting with `cos_pi`:</i>
+  <i>--   ⊢ ↑(-1) + ↑(sin pi) * i = -1</i>
+  <i>-- after rewriting with `sin_pi`:</i>
+  <i>--   ⊢ ↑(-1) + ↑0 * i = -1</i>
   push_cast
-  -- ⊢ -1 + 0 * i = -1
+  <i>-- ⊢ -1 + 0 * i = -1</i>
   ring
-  -- ✓ goal closed
+  <i>-- ✓ goal closed</i>
 
-theorem expi_two_pi : (expi (2 * pi) : C) = 1 := by
-  -- C : Type u_1
-  -- ⊢ expi (2 * pi) = 1
-  rw [expi, cos_two_pi, sin_two_pi]
-  -- after rewriting with `expi`:
-  --   ⊢ ↑(cos (2 * pi)) + ↑(sin (2 * pi)) * i = 1
-  -- after rewriting with `cos_two_pi`:
-  --   ⊢ ↑1 + ↑(sin (2 * pi)) * i = 1
-  -- after rewriting with `sin_two_pi`:
-  --   ⊢ ↑1 + ↑0 * i = 1
+<b>theorem</b> <a href="#decl-expi-pi" title="LangComplex.expi_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (2 * pi) = 1">expi_two_pi</a> : (<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> (2 * <a href="../Prerequisites.md#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a>) : <span title="C : Type u_1">C</span>) = 1 := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- ⊢ expi (2 * pi) = 1</i>
+  rw [<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a>, <a href="../Prerequisites.md#decl-cos-two-pi" title="Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1">cos_two_pi</a>, <a href="../Prerequisites.md#decl-cos-two-pi" title="Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0">sin_two_pi</a>]
+  <i>-- after rewriting with `expi`:</i>
+  <i>--   ⊢ ↑(cos (2 * pi)) + ↑(sin (2 * pi)) * i = 1</i>
+  <i>-- after rewriting with `cos_two_pi`:</i>
+  <i>--   ⊢ ↑1 + ↑(sin (2 * pi)) * i = 1</i>
+  <i>-- after rewriting with `sin_two_pi`:</i>
+  <i>--   ⊢ ↑1 + ↑0 * i = 1</i>
   push_cast
-  -- ⊢ 1 + 0 * i = 1
+  <i>-- ⊢ 1 + 0 * i = 1</i>
   ring
-  -- ✓ goal closed
+  <i>-- ✓ goal closed</i>
 
-theorem expi_pi_div_two : (expi (pi / 2) : C) = i := by
-  -- C : Type u_1
-  -- ⊢ expi (pi / 2) = i
-  rw [expi, cos_pi_div_two, sin_pi_div_two]
-  -- after rewriting with `expi`:
-  --   ⊢ ↑(cos (pi / 2)) + ↑(sin (pi / 2)) * i = i
-  -- after rewriting with `cos_pi_div_two`:
-  --   ⊢ ↑0 + ↑(sin (pi / 2)) * i = i
-  -- after rewriting with `sin_pi_div_two`:
-  --   ⊢ ↑0 + ↑1 * i = i
+<b>theorem</b> <a href="#decl-expi-pi" title="LangComplex.expi_pi_div_two {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi (pi / 2) = i">expi_pi_div_two</a> : (<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> (<a href="../Prerequisites.md#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> / 2) : <span title="C : Type u_1">C</span>) = <a href="S01_Definition.md#decl-langcomplex" title="LangComplex.i {C : Type u_1} {inst✝ : CommRing C} {inst✝¹ : Algebra ℝ C} [self : LangComplex C] : C">i</a> := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- ⊢ expi (pi / 2) = i</i>
+  rw [<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a>, <a href="../Prerequisites.md#decl-calculus" title="Calculus.cos_pi_div_two [self : Calculus] : cos (pi / 2) = 0">cos_pi_div_two</a>, <a href="../Prerequisites.md#decl-calculus" title="Calculus.sin_pi_div_two [self : Calculus] : sin (pi / 2) = 1">sin_pi_div_two</a>]
+  <i>-- after rewriting with `expi`:</i>
+  <i>--   ⊢ ↑(cos (pi / 2)) + ↑(sin (pi / 2)) * i = i</i>
+  <i>-- after rewriting with `cos_pi_div_two`:</i>
+  <i>--   ⊢ ↑0 + ↑(sin (pi / 2)) * i = i</i>
+  <i>-- after rewriting with `sin_pi_div_two`:</i>
+  <i>--   ⊢ ↑0 + ↑1 * i = i</i>
   push_cast
-  -- ⊢ 0 + 1 * i = i
+  <i>-- ⊢ 0 + 1 * i = i</i>
   ring
-  -- ✓ goal closed
-```
+  <i>-- ✓ goal closed</i>
+</pre>
 
-<sub>`expi_pi` **Uses:** [`cos_pi`](../Prerequisites.md#decl-cos-pi), [`sin_pi`](../Prerequisites.md#decl-cos-pi)<br>`expi_two_pi` **Uses:** [`cos_two_pi`](../Prerequisites.md#decl-cos-two-pi), [`sin_two_pi`](../Prerequisites.md#decl-cos-two-pi)<br>`expi_pi_div_two` **Uses:** [`cos_pi_div_two`](../Prerequisites.md#decl-calculus), [`sin_pi_div_two`](../Prerequisites.md#decl-calculus)</sub>
+<sub>`expi_pi` **About:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C"), [`pi`](../Prerequisites.md#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Unfolds:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Uses:** [`cos_pi`](../Prerequisites.md#decl-cos-pi "Calculus.cos_pi [Calculus] : cos pi = -1"), [`sin_pi`](../Prerequisites.md#decl-cos-pi "Calculus.sin_pi [Calculus] : sin pi = 0")</sub>
+
+<sub>`expi_two_pi` **About:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C"), [`pi`](../Prerequisites.md#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Unfolds:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Uses:** [`cos_two_pi`](../Prerequisites.md#decl-cos-two-pi "Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1"), [`sin_two_pi`](../Prerequisites.md#decl-cos-two-pi "Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0")</sub>
+
+<sub>`expi_pi_div_two` **About:** [`i`](S01_Definition.md#decl-langcomplex "LangComplex.i {C : Type u_1} {inst✝ : CommRing C} {inst✝¹ : Algebra ℝ C} [self : LangComplex C] : C"), [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C"), [`pi`](../Prerequisites.md#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Unfolds:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Uses:** [`cos_pi_div_two`](../Prerequisites.md#decl-calculus "Calculus.cos_pi_div_two [self : Calculus] : cos (pi / 2) = 0"), [`sin_pi_div_two`](../Prerequisites.md#decl-calculus "Calculus.sin_pi_div_two [self : Calculus] : sin (pi / 2) = 1")</sub>
 
 <a id="decl-expi-add-two-pi"></a>
 
 $`e^{i(\theta + 2\pi)} = e^{i\theta}`$: by the addition formulas, since
 $`\cos 2\pi = 1`$ and $`\sin 2\pi = 0`$.
 
-```lean
-theorem expi_add_two_pi (θ : ℝ) : (expi (θ + 2 * pi) : C) = expi θ := by
-  -- C : Type u_1
-  -- θ : ℝ
-  -- ⊢ expi (θ + 2 * pi) = expi θ
-  rw [expi, expi, cos_add, sin_add, cos_two_pi, sin_two_pi]
-  -- after rewriting with `expi`:
-  --   ⊢ ↑(cos (θ + 2 * pi)) + ↑(sin (θ + 2 * pi)) * i = expi θ
-  -- after rewriting with `expi`:
-  --   ⊢ ↑(cos (θ + 2 * pi)) + ↑(sin (θ + 2 * pi)) * i = ↑(cos θ) + ↑(sin θ) * i
-  -- after rewriting with `cos_add`:
-  --   ⊢ ↑(cos θ * cos (2 * pi) - sin θ * sin (2 * pi)) + ↑(sin (θ + 2 * pi)) * i =
-  --       ↑(cos θ) + ↑(sin θ) * i
-  -- after rewriting with `sin_add`:
-  --   ⊢ ↑(cos θ * cos (2 * pi) - sin θ * sin (2 * pi)) +
-  --         ↑(sin θ * cos (2 * pi) + cos θ * sin (2 * pi)) * i =
-  --       ↑(cos θ) + ↑(sin θ) * i
-  -- after rewriting with `cos_two_pi`:
-  --   ⊢ ↑(cos θ * 1 - sin θ * sin (2 * pi)) + ↑(sin θ * 1 + cos θ * sin (2 * pi)) * i =
-  --       ↑(cos θ) + ↑(sin θ) * i
-  -- after rewriting with `sin_two_pi`:
-  --   ⊢ ↑(cos θ * 1 - sin θ * 0) + ↑(sin θ * 1 + cos θ * 0) * i = ↑(cos θ) + ↑(sin θ) * i
+<pre>
+<b>theorem</b> <a href="#decl-expi-add-two-pi" title="LangComplex.expi_add_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : expi (θ + 2 * pi) = expi θ">expi_add_two_pi</a> (<span title="θ : ℝ">θ</span> : ℝ) : (<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> (<span title="θ : ℝ">θ</span> + 2 * <a href="../Prerequisites.md#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a>) : <span title="C : Type u_1">C</span>) = <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> <span title="θ : ℝ">θ</span> := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- θ : ℝ</i>
+  <i>-- ⊢ expi (θ + 2 * pi) = expi θ</i>
+  rw [<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a>, <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a>, <a href="../Prerequisites.md#decl-calculus" title="Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y">cos_add</a>, <a href="../Prerequisites.md#decl-calculus" title="Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y">sin_add</a>, <a href="../Prerequisites.md#decl-cos-two-pi" title="Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1">cos_two_pi</a>, <a href="../Prerequisites.md#decl-cos-two-pi" title="Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0">sin_two_pi</a>]
+  <i>-- after rewriting with `expi`:</i>
+  <i>--   ⊢ ↑(cos (θ + 2 * pi)) + ↑(sin (θ + 2 * pi)) * i = expi θ</i>
+  <i>-- after rewriting with `expi`:</i>
+  <i>--   ⊢ ↑(cos (θ + 2 * pi)) + ↑(sin (θ + 2 * pi)) * i = ↑(cos θ) + ↑(sin θ) * i</i>
+  <i>-- after rewriting with `cos_add`:</i>
+  <i>--   ⊢ ↑(cos θ * cos (2 * pi) - sin θ * sin (2 * pi)) + ↑(sin (θ + 2 * pi)) * i =</i>
+  <i>--       ↑(cos θ) + ↑(sin θ) * i</i>
+  <i>-- after rewriting with `sin_add`:</i>
+  <i>--   ⊢ ↑(cos θ * cos (2 * pi) - sin θ * sin (2 * pi)) +</i>
+  <i>--         ↑(sin θ * cos (2 * pi) + cos θ * sin (2 * pi)) * i =</i>
+  <i>--       ↑(cos θ) + ↑(sin θ) * i</i>
+  <i>-- after rewriting with `cos_two_pi`:</i>
+  <i>--   ⊢ ↑(cos θ * 1 - sin θ * sin (2 * pi)) + ↑(sin θ * 1 + cos θ * sin (2 * pi)) * i =</i>
+  <i>--       ↑(cos θ) + ↑(sin θ) * i</i>
+  <i>-- after rewriting with `sin_two_pi`:</i>
+  <i>--   ⊢ ↑(cos θ * 1 - sin θ * 0) + ↑(sin θ * 1 + cos θ * 0) * i = ↑(cos θ) + ↑(sin θ) * i</i>
   ring_nf
-  -- ✓ goal closed
-```
+  <i>-- ✓ goal closed</i>
+</pre>
 
-<sub>**Uses:** [`cos_add`](../Prerequisites.md#decl-calculus), [`sin_add`](../Prerequisites.md#decl-calculus), [`cos_two_pi`](../Prerequisites.md#decl-cos-two-pi), [`sin_two_pi`](../Prerequisites.md#decl-cos-two-pi)</sub>
+<sub>**About:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C"), [`pi`](../Prerequisites.md#decl-calculus "Calculus.pi [self : Calculus] : ℝ") · **Unfolds:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Uses:** [`cos_add`](../Prerequisites.md#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`sin_add`](../Prerequisites.md#decl-calculus "Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y"), [`cos_two_pi`](../Prerequisites.md#decl-cos-two-pi "Calculus.cos_two_pi [Calculus] : cos (2 * pi) = 1"), [`sin_two_pi`](../Prerequisites.md#decl-cos-two-pi "Calculus.sin_two_pi [Calculus] : sin (2 * pi) = 0")</sub>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -230,47 +248,47 @@ fact of `Calculus`.
 **Polar form.** Every complex number is $`re^{i\theta}`$, where $`r = \lvert z\rvert`$
 and $`\theta`$ is some angle.
 
-```lean
-theorem polar_form (z : C) : ∃ θ : ℝ, z = (cabs z : C) * expi θ := by
-  -- C : Type u_1
-  -- z : C
-  -- ⊢ ∃ θ, z = ↑(cabs z) * expi θ
-  obtain ⟨x, y, rfl⟩ := exists_repr z
-  -- x y : ℝ
-  -- ⊢ ∃ θ, ↑x + ↑y * i = ↑(cabs (↑x + ↑y * i)) * expi θ
-  obtain ⟨θ, hx, hy⟩ := polar x y
-  -- x y θ : ℝ
-  -- hx : x = √(x ^ 2 + y ^ 2) * cos θ
-  -- hy : y = √(x ^ 2 + y ^ 2) * sin θ
-  -- ⊢ ∃ θ, ↑x + ↑y * i = ↑(cabs (↑x + ↑y * i)) * expi θ
-  refine ⟨θ, ?_⟩
-  -- ⊢ ↑x + ↑y * i = ↑(cabs (↑x + ↑y * i)) * expi θ
-  rw [cabs, re_repr, im_repr, expi]
-  -- after rewriting with `cabs`:
-  --   ⊢ ↑x + ↑y * i = ↑√(re (↑x + ↑y * i) ^ 2 + im (↑x + ↑y * i) ^ 2) * expi θ
-  -- after rewriting with `re_repr`:
-  --   ⊢ ↑x + ↑y * i = ↑√(x ^ 2 + im (↑x + ↑y * i) ^ 2) * expi θ
-  -- after rewriting with `im_repr`:
-  --   ⊢ ↑x + ↑y * i = ↑√(x ^ 2 + y ^ 2) * expi θ
-  -- after rewriting with `expi`:
-  --   ⊢ ↑x + ↑y * i = ↑√(x ^ 2 + y ^ 2) * (↑(cos θ) + ↑(sin θ) * i)
-  calc (x : C) + (y : C) * i
-      = ((√(x ^ 2 + y ^ 2) * cos θ : ℝ) : C) + ((√(x ^ 2 + y ^ 2) * sin θ : ℝ) : C) * i := by
-        rw [← hx, ← hy]
-        -- after rewriting with `← hx`:
-        --   ⊢ ↑x + ↑y * i = ↑x + ↑(√(x ^ 2 + y ^ 2) * sin θ) * i
-        -- after rewriting with `← hy`:
-        --   ⊢ ↑x + ↑y * i = ↑x + ↑y * i
-        -- ✓ goal closed (`rw` finishes by trying `rfl`)
-    _ = (√(x ^ 2 + y ^ 2) : C) * ((cos θ : C) + (sin θ : C) * i) := by
+<pre>
+<b>theorem</b> <a href="#decl-polar-form" title="LangComplex.polar_form {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (z : C) : ∃ θ, z = ↑(cabs z) * expi θ">polar_form</a> (<span title="z : C">z</span> : <span title="C : Type u_1">C</span>) : ∃ <span title="θ : ℝ">θ</span> : ℝ, <span title="z : C">z</span> = (<a href="S01_Definition.md#decl-cabs" title="LangComplex.cabs {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ">cabs</a> <span title="z : C">z</span> : <span title="C : Type u_1">C</span>) * <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> <span title="θ : ℝ">θ</span> := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- z : C</i>
+  <i>-- ⊢ ∃ θ, z = ↑(cabs z) * expi θ</i>
+  obtain ⟨<span title="x : ℝ">x</span>, <span title="y : ℝ">y</span>, <span title="h._@.3014912197._hygCtx._hyg.49 : z = ↑x + ↑y * i">rfl</span>⟩ := <a href="S01_Definition.md#decl-exists-repr" title="LangComplex.exists_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ∃ a b, z = ↑a + ↑b * i">exists_repr</a> <span title="z : C">z</span>
+  <i>-- x y : ℝ</i>
+  <i>-- ⊢ ∃ θ, ↑x + ↑y * i = ↑(cabs (↑x + ↑y * i)) * expi θ</i>
+  obtain ⟨<span title="θ : ℝ">θ</span>, <span title="hx : x = √(x ^ 2 + y ^ 2) * cos θ">hx</span>, <span title="hy : y = √(x ^ 2 + y ^ 2) * sin θ">hy</span>⟩ := <a href="../Prerequisites.md#decl-calculus" title="Calculus.polar [self : Calculus] (x y : ℝ) : ∃ θ, x = √(x ^ 2 + y ^ 2) * cos θ ∧ y = √(x ^ 2 + y ^ 2) * sin θ">polar</a> <span title="x : ℝ">x</span> <span title="y : ℝ">y</span>
+  <i>-- x y θ : ℝ</i>
+  <i>-- hx : x = √(x ^ 2 + y ^ 2) * cos θ</i>
+  <i>-- hy : y = √(x ^ 2 + y ^ 2) * sin θ</i>
+  <i>-- ⊢ ∃ θ, ↑x + ↑y * i = ↑(cabs (↑x + ↑y * i)) * expi θ</i>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨θ, ?_⟩</a>
+  <i>-- ⊢ ↑x + ↑y * i = ↑(cabs (↑x + ↑y * i)) * expi θ</i>
+  rw [<a href="S01_Definition.md#decl-cabs" title="LangComplex.cabs {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ">cabs</a>, <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.re_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : re (↑a + ↑b * i) = a">re_repr</a>, <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.im_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : im (↑a + ↑b * i) = b">im_repr</a>, <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a>]
+  <i>-- after rewriting with `cabs`:</i>
+  <i>--   ⊢ ↑x + ↑y * i = ↑√(re (↑x + ↑y * i) ^ 2 + im (↑x + ↑y * i) ^ 2) * expi θ</i>
+  <i>-- after rewriting with `re_repr`:</i>
+  <i>--   ⊢ ↑x + ↑y * i = ↑√(x ^ 2 + im (↑x + ↑y * i) ^ 2) * expi θ</i>
+  <i>-- after rewriting with `im_repr`:</i>
+  <i>--   ⊢ ↑x + ↑y * i = ↑√(x ^ 2 + y ^ 2) * expi θ</i>
+  <i>-- after rewriting with `expi`:</i>
+  <i>--   ⊢ ↑x + ↑y * i = ↑√(x ^ 2 + y ^ 2) * (↑(cos θ) + ↑(sin θ) * i)</i>
+  <b>calc</b> (<span title="x : ℝ">x</span> : <span title="C : Type u_1">C</span>) + (<span title="y : ℝ">y</span> : <span title="C : Type u_1">C</span>) * <a href="S01_Definition.md#decl-langcomplex" title="LangComplex.i {C : Type u_1} {inst✝ : CommRing C} {inst✝¹ : Algebra ℝ C} [self : LangComplex C] : C">i</a>
+      = ((√(<span title="x : ℝ">x</span> ^ 2 + <span title="y : ℝ">y</span> ^ 2) * <a href="../Prerequisites.md#decl-calculus" title="Calculus.cos [self : Calculus] : ℝ → ℝ">cos</a> <span title="θ : ℝ">θ</span> : ℝ) : <span title="C : Type u_1">C</span>) + ((√(<span title="x : ℝ">x</span> ^ 2 + <span title="y : ℝ">y</span> ^ 2) * <a href="../Prerequisites.md#decl-calculus" title="Calculus.sin [self : Calculus] : ℝ → ℝ">sin</a> <span title="θ : ℝ">θ</span> : ℝ) : <span title="C : Type u_1">C</span>) * <a href="S01_Definition.md#decl-langcomplex" title="LangComplex.i {C : Type u_1} {inst✝ : CommRing C} {inst✝¹ : Algebra ℝ C} [self : LangComplex C] : C">i</a> := <b>by</b>
+        rw [← <span title="hx : x = √(x ^ 2 + y ^ 2) * cos θ">hx</span>, ← <span title="hy : y = √(x ^ 2 + y ^ 2) * sin θ">hy</span>]
+        <i>-- after rewriting with `← hx`:</i>
+        <i>--   ⊢ ↑x + ↑y * i = ↑x + ↑(√(x ^ 2 + y ^ 2) * sin θ) * i</i>
+        <i>-- after rewriting with `← hy`:</i>
+        <i>--   ⊢ ↑x + ↑y * i = ↑x + ↑y * i</i>
+        <i>-- ✓ goal closed (`rw` finishes by trying `rfl`)</i>
+    _ = (√(<span title="x : ℝ">x</span> ^ 2 + <span title="y : ℝ">y</span> ^ 2) : <span title="C : Type u_1">C</span>) * ((<a href="../Prerequisites.md#decl-calculus" title="Calculus.cos [self : Calculus] : ℝ → ℝ">cos</a> <span title="θ : ℝ">θ</span> : <span title="C : Type u_1">C</span>) + (<a href="../Prerequisites.md#decl-calculus" title="Calculus.sin [self : Calculus] : ℝ → ℝ">sin</a> <span title="θ : ℝ">θ</span> : <span title="C : Type u_1">C</span>) * <a href="S01_Definition.md#decl-langcomplex" title="LangComplex.i {C : Type u_1} {inst✝ : CommRing C} {inst✝¹ : Algebra ℝ C} [self : LangComplex C] : C">i</a>) := <b>by</b>
         push_cast
-        -- ⊢ ↑√(x ^ 2 + y ^ 2) * ↑(cos θ) + ↑√(x ^ 2 + y ^ 2) * ↑(sin θ) * i =
-        --     ↑√(x ^ 2 + y ^ 2) * (↑(cos θ) + ↑(sin θ) * i)
+        <i>-- ⊢ ↑√(x ^ 2 + y ^ 2) * ↑(cos θ) + ↑√(x ^ 2 + y ^ 2) * ↑(sin θ) * i =</i>
+        <i>--     ↑√(x ^ 2 + y ^ 2) * (↑(cos θ) + ↑(sin θ) * i)</i>
         ring
-  -- ✓ goal closed
-```
+  <i>-- ✓ goal closed</i>
+</pre>
 
-<sub>**Uses:** [`exists_repr`](S01_Definition.md#decl-exists-repr), [`re_repr`](S01_Definition.md#decl-eq-of-repr), [`im_repr`](S01_Definition.md#decl-eq-of-repr), [`polar`](../Prerequisites.md#decl-calculus)</sub>
+<sub>**About:** [`cabs`](S01_Definition.md#decl-cabs "LangComplex.cabs {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ"), [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Unfolds:** [`cabs`](S01_Definition.md#decl-cabs "LangComplex.cabs {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ"), [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Uses:** [`exists_repr`](S01_Definition.md#decl-exists-repr "LangComplex.exists_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ∃ a b, z = ↑a + ↑b * i"), [`re_repr`](S01_Definition.md#decl-eq-of-repr "LangComplex.re_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : re (↑a + ↑b * i) = a"), [`im_repr`](S01_Definition.md#decl-eq-of-repr "LangComplex.im_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : im (↑a + ↑b * i) = b"), [`polar`](../Prerequisites.md#decl-calculus "Calculus.polar [self : Calculus] (x y : ℝ) : ∃ θ, x = √(x ^ 2 + y ^ 2) * cos θ ∧ y = √(x ^ 2 + y ^ 2) * sin θ") · **Uses from Mathlib:** [`Exists.intro`](https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339 "Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p")</sub>
 
 Lang calls such a $`\theta`$ "the angle, or argument of $`z`$", written $`\arg z`$. It is
 not unique: $`\theta + 2\pi`$ works too (`expi_add_two_pi`), and for $`z = 0`$ every
@@ -299,58 +317,58 @@ By the addition formulas this is
 which is exactly what we get by multiplying out
 $`(\cos\theta + i\sin\theta)(\cos\varphi + i\sin\varphi)`$.
 
-```lean
-theorem expi_add (θ φ : ℝ) : (expi θ : C) * expi φ = expi (θ + φ) := by
-  -- C : Type u_1
-  -- θ φ : ℝ
-  -- ⊢ expi θ * expi φ = expi (θ + φ)
-  rw [expi, expi, expi, cos_add, sin_add, mul_repr, add_comm (sin θ * cos φ)]
-  -- after rewriting with `expi`:
-  --   ⊢ (↑(cos θ) + ↑(sin θ) * i) * expi φ = expi (θ + φ)
-  -- after rewriting with `expi`:
-  --   ⊢ (↑(cos θ) + ↑(sin θ) * i) * (↑(cos φ) + ↑(sin φ) * i) = expi (θ + φ)
-  -- after rewriting with `expi`:
-  --   ⊢ (↑(cos θ) + ↑(sin θ) * i) * (↑(cos φ) + ↑(sin φ) * i) =
-  --       ↑(cos (θ + φ)) + ↑(sin (θ + φ)) * i
-  -- after rewriting with `cos_add`:
-  --   ⊢ (↑(cos θ) + ↑(sin θ) * i) * (↑(cos φ) + ↑(sin φ) * i) =
-  --       ↑(cos θ * cos φ - sin θ * sin φ) + ↑(sin (θ + φ)) * i
-  -- after rewriting with `sin_add`:
-  --   ⊢ (↑(cos θ) + ↑(sin θ) * i) * (↑(cos φ) + ↑(sin φ) * i) =
-  --       ↑(cos θ * cos φ - sin θ * sin φ) + ↑(sin θ * cos φ + cos θ * sin φ) * i
-  -- after rewriting with `mul_repr`:
-  --   ⊢ ↑(cos θ * cos φ - sin θ * sin φ) + ↑(cos θ * sin φ + sin θ * cos φ) * i =
-  --       ↑(cos θ * cos φ - sin θ * sin φ) + ↑(sin θ * cos φ + cos θ * sin φ) * i
-  -- after rewriting with `add_comm (sin θ * cos φ)`:
-  --   ⊢ ↑(cos θ * cos φ - sin θ * sin φ) + ↑(cos θ * sin φ + sin θ * cos φ) * i =
-  --       ↑(cos θ * cos φ - sin θ * sin φ) + ↑(cos θ * sin φ + sin θ * cos φ) * i
-  -- ✓ goal closed (`rw` finishes by trying `rfl`)
-```
+<pre>
+<b>theorem</b> <a href="#decl-expi-add" title="LangComplex.expi_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ φ : ℝ) : expi θ * expi φ = expi (θ + φ)">expi_add</a> (<span title="θ : ℝ">θ</span> <span title="φ : ℝ">φ</span> : ℝ) : (<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> <span title="θ : ℝ">θ</span> : <span title="C : Type u_1">C</span>) * <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> <span title="φ : ℝ">φ</span> = <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> (<span title="θ : ℝ">θ</span> + <span title="φ : ℝ">φ</span>) := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- θ φ : ℝ</i>
+  <i>-- ⊢ expi θ * expi φ = expi (θ + φ)</i>
+  rw [<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a>, <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a>, <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a>, <a href="../Prerequisites.md#decl-calculus" title="Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y">cos_add</a>, <a href="../Prerequisites.md#decl-calculus" title="Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y">sin_add</a>, <a href="S01_Definition.md#decl-mul-repr" title="LangComplex.mul_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b c d : ℝ) : (↑a + ↑b * i) * (↑c + ↑d * i) = ↑(a * c - b * d) + ↑(a * d + b * c) * i">mul_repr</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Semigroup.lean#L267" title="add_comm {G : Type u_1} [AddCommMagma G] (a b : G) : a + b = b + a">add_comm</a> (<a href="../Prerequisites.md#decl-calculus" title="Calculus.sin [self : Calculus] : ℝ → ℝ">sin</a> <span title="θ : ℝ">θ</span> * <a href="../Prerequisites.md#decl-calculus" title="Calculus.cos [self : Calculus] : ℝ → ℝ">cos</a> <span title="φ : ℝ">φ</span>)]
+  <i>-- after rewriting with `expi`:</i>
+  <i>--   ⊢ (↑(cos θ) + ↑(sin θ) * i) * expi φ = expi (θ + φ)</i>
+  <i>-- after rewriting with `expi`:</i>
+  <i>--   ⊢ (↑(cos θ) + ↑(sin θ) * i) * (↑(cos φ) + ↑(sin φ) * i) = expi (θ + φ)</i>
+  <i>-- after rewriting with `expi`:</i>
+  <i>--   ⊢ (↑(cos θ) + ↑(sin θ) * i) * (↑(cos φ) + ↑(sin φ) * i) =</i>
+  <i>--       ↑(cos (θ + φ)) + ↑(sin (θ + φ)) * i</i>
+  <i>-- after rewriting with `cos_add`:</i>
+  <i>--   ⊢ (↑(cos θ) + ↑(sin θ) * i) * (↑(cos φ) + ↑(sin φ) * i) =</i>
+  <i>--       ↑(cos θ * cos φ - sin θ * sin φ) + ↑(sin (θ + φ)) * i</i>
+  <i>-- after rewriting with `sin_add`:</i>
+  <i>--   ⊢ (↑(cos θ) + ↑(sin θ) * i) * (↑(cos φ) + ↑(sin φ) * i) =</i>
+  <i>--       ↑(cos θ * cos φ - sin θ * sin φ) + ↑(sin θ * cos φ + cos θ * sin φ) * i</i>
+  <i>-- after rewriting with `mul_repr`:</i>
+  <i>--   ⊢ ↑(cos θ * cos φ - sin θ * sin φ) + ↑(cos θ * sin φ + sin θ * cos φ) * i =</i>
+  <i>--       ↑(cos θ * cos φ - sin θ * sin φ) + ↑(sin θ * cos φ + cos θ * sin φ) * i</i>
+  <i>-- after rewriting with `add_comm (sin θ * cos φ)`:</i>
+  <i>--   ⊢ ↑(cos θ * cos φ - sin θ * sin φ) + ↑(cos θ * sin φ + sin θ * cos φ) * i =</i>
+  <i>--       ↑(cos θ * cos φ - sin θ * sin φ) + ↑(cos θ * sin φ + sin θ * cos φ) * i</i>
+  <i>-- ✓ goal closed (`rw` finishes by trying `rfl`)</i>
+</pre>
 
-<sub>**Uses:** [`mul_repr`](S01_Definition.md#decl-mul-repr), [`cos_add`](../Prerequisites.md#decl-calculus), [`sin_add`](../Prerequisites.md#decl-calculus) · **Used by:** [`cexp_add`](#decl-cexp-add), [`polar_mul`](#decl-polar-mul), [`expi_pow`](#decl-expi-pow)</sub>
+<sub>**About:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Unfolds:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Uses:** [`mul_repr`](S01_Definition.md#decl-mul-repr "LangComplex.mul_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b c d : ℝ) : (↑a + ↑b * i) * (↑c + ↑d * i) = ↑(a * c - b * d) + ↑(a * d + b * c) * i"), [`cos_add`](../Prerequisites.md#decl-calculus "Calculus.cos_add [self : Calculus] (x y : ℝ) : cos (x + y) = cos x * cos y - sin x * sin y"), [`sin_add`](../Prerequisites.md#decl-calculus "Calculus.sin_add [self : Calculus] (x y : ℝ) : sin (x + y) = sin x * cos y + cos x * sin y") · **Uses from Mathlib:** [`add_comm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Semigroup.lean#L267 "add_comm {G : Type u_1} [AddCommMagma G] (a b : G) : a + b = b + a")<br>**Used by:** [`cexp_add`](#decl-cexp-add "LangComplex.cexp_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α β : C) : cexp (α + β) = cexp α * cexp β"), [`polar_mul`](#decl-polar-mul "LangComplex.polar_mul {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (r₁ r₂ θ₁ θ₂ : ℝ) : ↑r₁ * expi θ₁ * (↑r₂ * expi θ₂) = ↑(r₁ * r₂) * expi (θ₁ + θ₂)"), [`expi_pow`](#decl-expi-pow "LangComplex.expi_pow {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) (n : ℕ) : expi θ ^ n = expi (↑n * θ)")</sub>
 
 <a id="decl-expi-zero"></a>
 
 $`e^{i \cdot 0} = 1`$.
 
-```lean
-theorem expi_zero : (expi 0 : C) = 1 := by
-  -- C : Type u_1
-  -- ⊢ expi 0 = 1
-  rw [expi, cos_zero, sin_zero]
-  -- after rewriting with `expi`:
-  --   ⊢ ↑(cos 0) + ↑(sin 0) * i = 1
-  -- after rewriting with `cos_zero`:
-  --   ⊢ ↑1 + ↑(sin 0) * i = 1
-  -- after rewriting with `sin_zero`:
-  --   ⊢ ↑1 + ↑0 * i = 1
+<pre>
+<b>theorem</b> <a href="#decl-expi-zero" title="LangComplex.expi_zero {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi 0 = 1">expi_zero</a> : (<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> 0 : <span title="C : Type u_1">C</span>) = 1 := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- ⊢ expi 0 = 1</i>
+  rw [<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a>, <a href="../Prerequisites.md#decl-sin-zero" title="Calculus.cos_zero [Calculus] : cos 0 = 1">cos_zero</a>, <a href="../Prerequisites.md#decl-sin-zero" title="Calculus.sin_zero [Calculus] : sin 0 = 0">sin_zero</a>]
+  <i>-- after rewriting with `expi`:</i>
+  <i>--   ⊢ ↑(cos 0) + ↑(sin 0) * i = 1</i>
+  <i>-- after rewriting with `cos_zero`:</i>
+  <i>--   ⊢ ↑1 + ↑(sin 0) * i = 1</i>
+  <i>-- after rewriting with `sin_zero`:</i>
+  <i>--   ⊢ ↑1 + ↑0 * i = 1</i>
   push_cast
-  -- ⊢ 1 + 0 * i = 1
+  <i>-- ⊢ 1 + 0 * i = 1</i>
   ring
-  -- ✓ goal closed
-```
+  <i>-- ✓ goal closed</i>
+</pre>
 
-<sub>**Uses:** [`sin_zero`](../Prerequisites.md#decl-sin-zero), [`cos_zero`](../Prerequisites.md#decl-sin-zero) · **Used by:** [`expi_pow`](#decl-expi-pow)</sub>
+<sub>**About:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Unfolds:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Uses:** [`sin_zero`](../Prerequisites.md#decl-sin-zero "Calculus.sin_zero [Calculus] : sin 0 = 0"), [`cos_zero`](../Prerequisites.md#decl-sin-zero "Calculus.cos_zero [Calculus] : cos 0 = 1")<br>**Used by:** [`expi_pow`](#decl-expi-pow "LangComplex.expi_pow {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) (n : ℕ) : expi θ ^ n = expi (↑n * θ)")</sub>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -366,37 +384,37 @@ $`e^\alpha`$ for every complex $`\alpha = a_1 + ia_2`$.
 
 $`e^{\alpha} = e^{a_1} e^{i a_2}`$, where $`\alpha = a_1 + i a_2`$.
 
-```lean
-noncomputable def cexp (α : C) : C := (exp (re α) : C) * expi (im α)
-```
+<pre>
+<b>noncomputable</b> <b>def</b> <a href="#decl-cexp" title="LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C">cexp</a> (<span title="α : C">α</span> : <span title="C : Type u_1">C</span>) : <span title="C : Type u_1">C</span> := (<a href="../Prerequisites.md#decl-calculus" title="Calculus.exp [self : Calculus] : ℝ → ℝ">exp</a> (<a href="S01_Definition.md#decl-re" title="LangComplex.re {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ">re</a> <span title="α : C">α</span>) : <span title="C : Type u_1">C</span>) * <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> (<a href="S01_Definition.md#decl-im" title="LangComplex.im {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ">im</a> <span title="α : C">α</span>)
+</pre>
 
-<sub>**Uses:** [`re`](S01_Definition.md#decl-re), [`im`](S01_Definition.md#decl-im), [`expi`](#decl-expi), [`exp`](../Prerequisites.md#decl-calculus)</sub>
+<sub>**Built from:** [`re`](S01_Definition.md#decl-re "LangComplex.re {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ"), [`im`](S01_Definition.md#decl-im "LangComplex.im {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ"), [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C"), [`exp`](../Prerequisites.md#decl-calculus "Calculus.exp [self : Calculus] : ℝ → ℝ")<br>**Unfolded by:** [`cexp_add`](#decl-cexp-add "LangComplex.cexp_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α β : C) : cexp (α + β) = cexp α * cexp β"), [`cexp_eq`](#decl-expi-eq "LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z") · **Results about it:** [`cexp_add`](#decl-cexp-add "LangComplex.cexp_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α β : C) : cexp (α + β) = cexp α * cexp β"), [`cexp_eq`](#decl-expi-eq "LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z")</sub>
 
 Lang's example: $`e^{2 + 3i} = e^2 e^{3i}`$.
 
-```lean
-example : cexp ((2 : C) + 3 * i) = (exp 2 : C) * expi 3 := by
-  -- C : Type u_1
-  -- ⊢ cexp (2 + 3 * i) = ↑(exp 2) * expi 3
-  have h := re_repr (C := C) 2 3
-  -- h : re (↑2 + ↑3 * i) = 2
-  -- ⊢ cexp (2 + 3 * i) = ↑(exp 2) * expi 3
-  have h' := im_repr (C := C) 2 3
-  -- h' : im (↑2 + ↑3 * i) = 3
-  -- ⊢ cexp (2 + 3 * i) = ↑(exp 2) * expi 3
-  push_cast at h h'
-  -- h : re (2 + 3 * i) = 2
-  -- h' : im (2 + 3 * i) = 3
-  -- ⊢ cexp (2 + 3 * i) = ↑(exp 2) * expi 3
-  rw [cexp, h, h']
-  -- after rewriting with `cexp`:
-  --   ⊢ ↑(exp (re (2 + 3 * i))) * expi (im (2 + 3 * i)) = ↑(exp 2) * expi 3
-  -- after rewriting with `h`:
-  --   ⊢ ↑(exp 2) * expi (im (2 + 3 * i)) = ↑(exp 2) * expi 3
-  -- after rewriting with `h'`:
-  --   ⊢ ↑(exp 2) * expi 3 = ↑(exp 2) * expi 3
-  -- ✓ goal closed (`rw` finishes by trying `rfl`)
-```
+<pre>
+<b>example</b> : <a href="#decl-cexp" title="LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C">cexp</a> ((2 : <span title="C : Type u_1">C</span>) + 3 * <a href="S01_Definition.md#decl-langcomplex" title="LangComplex.i {C : Type u_1} {inst✝ : CommRing C} {inst✝¹ : Algebra ℝ C} [self : LangComplex C] : C">i</a>) = (<a href="../Prerequisites.md#decl-calculus" title="Calculus.exp [self : Calculus] : ℝ → ℝ">exp</a> 2 : <span title="C : Type u_1">C</span>) * <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> 3 := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- ⊢ cexp (2 + 3 * i) = ↑(exp 2) * expi 3</i>
+  <b>have</b> <span title="h : re (↑2 + ↑3 * i) = 2">h</span> := <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.re_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : re (↑a + ↑b * i) = a">re_repr</a> (C := <span title="C : Type u_1">C</span>) 2 3
+  <i>-- h : re (↑2 + ↑3 * i) = 2</i>
+  <i>-- ⊢ cexp (2 + 3 * i) = ↑(exp 2) * expi 3</i>
+  <b>have</b> <span title="h' : im (↑2 + ↑3 * i) = 3">h'</span> := <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.im_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : im (↑a + ↑b * i) = b">im_repr</a> (C := <span title="C : Type u_1">C</span>) 2 3
+  <i>-- h' : im (↑2 + ↑3 * i) = 3</i>
+  <i>-- ⊢ cexp (2 + 3 * i) = ↑(exp 2) * expi 3</i>
+  push_cast <b>at</b> <span title="h : re (↑2 + ↑3 * i) = 2">h</span> <span title="h' : im (↑2 + ↑3 * i) = 3">h'</span>
+  <i>-- h : re (2 + 3 * i) = 2</i>
+  <i>-- h' : im (2 + 3 * i) = 3</i>
+  <i>-- ⊢ cexp (2 + 3 * i) = ↑(exp 2) * expi 3</i>
+  rw [<a href="#decl-cexp" title="LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C">cexp</a>, <span title="h : re (2 + 3 * i) = 2">h</span>, <span title="h' : im (2 + 3 * i) = 3">h'</span>]
+  <i>-- after rewriting with `cexp`:</i>
+  <i>--   ⊢ ↑(exp (re (2 + 3 * i))) * expi (im (2 + 3 * i)) = ↑(exp 2) * expi 3</i>
+  <i>-- after rewriting with `h`:</i>
+  <i>--   ⊢ ↑(exp 2) * expi (im (2 + 3 * i)) = ↑(exp 2) * expi 3</i>
+  <i>-- after rewriting with `h'`:</i>
+  <i>--   ⊢ ↑(exp 2) * expi 3 = ↑(exp 2) * expi 3</i>
+  <i>-- ✓ goal closed (`rw` finishes by trying `rfl`)</i>
+</pre>
 
 <a id="decl-cexp-add"></a>
 
@@ -407,29 +425,29 @@ $`e^{\alpha+\beta} = e^{a_1 + b_1} e^{i(a_2 + b_2)} = e^{a_1}e^{b_1}e^{ia_2}e^{i
 using $`e^{x+y} = e^x e^y`$ for real numbers and Theorem 2.1. Rearranged, this is
 $`e^\alpha e^\beta`$.
 
-```lean
-theorem cexp_add (α β : C) : cexp (α + β) = cexp α * cexp β := by
-  -- C : Type u_1
-  -- α β : C
-  -- ⊢ cexp (α + β) = cexp α * cexp β
-  obtain ⟨a₁, a₂, rfl⟩ := exists_repr α
-  -- β : C
-  -- a₁ a₂ : ℝ
-  -- ⊢ cexp (↑a₁ + ↑a₂ * i + β) = cexp (↑a₁ + ↑a₂ * i) * cexp β
-  obtain ⟨b₁, b₂, rfl⟩ := exists_repr β
-  -- a₁ a₂ b₁ b₂ : ℝ
-  -- ⊢ cexp (↑a₁ + ↑a₂ * i + (↑b₁ + ↑b₂ * i)) = cexp (↑a₁ + ↑a₂ * i) * cexp (↑b₁ + ↑b₂ * i)
-  rw [cexp, cexp, cexp, add_repr, re_repr, im_repr, re_repr, im_repr, re_repr, im_repr,
-    exp_add, ← expi_add]
-  -- ⊢ ↑(exp a₁ * exp b₁) * (expi a₂ * expi b₂) = ↑(exp a₁) * expi a₂ * (↑(exp b₁) * expi b₂)
+<pre>
+<b>theorem</b> <a href="#decl-cexp-add" title="LangComplex.cexp_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α β : C) : cexp (α + β) = cexp α * cexp β">cexp_add</a> (<span title="α : C">α</span> <span title="β : C">β</span> : <span title="C : Type u_1">C</span>) : <a href="#decl-cexp" title="LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C">cexp</a> (<span title="α : C">α</span> + <span title="β : C">β</span>) = <a href="#decl-cexp" title="LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C">cexp</a> <span title="α : C">α</span> * <a href="#decl-cexp" title="LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C">cexp</a> <span title="β : C">β</span> := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- α β : C</i>
+  <i>-- ⊢ cexp (α + β) = cexp α * cexp β</i>
+  obtain ⟨<span title="a₁ : ℝ">a₁</span>, <span title="a₂ : ℝ">a₂</span>, <span title="h._@.1546525388._hygCtx._hyg.43 : α = ↑a₁ + ↑a₂ * i">rfl</span>⟩ := <a href="S01_Definition.md#decl-exists-repr" title="LangComplex.exists_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ∃ a b, z = ↑a + ↑b * i">exists_repr</a> <span title="α : C">α</span>
+  <i>-- β : C</i>
+  <i>-- a₁ a₂ : ℝ</i>
+  <i>-- ⊢ cexp (↑a₁ + ↑a₂ * i + β) = cexp (↑a₁ + ↑a₂ * i) * cexp β</i>
+  obtain ⟨<span title="b₁ : ℝ">b₁</span>, <span title="b₂ : ℝ">b₂</span>, <span title="h._@.1546525388._hygCtx._hyg.49 : β = ↑b₁ + ↑b₂ * i">rfl</span>⟩ := <a href="S01_Definition.md#decl-exists-repr" title="LangComplex.exists_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ∃ a b, z = ↑a + ↑b * i">exists_repr</a> <span title="β : C">β</span>
+  <i>-- a₁ a₂ b₁ b₂ : ℝ</i>
+  <i>-- ⊢ cexp (↑a₁ + ↑a₂ * i + (↑b₁ + ↑b₂ * i)) = cexp (↑a₁ + ↑a₂ * i) * cexp (↑b₁ + ↑b₂ * i)</i>
+  rw [<a href="#decl-cexp" title="LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C">cexp</a>, <a href="#decl-cexp" title="LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C">cexp</a>, <a href="#decl-cexp" title="LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C">cexp</a>, <a href="S01_Definition.md#decl-add-repr" title="LangComplex.add_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b c d : ℝ) : ↑a + ↑b * i + (↑c + ↑d * i) = ↑(a + c) + ↑(b + d) * i">add_repr</a>, <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.re_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : re (↑a + ↑b * i) = a">re_repr</a>, <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.im_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : im (↑a + ↑b * i) = b">im_repr</a>, <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.re_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : re (↑a + ↑b * i) = a">re_repr</a>, <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.im_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : im (↑a + ↑b * i) = b">im_repr</a>, <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.re_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : re (↑a + ↑b * i) = a">re_repr</a>, <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.im_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : im (↑a + ↑b * i) = b">im_repr</a>,
+    <a href="../Prerequisites.md#decl-calculus" title="Calculus.exp_add [self : Calculus] (x y : ℝ) : exp (x + y) = exp x * exp y">exp_add</a>, ← <a href="#decl-expi-add" title="LangComplex.expi_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ φ : ℝ) : expi θ * expi φ = expi (θ + φ)">expi_add</a>]
+  <i>-- ⊢ ↑(exp a₁ * exp b₁) * (expi a₂ * expi b₂) = ↑(exp a₁) * expi a₂ * (↑(exp b₁) * expi b₂)</i>
   push_cast
-  -- ⊢ ↑(exp a₁) * ↑(exp b₁) * (expi a₂ * expi b₂) =
-  --     ↑(exp a₁) * expi a₂ * (↑(exp b₁) * expi b₂)
+  <i>-- ⊢ ↑(exp a₁) * ↑(exp b₁) * (expi a₂ * expi b₂) =</i>
+  <i>--     ↑(exp a₁) * expi a₂ * (↑(exp b₁) * expi b₂)</i>
   ring
-  -- ✓ goal closed
-```
+  <i>-- ✓ goal closed</i>
+</pre>
 
-<sub>**Uses:** [`exists_repr`](S01_Definition.md#decl-exists-repr), [`re_repr`](S01_Definition.md#decl-eq-of-repr), [`im_repr`](S01_Definition.md#decl-eq-of-repr), [`add_repr`](S01_Definition.md#decl-add-repr), [`expi_add`](#decl-expi-add), [`exp_add`](../Prerequisites.md#decl-calculus)</sub>
+<sub>**About:** [`cexp`](#decl-cexp "LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C") · **Unfolds:** [`cexp`](#decl-cexp "LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C") · **Uses:** [`exists_repr`](S01_Definition.md#decl-exists-repr "LangComplex.exists_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ∃ a b, z = ↑a + ↑b * i"), [`re_repr`](S01_Definition.md#decl-eq-of-repr "LangComplex.re_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : re (↑a + ↑b * i) = a"), [`im_repr`](S01_Definition.md#decl-eq-of-repr "LangComplex.im_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : im (↑a + ↑b * i) = b"), [`add_repr`](S01_Definition.md#decl-add-repr "LangComplex.add_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b c d : ℝ) : ↑a + ↑b * i + (↑c + ↑d * i) = ↑(a + c) + ↑(b + d) * i"), [`expi_add`](#decl-expi-add "LangComplex.expi_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ φ : ℝ) : expi θ * expi φ = expi (θ + φ)"), [`exp_add`](../Prerequisites.md#decl-calculus "Calculus.exp_add [self : Calculus] (x y : ℝ) : exp (x + y) = exp x * exp y")</sub>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -443,21 +461,21 @@ theorem cexp_add (α β : C) : cexp (α + β) = cexp α * cexp β := by
 
 $`r_1e^{i\theta_1} \cdot r_2e^{i\theta_2} = r_1r_2\,e^{i(\theta_1+\theta_2)}`$.
 
-```lean
-theorem polar_mul (r₁ r₂ θ₁ θ₂ : ℝ) :
-    ((r₁ : C) * expi θ₁) * ((r₂ : C) * expi θ₂) = ((r₁ * r₂ : ℝ) : C) * expi (θ₁ + θ₂) := by
-  -- C : Type u_1
-  -- r₁ r₂ θ₁ θ₂ : ℝ
-  -- ⊢ ↑r₁ * expi θ₁ * (↑r₂ * expi θ₂) = ↑(r₁ * r₂) * expi (θ₁ + θ₂)
-  rw [← expi_add]
-  -- ⊢ ↑r₁ * expi θ₁ * (↑r₂ * expi θ₂) = ↑(r₁ * r₂) * (expi θ₁ * expi θ₂)
+<pre>
+<b>theorem</b> <a href="#decl-polar-mul" title="LangComplex.polar_mul {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (r₁ r₂ θ₁ θ₂ : ℝ) : ↑r₁ * expi θ₁ * (↑r₂ * expi θ₂) = ↑(r₁ * r₂) * expi (θ₁ + θ₂)">polar_mul</a> (<span title="r₁ : ℝ">r₁</span> <span title="r₂ : ℝ">r₂</span> <span title="θ₁ : ℝ">θ₁</span> <span title="θ₂ : ℝ">θ₂</span> : ℝ) :
+    ((<span title="r₁ : ℝ">r₁</span> : <span title="C : Type u_1">C</span>) * <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> <span title="θ₁ : ℝ">θ₁</span>) * ((<span title="r₂ : ℝ">r₂</span> : <span title="C : Type u_1">C</span>) * <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> <span title="θ₂ : ℝ">θ₂</span>) = ((<span title="r₁ : ℝ">r₁</span> * <span title="r₂ : ℝ">r₂</span> : ℝ) : <span title="C : Type u_1">C</span>) * <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> (<span title="θ₁ : ℝ">θ₁</span> + <span title="θ₂ : ℝ">θ₂</span>) := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- r₁ r₂ θ₁ θ₂ : ℝ</i>
+  <i>-- ⊢ ↑r₁ * expi θ₁ * (↑r₂ * expi θ₂) = ↑(r₁ * r₂) * expi (θ₁ + θ₂)</i>
+  rw [← <a href="#decl-expi-add" title="LangComplex.expi_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ φ : ℝ) : expi θ * expi φ = expi (θ + φ)">expi_add</a>]
+  <i>-- ⊢ ↑r₁ * expi θ₁ * (↑r₂ * expi θ₂) = ↑(r₁ * r₂) * (expi θ₁ * expi θ₂)</i>
   push_cast
-  -- ⊢ ↑r₁ * expi θ₁ * (↑r₂ * expi θ₂) = ↑r₁ * ↑r₂ * (expi θ₁ * expi θ₂)
+  <i>-- ⊢ ↑r₁ * expi θ₁ * (↑r₂ * expi θ₂) = ↑r₁ * ↑r₂ * (expi θ₁ * expi θ₂)</i>
   ring
-  -- ✓ goal closed
-```
+  <i>-- ✓ goal closed</i>
+</pre>
 
-<sub>**Uses:** [`expi_add`](#decl-expi-add)</sub>
+<sub>**About:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Uses:** [`expi_add`](#decl-expi-add "LangComplex.expi_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ φ : ℝ) : expi θ * expi φ = expi (θ + φ)")</sub>
 
 Lang's two examples use powers, $`(e^{i\theta})^n = e^{in\theta}`$. This is
 Theorem 2.1 applied $`n`$ times (de Moivre's formula). Lang uses it without comment.
@@ -467,93 +485,93 @@ Theorem 2.1 applied $`n`$ times (de Moivre's formula). Lang uses it without comm
 **De Moivre.** $`(e^{i\theta})^n = e^{in\theta}`$, by induction on $`n`$ using
 Theorem 2.1.
 
-```lean
-theorem expi_pow (θ : ℝ) (n : ℕ) : (expi θ : C) ^ n = expi (n * θ) := by
-  -- C : Type u_1
-  -- θ : ℝ
-  -- n : ℕ
-  -- ⊢ expi θ ^ n = expi (↑n * θ)
-  induction n with
-  | zero =>
-    rw [pow_zero, Nat.cast_zero, zero_mul, expi_zero]
-    -- after rewriting with `pow_zero`:
-    --   case zero
-    --   ⊢ 1 = expi (↑0 * θ)
-    -- after rewriting with `Nat.cast_zero`:
-    --   case zero
-    --   ⊢ 1 = expi (0 * θ)
-    -- after rewriting with `zero_mul`:
-    --   case zero
-    --   ⊢ 1 = expi 0
-    -- after rewriting with `expi_zero`:
-    --   case zero
-    --   ⊢ 1 = 1
-    -- ✓ goal closed (`rw` finishes by trying `rfl`)
-  | succ n ih =>
-    rw [pow_succ, ih, expi_add]
-    -- after rewriting with `pow_succ`:
-    --   case succ
-    --   ⊢ expi θ ^ n * expi θ = expi (↑(n + 1) * θ)
-    -- after rewriting with `ih`:
-    --   case succ
-    --   ⊢ expi (↑n * θ) * expi θ = expi (↑(n + 1) * θ)
-    -- after rewriting with `expi_add`:
-    --   case succ
-    --   ⊢ expi (↑n * θ + θ) = expi (↑(n + 1) * θ)
+<pre>
+<b>theorem</b> <a href="#decl-expi-pow" title="LangComplex.expi_pow {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) (n : ℕ) : expi θ ^ n = expi (↑n * θ)">expi_pow</a> (<span title="θ : ℝ">θ</span> : ℝ) (<span title="n : ℕ">n</span> : ℕ) : (<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> <span title="θ : ℝ">θ</span> : <span title="C : Type u_1">C</span>) ^ <span title="n : ℕ">n</span> = <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> (<span title="n : ℕ">n</span> * <span title="θ : ℝ">θ</span>) := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- θ : ℝ</i>
+  <i>-- n : ℕ</i>
+  <i>-- ⊢ expi θ ^ n = expi (↑n * θ)</i>
+  induction <span title="n : ℕ">n</span> <b>with</b>
+  | <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1364" title="Nat.zero : ℕ">zero</a> =&gt;
+    rw [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L407" title="pow_zero {M : Type u_2} [Monoid M] (a : M) : a ^ 0 = 1">pow_zero</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Cast/Defs.lean#L80" title="Nat.cast_zero {R : Type u_1} [AddMonoidWithOne R] : ↑0 = 0">Nat.cast_zero</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Defs.lean#L40" title="MulZeroClass.zero_mul {M₀ : Type u} [self : MulZeroClass M₀] (a : M₀) : 0 * a = 0">zero_mul</a>, <a href="#decl-expi-zero" title="LangComplex.expi_zero {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi 0 = 1">expi_zero</a>]
+    <i>-- after rewriting with `pow_zero`:</i>
+    <i>--   case zero</i>
+    <i>--   ⊢ 1 = expi (↑0 * θ)</i>
+    <i>-- after rewriting with `Nat.cast_zero`:</i>
+    <i>--   case zero</i>
+    <i>--   ⊢ 1 = expi (0 * θ)</i>
+    <i>-- after rewriting with `zero_mul`:</i>
+    <i>--   case zero</i>
+    <i>--   ⊢ 1 = expi 0</i>
+    <i>-- after rewriting with `expi_zero`:</i>
+    <i>--   case zero</i>
+    <i>--   ⊢ 1 = 1</i>
+    <i>-- ✓ goal closed (`rw` finishes by trying `rfl`)</i>
+  | <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1371" title="Nat.succ (n : ℕ) : ℕ">succ</a> <span title="n : ℕ">n</span> <span title="ih : expi θ ^ n = expi (↑n * θ)">ih</span> =&gt;
+    rw [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L411" title="pow_succ {M : Type u_2} [Monoid M] (a : M) (n : ℕ) : a ^ (n + 1) = a ^ n * a">pow_succ</a>, <span title="ih : expi θ ^ n = expi (↑n * θ)">ih</span>, <a href="#decl-expi-add" title="LangComplex.expi_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ φ : ℝ) : expi θ * expi φ = expi (θ + φ)">expi_add</a>]
+    <i>-- after rewriting with `pow_succ`:</i>
+    <i>--   case succ</i>
+    <i>--   ⊢ expi θ ^ n * expi θ = expi (↑(n + 1) * θ)</i>
+    <i>-- after rewriting with `ih`:</i>
+    <i>--   case succ</i>
+    <i>--   ⊢ expi (↑n * θ) * expi θ = expi (↑(n + 1) * θ)</i>
+    <i>-- after rewriting with `expi_add`:</i>
+    <i>--   case succ</i>
+    <i>--   ⊢ expi (↑n * θ + θ) = expi (↑(n + 1) * θ)</i>
     congr 1
-    -- case succ
-    -- ⊢ ↑n * θ + θ = ↑(n + 1) * θ
+    <i>-- case succ</i>
+    <i>-- ⊢ ↑n * θ + θ = ↑(n + 1) * θ</i>
     push_cast
-    -- case succ
-    -- ⊢ ↑n * θ + θ = (↑n + 1) * θ
+    <i>-- case succ</i>
+    <i>-- ⊢ ↑n * θ + θ = (↑n + 1) * θ</i>
     ring
-  -- ✓ goal closed
-```
+  <i>-- ✓ goal closed</i>
+</pre>
 
-<sub>**Uses:** [`expi_add`](#decl-expi-add), [`expi_zero`](#decl-expi-zero)</sub>
+<sub>**About:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Uses:** [`expi_add`](#decl-expi-add "LangComplex.expi_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ φ : ℝ) : expi θ * expi φ = expi (θ + φ)"), [`expi_zero`](#decl-expi-zero "LangComplex.expi_zero {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] : expi 0 = 1") · **Uses from Mathlib:** [`pow_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L407 "pow_zero {M : Type u_2} [Monoid M] (a : M) : a ^ 0 = 1"), [`Nat.cast_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Cast/Defs.lean#L80 "Nat.cast_zero {R : Type u_1} [AddMonoidWithOne R] : ↑0 = 0"), [`MulZeroClass.zero_mul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Defs.lean#L40 "MulZeroClass.zero_mul {M₀ : Type u} [self : MulZeroClass M₀] (a : M₀) : 0 * a = 0"), [`pow_succ`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L411 "pow_succ {M : Type u_2} [Monoid M] (a : M) (n : ℕ) : a ^ (n + 1) = a ^ n * a")</sub>
 
 **Example 1.** A complex number whose square is $`4e^{i\pi/2}`$: $`z = 2e^{i\pi/4}`$.
 
-```lean
-example : ((2 : C) * expi (pi / 4)) ^ 2 = 4 * expi (pi / 2) := by
-  -- C : Type u_1
-  -- ⊢ (2 * expi (pi / 4)) ^ 2 = 4 * expi (pi / 2)
-  rw [mul_pow, expi_pow]
-  -- after rewriting with `mul_pow`:
-  --   ⊢ 2 ^ 2 * expi (pi / 4) ^ 2 = 4 * expi (pi / 2)
-  -- after rewriting with `expi_pow`:
-  --   ⊢ 2 ^ 2 * expi (↑2 * (pi / 4)) = 4 * expi (pi / 2)
+<pre>
+<b>example</b> : ((2 : <span title="C : Type u_1">C</span>) * <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> (<a href="../Prerequisites.md#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> / 4)) ^ 2 = 4 * <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> (<a href="../Prerequisites.md#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> / 2) := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- ⊢ (2 * expi (pi / 4)) ^ 2 = 4 * expi (pi / 2)</i>
+  rw [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Basic.lean#L228" title="mul_pow {M : Type u_4} [CommMonoid M] (a b : M) (n : ℕ) : (a * b) ^ n = a ^ n * b ^ n">mul_pow</a>, <a href="#decl-expi-pow" title="LangComplex.expi_pow {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) (n : ℕ) : expi θ ^ n = expi (↑n * θ)">expi_pow</a>]
+  <i>-- after rewriting with `mul_pow`:</i>
+  <i>--   ⊢ 2 ^ 2 * expi (pi / 4) ^ 2 = 4 * expi (pi / 2)</i>
+  <i>-- after rewriting with `expi_pow`:</i>
+  <i>--   ⊢ 2 ^ 2 * expi (↑2 * (pi / 4)) = 4 * expi (pi / 2)</i>
   norm_num
-  -- ⊢ 4 * expi (2 * (pi / 4)) = 4 * expi (pi / 2)
+  <i>-- ⊢ 4 * expi (2 * (pi / 4)) = 4 * expi (pi / 2)</i>
   ring_nf
-  -- ✓ goal closed
-```
+  <i>-- ✓ goal closed</i>
+</pre>
 
 **Example 2.** For a positive integer $`n`$, $`w = e^{i\pi/2n}`$ satisfies
 $`w^n = e^{i\pi/2}`$.
 
-```lean
-example (n : ℕ) (hn : 0 < n) : (expi (pi / (2 * n)) : C) ^ n = expi (pi / 2) := by
-  -- C : Type u_1
-  -- n : ℕ
-  -- hn : 0 < n
-  -- ⊢ expi (pi / (2 * ↑n)) ^ n = expi (pi / 2)
-  rw [expi_pow]
-  -- ⊢ expi (↑n * (pi / (2 * ↑n))) = expi (pi / 2)
+<pre>
+<b>example</b> (<span title="n : ℕ">n</span> : ℕ) (<span title="hn : 0 &lt; n">hn</span> : 0 &lt; <span title="n : ℕ">n</span>) : (<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> (<a href="../Prerequisites.md#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> / (2 * <span title="n : ℕ">n</span>)) : <span title="C : Type u_1">C</span>) ^ <span title="n : ℕ">n</span> = <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> (<a href="../Prerequisites.md#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> / 2) := <b>by</b>
+  <i>-- C : Type u_1</i>
+  <i>-- n : ℕ</i>
+  <i>-- hn : 0 &lt; n</i>
+  <i>-- ⊢ expi (pi / (2 * ↑n)) ^ n = expi (pi / 2)</i>
+  rw [<a href="#decl-expi-pow" title="LangComplex.expi_pow {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) (n : ℕ) : expi θ ^ n = expi (↑n * θ)">expi_pow</a>]
+  <i>-- ⊢ expi (↑n * (pi / (2 * ↑n))) = expi (pi / 2)</i>
   congr 1
-  -- ⊢ ↑n * (pi / (2 * ↑n)) = pi / 2
+  <i>-- ⊢ ↑n * (pi / (2 * ↑n)) = pi / 2</i>
   field_simp
-  -- ✓ goal closed
-```
+  <i>-- ✓ goal closed</i>
+</pre>
 
 **Warning (p. 11).** Lang does not define the logarithm yet. Since
 $`e^{2\pi i k} = 1`$ for every integer $`k`$, "$`z = \log w`$" can only be defined up to adding
 an integer multiple of $`2\pi i`$. He returns to it in Chapter II §3, Chapter II §5 and
 Chapter III §6.
 
-```lean
-end LangComplex
-```
+<pre>
+<b>end</b> LangComplex
+</pre>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -568,69 +586,71 @@ is that formula.
 
 <a id="decl-expi-eq"></a>
 
-```lean
-namespace LangComplex
+<pre>
+<b>namespace</b> LangComplex
 
-theorem expi_eq (θ : ℝ) : (expi θ : ℂ) = Complex.exp (Complex.ofReal θ * Complex.I) := by
-  -- θ : ℝ
-  -- ⊢ expi θ = Complex.exp (↑θ * Complex.I)
-  rw [Complex.exp_mul_I, expi, i_eq, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
-  -- after rewriting with `Complex.exp_mul_I`:
-  --   ⊢ expi θ = Complex.cos ↑θ + Complex.sin ↑θ * Complex.I
-  -- after rewriting with `expi`:
-  --   ⊢ ↑(cos θ) + ↑(sin θ) * i = Complex.cos ↑θ + Complex.sin ↑θ * Complex.I
-  -- after rewriting with `i_eq`:
-  --   ⊢ ↑(cos θ) + ↑(sin θ) * Complex.I = Complex.cos ↑θ + Complex.sin ↑θ * Complex.I
-  -- after rewriting with `← Complex.ofReal_cos`:
-  --   ⊢ ↑(cos θ) + ↑(sin θ) * Complex.I = ↑(Real.cos θ) + Complex.sin ↑θ * Complex.I
-  -- after rewriting with `← Complex.ofReal_sin`:
-  --   ⊢ ↑(cos θ) + ↑(sin θ) * Complex.I = ↑(Real.cos θ) + ↑(Real.sin θ) * Complex.I
+<b>theorem</b> <a href="#decl-expi-eq" title="LangComplex.expi_eq (θ : ℝ) : expi θ = Complex.exp (↑θ * Complex.I)">expi_eq</a> (<span title="θ : ℝ">θ</span> : ℝ) : (<a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a> <span title="θ : ℝ">θ</span> : ℂ) = <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L62" title="Complex.exp (z : ℂ) : ℂ">Complex.exp</a> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L83" title="Complex.ofReal (r : ℝ) : ℂ">Complex.ofReal</a> <span title="θ : ℝ">θ</span> * <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L240" title="Complex.I : ℂ">Complex.I</a>) := <b>by</b>
+  <i>-- θ : ℝ</i>
+  <i>-- ⊢ expi θ = Complex.exp (↑θ * Complex.I)</i>
+  rw [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L513" title="Complex.exp_mul_I (x : ℂ) : Complex.exp (x * Complex.I) = Complex.cos x + Complex.sin x * Complex.I">Complex.exp_mul_I</a>, <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a>, <a href="S01_Definition.md#decl-i-eq" title="LangComplex.i_eq : i = Complex.I">i_eq</a>, ← <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L401" title="Complex.ofReal_cos (x : ℝ) : ↑(Real.cos x) = Complex.cos ↑x">Complex.ofReal_cos</a>, ← <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L384" title="Complex.ofReal_sin (x : ℝ) : ↑(Real.sin x) = Complex.sin ↑x">Complex.ofReal_sin</a>]
+  <i>-- after rewriting with `Complex.exp_mul_I`:</i>
+  <i>--   ⊢ expi θ = Complex.cos ↑θ + Complex.sin ↑θ * Complex.I</i>
+  <i>-- after rewriting with `expi`:</i>
+  <i>--   ⊢ ↑(cos θ) + ↑(sin θ) * i = Complex.cos ↑θ + Complex.sin ↑θ * Complex.I</i>
+  <i>-- after rewriting with `i_eq`:</i>
+  <i>--   ⊢ ↑(cos θ) + ↑(sin θ) * Complex.I = Complex.cos ↑θ + Complex.sin ↑θ * Complex.I</i>
+  <i>-- after rewriting with `← Complex.ofReal_cos`:</i>
+  <i>--   ⊢ ↑(cos θ) + ↑(sin θ) * Complex.I = ↑(Real.cos θ) + Complex.sin ↑θ * Complex.I</i>
+  <i>-- after rewriting with `← Complex.ofReal_sin`:</i>
+  <i>--   ⊢ ↑(cos θ) + ↑(sin θ) * Complex.I = ↑(Real.cos θ) + ↑(Real.sin θ) * Complex.I</i>
   rfl
-  -- ✓ goal closed
+  <i>-- ✓ goal closed</i>
 
-theorem cexp_eq (z : ℂ) : cexp z = Complex.exp z := by
-  -- z : ℂ
-  -- ⊢ cexp z = Complex.exp z
-  rw [cexp, expi_eq, coe_eq, re_eq, im_eq]
-  -- after rewriting with `cexp`:
-  --   ⊢ ↑(exp (re z)) * expi (im z) = Complex.exp z
-  -- after rewriting with `expi_eq`:
-  --   ⊢ ↑(exp (re z)) * Complex.exp (↑(im z) * Complex.I) = Complex.exp z
-  -- after rewriting with `coe_eq`:
-  --   ⊢ ↑(exp (re z)) * Complex.exp (↑(im z) * Complex.I) = Complex.exp z
-  -- after rewriting with `re_eq`:
-  --   ⊢ ↑(exp z.re) * Complex.exp (↑(im z) * Complex.I) = Complex.exp z
-  -- after rewriting with `im_eq`:
-  --   ⊢ ↑(exp z.re) * Complex.exp (↑z.im * Complex.I) = Complex.exp z
-  change Complex.ofReal (Real.exp z.re) * _ = _
-  -- ⊢ ↑(Real.exp z.re) * Complex.exp (↑z.im * Complex.I) = Complex.exp z
-  rw [Complex.ofReal_exp, ← Complex.exp_add]
-  -- after rewriting with `Complex.ofReal_exp`:
-  --   ⊢ Complex.exp ↑z.re * Complex.exp (↑z.im * Complex.I) = Complex.exp z
-  -- after rewriting with `← Complex.exp_add`:
-  --   ⊢ Complex.exp (↑z.re + ↑z.im * Complex.I) = Complex.exp z
-  exact congrArg Complex.exp (Complex.re_add_im z)
-  -- ✓ goal closed
-```
+<b>theorem</b> <a href="#decl-expi-eq" title="LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z">cexp_eq</a> (<span title="z : ℂ">z</span> : ℂ) : <a href="#decl-cexp" title="LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C">cexp</a> <span title="z : ℂ">z</span> = <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L62" title="Complex.exp (z : ℂ) : ℂ">Complex.exp</a> <span title="z : ℂ">z</span> := <b>by</b>
+  <i>-- z : ℂ</i>
+  <i>-- ⊢ cexp z = Complex.exp z</i>
+  rw [<a href="#decl-cexp" title="LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C">cexp</a>, <a href="#decl-expi-eq" title="LangComplex.expi_eq (θ : ℝ) : expi θ = Complex.exp (↑θ * Complex.I)">expi_eq</a>, <a href="S01_Definition.md#decl-coe-eq" title="LangComplex.coe_eq (a : ℝ) : ↑a = ↑a">coe_eq</a>, <a href="S01_Definition.md#decl-coe-eq" title="LangComplex.re_eq (z : ℂ) : re z = z.re">re_eq</a>, <a href="S01_Definition.md#decl-coe-eq" title="LangComplex.im_eq (z : ℂ) : im z = z.im">im_eq</a>]
+  <i>-- after rewriting with `cexp`:</i>
+  <i>--   ⊢ ↑(exp (re z)) * expi (im z) = Complex.exp z</i>
+  <i>-- after rewriting with `expi_eq`:</i>
+  <i>--   ⊢ ↑(exp (re z)) * Complex.exp (↑(im z) * Complex.I) = Complex.exp z</i>
+  <i>-- after rewriting with `coe_eq`:</i>
+  <i>--   ⊢ ↑(exp (re z)) * Complex.exp (↑(im z) * Complex.I) = Complex.exp z</i>
+  <i>-- after rewriting with `re_eq`:</i>
+  <i>--   ⊢ ↑(exp z.re) * Complex.exp (↑(im z) * Complex.I) = Complex.exp z</i>
+  <i>-- after rewriting with `im_eq`:</i>
+  <i>--   ⊢ ↑(exp z.re) * Complex.exp (↑z.im * Complex.I) = Complex.exp z</i>
+  change <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L83" title="Complex.ofReal (r : ℝ) : ℂ">Complex.ofReal</a> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L82" title="Real.exp (x : ℝ) : ℝ">Real.exp</a> <span title="z : ℂ">z</span>.re) * _ = _
+  <i>-- ⊢ ↑(Real.exp z.re) * Complex.exp (↑z.im * Complex.I) = Complex.exp z</i>
+  rw [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L187" title="Complex.ofReal_exp (x : ℝ) : ↑(Real.exp x) = Complex.exp ↑x">Complex.ofReal_exp</a>, ← <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L110" title="Complex.exp_add (x y : ℂ) : Complex.exp (x + y) = Complex.exp x * Complex.exp y">Complex.exp_add</a>]
+  <i>-- after rewriting with `Complex.ofReal_exp`:</i>
+  <i>--   ⊢ Complex.exp ↑z.re * Complex.exp (↑z.im * Complex.I) = Complex.exp z</i>
+  <i>-- after rewriting with `← Complex.exp_add`:</i>
+  <i>--   ⊢ Complex.exp (↑z.re + ↑z.im * Complex.I) = Complex.exp z</i>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L415" title="congrArg {α : Sort u} {β : Sort v} {a₁ a₂ : α} (f : α → β) (h : a₁ = a₂) : f a₁ = f a₂">congrArg</a> <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L62" title="Complex.exp (z : ℂ) : ℂ">Complex.exp</a> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L264" title="Complex.re_add_im (z : ℂ) : ↑z.re + ↑z.im * Complex.I = z">Complex.re_add_im</a> <span title="z : ℂ">z</span>)
+  <i>-- ✓ goal closed</i>
+</pre>
 
-<sub>`expi_eq` **Uses:** [`i_eq`](S01_Definition.md#decl-i-eq) · **Used by:** [`cexp_eq`](#decl-expi-eq)<br>`cexp_eq` **Uses:** [`coe_eq`](S01_Definition.md#decl-coe-eq), [`re_eq`](S01_Definition.md#decl-coe-eq), [`im_eq`](S01_Definition.md#decl-coe-eq), [`expi_eq`](#decl-expi-eq)</sub>
+<sub>`expi_eq` **About:** [`mathlibModel`](S01_Definition.md#decl-mathlibmodel), [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C"), [`mathlibCalculus`](../Prerequisites.md#decl-mathlibcalculus) · **Unfolds:** [`expi`](#decl-expi "LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C") · **Uses:** [`i_eq`](S01_Definition.md#decl-i-eq "LangComplex.i_eq : i = Complex.I") · **Uses from Mathlib:** [`Complex.exp_mul_I`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L513 "Complex.exp_mul_I (x : ℂ) : Complex.exp (x * Complex.I) = Complex.cos x + Complex.sin x * Complex.I"), [`Complex.ofReal_cos`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L401 "Complex.ofReal_cos (x : ℝ) : ↑(Real.cos x) = Complex.cos ↑x"), [`Complex.ofReal_sin`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L384 "Complex.ofReal_sin (x : ℝ) : ↑(Real.sin x) = Complex.sin ↑x")<br>**Used by:** [`cexp_eq`](#decl-expi-eq "LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z")</sub>
+
+<sub>`cexp_eq` **About:** [`mathlibModel`](S01_Definition.md#decl-mathlibmodel), [`cexp`](#decl-cexp "LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C"), [`mathlibCalculus`](../Prerequisites.md#decl-mathlibcalculus) · **Unfolds:** [`cexp`](#decl-cexp "LangComplex.cexp {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α : C) : C"), [`exp`](../Prerequisites.md#decl-calculus "Calculus.exp [self : Calculus] : ℝ → ℝ"), [`mathlibCalculus`](../Prerequisites.md#decl-mathlibcalculus) · **Uses:** [`coe_eq`](S01_Definition.md#decl-coe-eq "LangComplex.coe_eq (a : ℝ) : ↑a = ↑a"), [`re_eq`](S01_Definition.md#decl-coe-eq "LangComplex.re_eq (z : ℂ) : re z = z.re"), [`im_eq`](S01_Definition.md#decl-coe-eq "LangComplex.im_eq (z : ℂ) : im z = z.im"), [`expi_eq`](#decl-expi-eq "LangComplex.expi_eq (θ : ℝ) : expi θ = Complex.exp (↑θ * Complex.I)") · **Uses from Mathlib:** [`Complex.ofReal_exp`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L187 "Complex.ofReal_exp (x : ℝ) : ↑(Real.exp x) = Complex.exp ↑x"), [`Complex.exp_add`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L110 "Complex.exp_add (x y : ℂ) : Complex.exp (x + y) = Complex.exp x * Complex.exp y"), [`congrArg`](https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L415 "congrArg {α : Sort u} {β : Sort v} {a₁ a₂ : α} (f : α → β) (h : a₁ = a₂) : f a₁ = f a₂"), [`Complex.re_add_im`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L264 "Complex.re_add_im (z : ℂ) : ↑z.re + ↑z.im * Complex.I = z")</sub>
 
 So Theorem 2.2, proved from Lang's axioms and the calculus interface, gives Mathlib's
 `Complex.exp_add`.
 
-```lean
-example (z w : ℂ) : Complex.exp (z + w) = Complex.exp z * Complex.exp w := by
-  -- z w : ℂ
-  -- ⊢ Complex.exp (z + w) = Complex.exp z * Complex.exp w
-  simpa only [cexp_eq] using cexp_add z w
-  -- ✓ goal closed
+<pre>
+<b>example</b> (<span title="z : ℂ">z</span> <span title="w : ℂ">w</span> : ℂ) : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L62" title="Complex.exp (z : ℂ) : ℂ">Complex.exp</a> (<span title="z : ℂ">z</span> + <span title="w : ℂ">w</span>) = <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L62" title="Complex.exp (z : ℂ) : ℂ">Complex.exp</a> <span title="z : ℂ">z</span> * <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L62" title="Complex.exp (z : ℂ) : ℂ">Complex.exp</a> <span title="w : ℂ">w</span> := <b>by</b>
+  <i>-- z w : ℂ</i>
+  <i>-- ⊢ Complex.exp (z + w) = Complex.exp z * Complex.exp w</i>
+  simpa only [<a href="#decl-expi-eq" title="LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z">cexp_eq</a>] using <a href="#decl-cexp-add" title="LangComplex.cexp_add {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (α β : C) : cexp (α + β) = cexp α * cexp β">cexp_add</a> <span title="z : ℂ">z</span> <span title="w : ℂ">w</span>
+  <i>-- ✓ goal closed</i>
 
-end LangComplex
+<b>end</b> LangComplex
 
-end Nancago.Lang.ComplexAnalysis.Ch01
+<b>end</b> Nancago.Lang.ComplexAnalysis.Ch01
 
-end
-```
+<b>end</b>
+</pre>
 
 <sub>[↑ contents](#contents)</sub>
 

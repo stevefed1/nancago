@@ -31,14 +31,23 @@
   directly. Display `$$…$$` becomes a ```` ```math ```` block (otherwise a wrapped line
   starting with `+ ` turns into a bullet point). Keep each inline math expression on one line (the weaver won't convert one
   that wraps). Inside tables, write $|z|$ as `\lvert z\rvert`, because a bare `|` breaks the table.
-- Under each declaration the weaver adds **Uses / Used by** links, from
-  `lake env lean scripts/Deps.lean` (cached in `.lake/nancago/deps.json`; it runs
-  `lake build` first). A theorem "uses" the facts its proof cites; a definition "uses"
-  the definitions it is built from. Links go to the anchor of the code block holding the
-  declaration, so give each important declaration its own docstring (and block).
+- Code blocks are woven as `<pre>` HTML, not ```` ```lean ```` fences, because GitHub
+  allows no links inside fences. Every name links to its definition (book anchor, or the
+  pinned source line in Lean/Mathlib) with its signature as `title` hover text. The data
+  comes from `scripts/GoalStates.lean`, which also outputs `refs`. Check how GitHub
+  sanitizes HTML with its API: `curl -s https://api.github.com/markdown -X POST --data
+  '{"text": "…", "mode": "gfm"}'` (no auth needed). GitHub keeps `<a href title>`,
+  `<span title>`, `<b>` and `<i>` in `<pre>`, and drops `<abbr>`, `class` and `style`.
+- Under each declaration the weaver adds dependency links (About, Built from, Unfolds,
+  Uses, Uses from Mathlib, and their reverses, with long reverse lists folded into
+  `<details>`). These come from `lake env lean scripts/Deps.lean` (cached in
+  `.lake/nancago/deps.json`; it runs `lake build` first), plus definitions that vanish
+  from a goal across `change`/`show`/`dsimp`, and Mathlib facts named in the proof
+  source. Links go to the anchor of the code block holding the declaration, so give each
+  important declaration its own docstring (and block).
 - The weaver also inserts **goal states** under tactic lines. It gets them by running
-  `lake env lean --run scripts/GoalStates.lean <file>` (about 10 s per file) and caches
-  them in `.lake/nancago/goals/`, keyed on the file's contents and `lake-manifest.json`.
+  `lake env lean --run scripts/GoalStates.lean <file>` (about 5–10 s per file) and caches
+  them in `.lake/nancago/goals/`, keyed on the file, the extractor and `lake-manifest.json`.
   Never hand-write `-- ⊢ …` comments; let the weaver produce them. The display rules are
   in `annotations()` in `weave.py`.
 - Proofs meant for reading should make dependencies visible where it helps, e.g.

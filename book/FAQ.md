@@ -30,19 +30,19 @@ verify that a tactic fails.
   - [13. What does `·` do, and what if the cases came out in the other order?](#13-what-does-do-and-what-if-the-cases-came-out-in-the-other-order)
   - [14. Is `grind` a tactic? Which automation should I reach for?](#14-is-grind-a-tactic-which-automation-should-i-reach-for)
 
-```lean
-module
+<pre>
+<b>module</b>
 
-public import Mathlib
-```
+<b>public</b> <b>import</b> Mathlib
+</pre>
 
-```lean
-@[expose] public section
+<pre>
+@[expose] <b>public</b> <b>section</b>
 
-namespace Nancago.FAQ
+<b>namespace</b> Nancago.FAQ
 
-open Finset
-```
+<b>open</b> Finset
+</pre>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -61,9 +61,11 @@ line. `example` is a nameless `theorem`.
 
 <a id="decl-two-plus-two"></a>
 
-```lean
-theorem two_plus_two : 2 + 2 = 4 := rfl
-```
+<pre>
+<b>theorem</b> <a href="#decl-two-plus-two" title="FAQ.two_plus_two : 2 + 2 = 4">two_plus_two</a> : 2 + 2 = 4 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
+</pre>
+
+<sub>**Uses from Mathlib:** [`rfl`](https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343 "rfl {α : Sort u} {a : α} : a = a")</sub>
 
 <a id="2-what-are-inl-and-inr-and-why-does-mean-so-many-things"></a>
 
@@ -82,11 +84,11 @@ The dot does several unrelated jobs, distinguished by spacing and position:
 | `· tac` | (middle dot, `\.`) a bullet that focuses on one goal |
 | `(· + 1)` | a placeholder: shorthand for `fun x => x + 1` |
 
-```lean
-example (A B : Prop) (a : A) : A ∨ B := .inl a
-example (A B : Prop) (a : A) : A ∨ B := Or.inl a
-example : (fun x : ℕ => x + 1) = (· + 1) := rfl
-```
+<pre>
+<b>example</b> (<span title="A : Prop">A</span> <span title="B : Prop">B</span> : Prop) (<span title="a : A">a</span> : <span title="A : Prop">A</span>) : <span title="A : Prop">A</span> ∨ <span title="B : Prop">B</span> := .inl <span title="a : A">a</span>
+<b>example</b> (<span title="A : Prop">A</span> <span title="B : Prop">B</span> : Prop) (<span title="a : A">a</span> : <span title="A : Prop">A</span>) : <span title="A : Prop">A</span> ∨ <span title="B : Prop">B</span> := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L669" title="Or.inl {a b : Prop} (h : a) : a ∨ b">Or.inl</a> <span title="a : A">a</span>
+<b>example</b> : (<b>fun</b> <span title="x : ℕ">x</span> : ℕ =&gt; <span title="x : ℕ">x</span> + 1) = (<span title="x._@.2021293397._hygCtx._hyg.19 : ℕ">·</span> + 1) := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
+</pre>
 
 <a id="3-what-do-sort-u-and-the-comma-in-sort-u-a-a-a-mean"></a>
 
@@ -104,10 +106,10 @@ That is the full type of `rfl`, printed by `#check @rfl`.
   contains itself; `Type : Type` would allow Russell's paradox. Lemmas stated for
   `Sort u` work for propositions and data alike.
 
-```lean
-example : Prop = Sort 0 := rfl
-example : Type = Sort 1 := rfl
-```
+<pre>
+<b>example</b> : Prop = Sort 0 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
+<b>example</b> : Type = Sort 1 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
+</pre>
 
 <a id="4-is-i-finset-range-n-1-i-a-tuple"></a>
 
@@ -117,12 +119,12 @@ No. It is *binder notation* for $`\sum_{i=0}^{n} i`$: "sum over `i` in `range (n
 of `i`". The comma ends the binder, and the summand follows. Underneath it is a function
 call: a finite set, and a function to sum over it.
 
-```lean
-example (n : ℕ) :
-    ∑ i ∈ range (n + 1), i = Finset.sum (range (n + 1)) (fun i => i) := rfl
+<pre>
+<b>example</b> (<span title="n : ℕ">n</span> : ℕ) :
+    ∑ <span title="i : ℕ">i</span> ∈ <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Range.lean#L52" title="Finset.range (n : ℕ) : Finset ℕ">range</a> (<span title="n : ℕ">n</span> + 1), <span title="i : ℕ">i</span> = <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Defs.lean#L61" title="Finset.sum {ι : Type u_1} {M : Type u_3} [AddCommMonoid M] (s : Finset ι) (f : ι → M) : M">Finset.sum</a> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Range.lean#L52" title="Finset.range (n : ℕ) : Finset ℕ">range</a> (<span title="n : ℕ">n</span> + 1)) (<b>fun</b> <span title="i : ℕ">i</span> =&gt; <span title="i : ℕ">i</span>) := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
 
-example : range 4 = {0, 1, 2, 3} := by decide
-```
+<b>example</b> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Range.lean#L52" title="Finset.range (n : ℕ) : Finset ℕ">range</a> 4 = {0, 1, 2, 3} := <b>by</b> decide
+</pre>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -158,16 +160,16 @@ Mathlib, and why we can audit a claimed proof mechanically.
 unfolding definitions and computing makes them identical. `+` on `ℕ` recurses on its
 second argument, so `n + 0` computes to `n`, but `0 + n` is stuck when `n` is a variable.
 
-```lean
-example (n : ℕ) : n + 0 = n := rfl
+<pre>
+<b>example</b> (<span title="n : ℕ">n</span> : ℕ) : <span title="n : ℕ">n</span> + 0 = <span title="n : ℕ">n</span> := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
 
-example (n : ℕ) : 0 + n = n := by
-  -- n : ℕ
-  -- ⊢ 0 + n = n
-  fail_if_success rfl  -- `rfl` does not work here …
-  exact zero_add n     -- … the fact needs a proof by induction, which Mathlib provides
-  -- ✓ goal closed
-```
+<b>example</b> (<span title="n : ℕ">n</span> : ℕ) : 0 + <span title="n : ℕ">n</span> = <span title="n : ℕ">n</span> := <b>by</b>
+  <i>-- n : ℕ</i>
+  <i>-- ⊢ 0 + n = n</i>
+  fail_if_success rfl  <i>-- `rfl` does not work here …</i>
+  exact <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L90" title="zero_add {M : Type u_2} [AddZeroClass M] (a : M) : 0 + a = a">zero_add</a> <span title="n : ℕ">n</span>     <i>-- … the fact needs a proof by induction, which Mathlib provides</i>
+  <i>-- ✓ goal closed</i>
+</pre>
 
 <a id="7-why-is-a-proof-of-written-as-a-pair-7-rfl"></a>
 
@@ -178,10 +180,10 @@ consists of a witness and evidence about that witness. `⟨…⟩` is shorthand 
 constructor of the expected type", so `⟨7, rfl⟩` is `Exists.intro 7 rfl`. It is a
 *dependent* pair, because the type of `rfl` here, `7 * 7 = 49`, depends on the value `7`.
 
-```lean
-example : ∃ n : ℕ, n * n = 49 := ⟨7, rfl⟩
-example : ∃ n : ℕ, n * n = 49 := Exists.intro 7 rfl
-```
+<pre>
+<b>example</b> : ∃ <span title="n : ℕ">n</span> : ℕ, <span title="n : ℕ">n</span> * <span title="n : ℕ">n</span> = 49 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨7, rfl⟩</a>
+<b>example</b> : ∃ <span title="n : ℕ">n</span> : ℕ, <span title="n : ℕ">n</span> * <span title="n : ℕ">n</span> = 49 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">Exists.intro</a> 7 <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
+</pre>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -199,14 +201,14 @@ followed by the goal after `⊢`. The example below shows the format. You can al
 `trace_state` into a proof and run `lake env lean <file>`, which prints the state
 at that point.
 
-```lean
-example (a b : ℕ) (h : a = b) : a + 1 = b + 1 := by
-  -- a b : ℕ
-  -- h : a = b
-  -- ⊢ a + 1 = b + 1
-  rw [h]
-  -- ✓ goal closed
-```
+<pre>
+<b>example</b> (<span title="a : ℕ">a</span> <span title="b : ℕ">b</span> : ℕ) (<span title="h : a = b">h</span> : <span title="a : ℕ">a</span> = <span title="b : ℕ">b</span>) : <span title="a : ℕ">a</span> + 1 = <span title="b : ℕ">b</span> + 1 := <b>by</b>
+  <i>-- a b : ℕ</i>
+  <i>-- h : a = b</i>
+  <i>-- ⊢ a + 1 = b + 1</i>
+  rw [<span title="h : a = b">h</span>]
+  <i>-- ✓ goal closed</i>
+</pre>
 
 <a id="9-how-can-rw-change-the-goal-and-still-prove-the-original-statement-what-is-the"></a>
 
@@ -221,21 +223,21 @@ lemma name, a hypothesis, or a lemma applied to arguments, such as `gauss k`. `r
 is `rw [e₁]` followed by `rw [e₂]`, and the book shows the goal after each rule.
 `rw [← e]` rewrites right-to-left.
 
-```lean
-example (a b c : ℕ) (h₁ : a = b) (h₂ : b = c) : a + 0 = c := by
-  -- a b c : ℕ
-  -- h₁ : a = b
-  -- h₂ : b = c
-  -- ⊢ a + 0 = c
-  rw [Nat.add_zero, h₁, h₂]
-  -- after rewriting with `Nat.add_zero`:
-  --   ⊢ a = c
-  -- after rewriting with `h₁`:
-  --   ⊢ b = c
-  -- after rewriting with `h₂`:
-  --   ⊢ c = c
-  -- ✓ goal closed (`rw` finishes by trying `rfl`)
-```
+<pre>
+<b>example</b> (<span title="a : ℕ">a</span> <span title="b : ℕ">b</span> <span title="c : ℕ">c</span> : ℕ) (<span title="h₁ : a = b">h₁</span> : <span title="a : ℕ">a</span> = <span title="b : ℕ">b</span>) (<span title="h₂ : b = c">h₂</span> : <span title="b : ℕ">b</span> = <span title="c : ℕ">c</span>) : <span title="a : ℕ">a</span> + 0 = <span title="c : ℕ">c</span> := <b>by</b>
+  <i>-- a b c : ℕ</i>
+  <i>-- h₁ : a = b</i>
+  <i>-- h₂ : b = c</i>
+  <i>-- ⊢ a + 0 = c</i>
+  rw [<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L745" title="Nat.add_zero (n : ℕ) : n + 0 = n">Nat.add_zero</a>, <span title="h₁ : a = b">h₁</span>, <span title="h₂ : b = c">h₂</span>]
+  <i>-- after rewriting with `Nat.add_zero`:</i>
+  <i>--   ⊢ a = c</i>
+  <i>-- after rewriting with `h₁`:</i>
+  <i>--   ⊢ b = c</i>
+  <i>-- after rewriting with `h₂`:</i>
+  <i>--   ⊢ c = c</i>
+  <i>-- ✓ goal closed (`rw` finishes by trying `rfl`)</i>
+</pre>
 
 <a id="10-ring-just-says-ring-what-does-it-actually-prove-and-why-trust-it"></a>
 
@@ -249,13 +251,13 @@ You do not have to trust it. Every tactic is a program that *constructs a proof 
 and Lean's kernel checks the term. A buggy tactic can fail, but it cannot sneak a false
 proof past the kernel.
 
-```lean
-example (k : ℕ) : k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 2) := by
-  -- k : ℕ
-  -- ⊢ k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 2)
+<pre>
+<b>example</b> (<span title="k : ℕ">k</span> : ℕ) : <span title="k : ℕ">k</span> * (<span title="k : ℕ">k</span> + 1) + 2 * (<span title="k : ℕ">k</span> + 1) = (<span title="k : ℕ">k</span> + 1) * (<span title="k : ℕ">k</span> + 2) := <b>by</b>
+  <i>-- k : ℕ</i>
+  <i>-- ⊢ k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 2)</i>
   ring
-  -- ✓ goal closed
-```
+  <i>-- ✓ goal closed</i>
+</pre>
 
 <a id="11-is-there-sequencing-sugar-like-do-or-in-haskell"></a>
 
@@ -265,15 +267,15 @@ Yes: a `by` block *is* the sugar. It behaves like a `do` block in a monad whose 
 the list of open goals. A newline or `;` sequences two tactics. `t₁ <;> t₂` runs `t₂` on
 **every** goal produced by `t₁`. That is like `>>=` fanned out over a list of goals.
 
-```lean
-example (p q : Prop) (hp : p) (hq : q) : p ∧ q := by
-  -- p q : Prop
-  -- hp : p
-  -- hq : q
-  -- ⊢ p ∧ q
-  constructor <;> assumption
-  -- ✓ goal closed
-```
+<pre>
+<b>example</b> (<span title="p : Prop">p</span> <span title="q : Prop">q</span> : Prop) (<span title="hp : p">hp</span> : <span title="p : Prop">p</span>) (<span title="hq : q">hq</span> : <span title="q : Prop">q</span>) : <span title="p : Prop">p</span> ∧ <span title="q : Prop">q</span> := <b>by</b>
+  <i>-- p q : Prop</i>
+  <i>-- hp : p</i>
+  <i>-- hq : q</i>
+  <i>-- ⊢ p ∧ q</i>
+  constructor &lt;;&gt; assumption
+  <i>-- ✓ goal closed</i>
+</pre>
 
 <a id="12-where-do-hypotheses-like-hsq-and-hpos-get-used-they-are-never-mentioned"></a>
 
@@ -284,24 +286,24 @@ environment. Nothing is passed on a stack. Automation such as `linarith`, `simp 
 `assumption` searches the context itself. To make the dependencies visible, restrict
 the search with `linarith only [h₁, h₂]`.
 
-```lean
-example (x : ℝ) (h₁ : 1 < x) (h₂ : x < 3) (_unused : x ≠ 7) : 0 < x - 1 ∧ x - 1 < 2 := by
-  -- x : ℝ
-  -- h₁ : 1 < x
-  -- h₂ : x < 3
-  -- _unused : x ≠ 7
-  -- ⊢ 0 < x - 1 ∧ x - 1 < 2
+<pre>
+<b>example</b> (<span title="x : ℝ">x</span> : ℝ) (<span title="h₁ : 1 &lt; x">h₁</span> : 1 &lt; <span title="x : ℝ">x</span>) (<span title="h₂ : x &lt; 3">h₂</span> : <span title="x : ℝ">x</span> &lt; 3) (<span title="_unused : x ≠ 7">_unused</span> : <span title="x : ℝ">x</span> ≠ 7) : 0 &lt; <span title="x : ℝ">x</span> - 1 ∧ <span title="x : ℝ">x</span> - 1 &lt; 2 := <b>by</b>
+  <i>-- x : ℝ</i>
+  <i>-- h₁ : 1 &lt; x</i>
+  <i>-- h₂ : x &lt; 3</i>
+  <i>-- _unused : x ≠ 7</i>
+  <i>-- ⊢ 0 &lt; x - 1 ∧ x - 1 &lt; 2</i>
   constructor
-  -- case left
-  -- ⊢ 0 < x - 1
-  --
-  -- case right
-  -- ⊢ x - 1 < 2
-  · linarith only [h₁]
-    -- ✓ goal closed
-  · linarith only [h₂]
-    -- ✓ goal closed
-```
+  <i>-- case left</i>
+  <i>-- ⊢ 0 &lt; x - 1</i>
+  <i>--</i>
+  <i>-- case right</i>
+  <i>-- ⊢ x - 1 &lt; 2</i>
+  · linarith only [<span title="h₁ : 1 &lt; x">h₁</span>]
+    <i>-- ✓ goal closed</i>
+  · linarith only [<span title="h₂ : x &lt; 3">h₂</span>]
+    <i>-- ✓ goal closed</i>
+</pre>
 
 <a id="13-what-does-do-and-what-if-the-cases-came-out-in-the-other-order"></a>
 
@@ -312,28 +314,28 @@ completely. Cases are handled in the order the previous tactic produced them. If
 factor $`x^2 - 4`$ as $`(x+2)(x-2)`$ instead, `rcases` yields `x + 2 = 0` first. Bullets that
 say the same thing, as below, work in either order.
 
-```lean
-example (x : ℝ) (hsq : x ^ 2 = 4) (hpos : 0 < x) : x = 2 := by
-  -- x : ℝ
-  -- hsq : x ^ 2 = 4
-  -- hpos : 0 < x
-  -- ⊢ x = 2
-  have factored : (x + 2) * (x - 2) = 0 := by ring_nf; linarith
-  -- factored : (x + 2) * (x - 2) = 0
-  -- ⊢ x = 2
-  rcases mul_eq_zero.mp factored with h | h
-  -- case inl
-  -- h : x + 2 = 0
-  -- ⊢ x = 2
-  --
-  -- case inr
-  -- h : x - 2 = 0
-  -- ⊢ x = 2
+<pre>
+<b>example</b> (<span title="x : ℝ">x</span> : ℝ) (<span title="hsq : x ^ 2 = 4">hsq</span> : <span title="x : ℝ">x</span> ^ 2 = 4) (<span title="hpos : 0 &lt; x">hpos</span> : 0 &lt; <span title="x : ℝ">x</span>) : <span title="x : ℝ">x</span> = 2 := <b>by</b>
+  <i>-- x : ℝ</i>
+  <i>-- hsq : x ^ 2 = 4</i>
+  <i>-- hpos : 0 &lt; x</i>
+  <i>-- ⊢ x = 2</i>
+  <b>have</b> <span title="factored : (x + 2) * (x - 2) = 0">factored</span> : (<span title="x : ℝ">x</span> + 2) * (<span title="x : ℝ">x</span> - 2) = 0 := <b>by</b> ring_nf; linarith
+  <i>-- factored : (x + 2) * (x - 2) = 0</i>
+  <i>-- ⊢ x = 2</i>
+  rcases <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Defs.lean#L293" title="mul_eq_zero {M₀ : Type u_1} [MulZeroClass M₀] [NoZeroDivisors M₀] {a b : M₀} : a * b = 0 ↔ a = 0 ∨ b = 0">mul_eq_zero</a>.mp <span title="factored : (x + 2) * (x - 2) = 0">factored</span> <b>with</b> <span title="h : x + 2 = 0">h</span> | <span title="h : x - 2 = 0">h</span>
+  <i>-- case inl</i>
+  <i>-- h : x + 2 = 0</i>
+  <i>-- ⊢ x = 2</i>
+  <i>--</i>
+  <i>-- case inr</i>
+  <i>-- h : x - 2 = 0</i>
+  <i>-- ⊢ x = 2</i>
   · linarith
-    -- ✓ goal closed
+    <i>-- ✓ goal closed</i>
   · linarith
-    -- ✓ goal closed
-```
+    <i>-- ✓ goal closed</i>
+</pre>
 
 <a id="14-is-grind-a-tactic-which-automation-should-i-reach-for"></a>
 
@@ -354,22 +356,22 @@ arithmetic. A rough guide:
 | logic, equalities, case splits | `grind` |
 | don't know the lemma name | `exact?`, `apply?` |
 
-```lean
-example (A B : Prop) : A ∨ B → B ∨ A := by grind
+<pre>
+<b>example</b> (<span title="A : Prop">A</span> <span title="B : Prop">B</span> : Prop) : <span title="A : Prop">A</span> ∨ <span title="B : Prop">B</span> → <span title="B : Prop">B</span> ∨ <span title="A : Prop">A</span> := <b>by</b> grind
 
-example (x : ℝ) (hsq : x ^ 2 = 4) (hpos : 0 < x) : x = 2 := by
-  -- x : ℝ
-  -- hsq : x ^ 2 = 4
-  -- hpos : 0 < x
-  -- ⊢ x = 2
-  fail_if_success grind  -- `grind` fails on this nonlinear goal …
-  nlinarith              -- … `nlinarith` proves it
-  -- ✓ goal closed
+<b>example</b> (<span title="x : ℝ">x</span> : ℝ) (<span title="hsq : x ^ 2 = 4">hsq</span> : <span title="x : ℝ">x</span> ^ 2 = 4) (<span title="hpos : 0 &lt; x">hpos</span> : 0 &lt; <span title="x : ℝ">x</span>) : <span title="x : ℝ">x</span> = 2 := <b>by</b>
+  <i>-- x : ℝ</i>
+  <i>-- hsq : x ^ 2 = 4</i>
+  <i>-- hpos : 0 &lt; x</i>
+  <i>-- ⊢ x = 2</i>
+  fail_if_success grind  <i>-- `grind` fails on this nonlinear goal …</i>
+  nlinarith              <i>-- … `nlinarith` proves it</i>
+  <i>-- ✓ goal closed</i>
 
-end Nancago.FAQ
+<b>end</b> Nancago.FAQ
 
-end
-```
+<b>end</b>
+</pre>
 
 <sub>[↑ contents](#contents)</sub>
 

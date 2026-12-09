@@ -38,19 +38,19 @@ when it is a program?**
 - [11. Finding your way around Mathlib](#11-finding-your-way-around-mathlib)
 - [12. What "all of mathematics" looks like as a codebase](#12-what-all-of-mathematics-looks-like-as-a-codebase)
 
-```lean
-module
+<pre>
+<b>module</b>
 
-public import Mathlib
-```
+<b>public</b> <b>import</b> Mathlib
+</pre>
 
-```lean
-@[expose] public section
+<pre>
+@[expose] <b>public</b> <b>section</b>
 
-namespace Nancago.Primer
+<b>namespace</b> Nancago.Primer
 
-open Filter Topology Polynomial
-```
+<b>open</b> Filter Topology Polynomial
+</pre>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -99,9 +99,9 @@ for definitions that are data rather than proofs.
 
 "$`A \Rightarrow (B \Rightarrow A)`$", proved by Haskell's `const`.
 
-```lean
-theorem const_proof (A B : Prop) : A → B → A := fun a _ => a
-```
+<pre>
+<b>theorem</b> <a href="#decl-const-proof" title="Primer.const_proof (A B : Prop) : A → B → A">const_proof</a> (<span title="A : Prop">A</span> <span title="B : Prop">B</span> : Prop) : <span title="A : Prop">A</span> → <span title="B : Prop">B</span> → <span title="A : Prop">A</span> := <b>fun</b> <span title="a : A">a</span> _ =&gt; <span title="a : A">a</span>
+</pre>
 
 **Reading the code.** `fun a _ => a` is Haskell's `\a _ -> a`. The `_` is an argument
 that is ignored. `→` is `->`, and it associates to the right: `A → B → A` means
@@ -111,15 +111,15 @@ The logical connectives are ordinary data types. `∧` is a pair, `∨` is `Eith
 `False` is the empty type `Void`, and `¬A` is *defined* as `A → False`. A proof by
 cases is pattern matching:
 
-```lean
-example (A B : Prop) : A ∧ B → B ∧ A := fun ⟨a, b⟩ => ⟨b, a⟩
+<pre>
+<b>example</b> (<span title="A : Prop">A</span> <span title="B : Prop">B</span> : Prop) : <span title="A : Prop">A</span> ∧ <span title="B : Prop">B</span> → <span title="B : Prop">B</span> ∧ <span title="A : Prop">A</span> := <b>fun</b> ⟨<span title="a : A">a</span>, <span title="b : B">b</span>⟩ =&gt; <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" title="And.intro {a b : Prop} (left : a) (right : b) : a ∧ b">⟨b, a⟩</a>
 
-example (A B : Prop) : A ∨ B → B ∨ A
-  | .inl a => .inr a
-  | .inr b => .inl b
+<b>example</b> (<span title="A : Prop">A</span> <span title="B : Prop">B</span> : Prop) : <span title="A : Prop">A</span> ∨ <span title="B : Prop">B</span> → <span title="B : Prop">B</span> ∨ <span title="A : Prop">A</span>
+  | .inl <span title="a : A">a</span> =&gt; .inr <span title="a : A">a</span>
+  | .inr <span title="b : B">b</span> =&gt; .inl <span title="b : B">b</span>
 
-example (A : Prop) : A → ¬¬A := fun a notA => notA a
-```
+<b>example</b> (<span title="A : Prop">A</span> : Prop) : <span title="A : Prop">A</span> → ¬¬<span title="A : Prop">A</span> := <b>fun</b> <span title="a : A">a</span> <span title="notA : ¬A">notA</span> =&gt; <span title="notA : ¬A">notA</span> <span title="a : A">a</span>
+</pre>
 
 **Reading the code.**
 
@@ -144,9 +144,9 @@ proposition are equal, and Lean knows it definitionally. The kernel cares *that*
 proof exists, never *which* one. (This project cares which one, because our second goal
 is explanation.)
 
-```lean
-example (p : Prop) (h₁ h₂ : p) : h₁ = h₂ := rfl
-```
+<pre>
+<b>example</b> (<span title="p : Prop">p</span> : Prop) (<span title="h₁ : p">h₁</span> <span title="h₂ : p">h₂</span> : <span title="p : Prop">p</span>) : <span title="h₁ : p">h₁</span> = <span title="h₂ : p">h₂</span> := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
+</pre>
 
 **Reading the code.**
 
@@ -189,13 +189,15 @@ one extra freedom is what lets types express mathematics.
 
 <a id="decl-add-zero"></a>
 
-```lean
-theorem add_zero' : ∀ n : ℕ, n + 0 = n := fun _ => rfl
+<pre>
+<b>theorem</b> <a href="#decl-add-zero" title="Primer.add_zero' (n : ℕ) : n + 0 = n">add_zero'</a> : ∀ <span title="n : ℕ">n</span> : ℕ, <span title="n : ℕ">n</span> + 0 = <span title="n : ℕ">n</span> := <b>fun</b> _ =&gt; <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
 
-example : ∃ n : ℕ, n * n = 49 := ⟨7, rfl⟩
+<b>example</b> : ∃ <span title="n : ℕ">n</span> : ℕ, <span title="n : ℕ">n</span> * <span title="n : ℕ">n</span> = 49 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨7, rfl⟩</a>
 
-example : ∃ n : ℕ, n * n = 49 := Exists.intro 7 rfl
-```
+<b>example</b> : ∃ <span title="n : ℕ">n</span> : ℕ, <span title="n : ℕ">n</span> * <span title="n : ℕ">n</span> = 49 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">Exists.intro</a> 7 <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
+</pre>
+
+<sub>**Uses from Mathlib:** [`rfl`](https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343 "rfl {α : Sort u} {a : α} : a = a")</sub>
 
 **Reading the code.**
 
@@ -225,22 +227,24 @@ Here is $`2 \sum_{i=0}^{n} i = n(n+1)`$, written as a recursive function:
 
 <a id="decl-gauss"></a>
 
-```lean
-theorem gauss : ∀ n : ℕ, 2 * (∑ i ∈ Finset.range (n + 1), i) = n * (n + 1)
-  | 0 => rfl
-  | k + 1 => by
-    -- k : ℕ
-    -- ⊢ 2 * ∑ i ∈ Finset.range (k + 1 + 1), i = (k + 1) * (k + 1 + 1)
-    rw [Finset.sum_range_succ, mul_add, gauss k]  -- `gauss k` is the inductive hypothesis
-    -- after rewriting with `Finset.sum_range_succ`:
-    --   ⊢ 2 * (∑ x ∈ Finset.range (k + 1), x + (k + 1)) = (k + 1) * (k + 1 + 1)
-    -- after rewriting with `mul_add`:
-    --   ⊢ 2 * ∑ x ∈ Finset.range (k + 1), x + 2 * (k + 1) = (k + 1) * (k + 1 + 1)
-    -- after rewriting with `gauss k`:
-    --   ⊢ k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 1 + 1)
+<pre>
+<b>theorem</b> <a href="#decl-gauss" title="Primer.gauss (n : ℕ) : 2 * ∑ i ∈ Finset.range (n + 1), i = n * (n + 1)">gauss</a> : ∀ <span title="n : ℕ">n</span> : ℕ, 2 * (∑ <span title="i : ℕ">i</span> ∈ <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Range.lean#L52" title="Finset.range (n : ℕ) : Finset ℕ">Finset.range</a> (<span title="n : ℕ">n</span> + 1), <span title="i : ℕ">i</span>) = <span title="n : ℕ">n</span> * (<span title="n : ℕ">n</span> + 1)
+  | 0 =&gt; <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
+  | <span title="k : ℕ">k</span> + 1 =&gt; <b>by</b>
+    <i>-- k : ℕ</i>
+    <i>-- ⊢ 2 * ∑ i ∈ Finset.range (k + 1 + 1), i = (k + 1) * (k + 1 + 1)</i>
+    rw [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean#L559" title="Finset.sum_range_succ {M : Type u_4} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) : ∑ x ∈ Finset.range (n + 1), f x = ∑ x ∈ Finset.range n, f x + f n">Finset.sum_range_succ</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Defs.lean#L91" title="mul_add {R : Type v} [Mul R] [Add R] [LeftDistribClass R] (a b c : R) : a * (b + c) = a * b + a * c">mul_add</a>, <span title="gauss : ∀ (n : ℕ), 2 * ∑ i ∈ Finset.range (n + 1), i = n * (n + 1)">gauss</span> <span title="k : ℕ">k</span>]  <i>-- `gauss k` is the inductive hypothesis</i>
+    <i>-- after rewriting with `Finset.sum_range_succ`:</i>
+    <i>--   ⊢ 2 * (∑ x ∈ Finset.range (k + 1), x + (k + 1)) = (k + 1) * (k + 1 + 1)</i>
+    <i>-- after rewriting with `mul_add`:</i>
+    <i>--   ⊢ 2 * ∑ x ∈ Finset.range (k + 1), x + 2 * (k + 1) = (k + 1) * (k + 1 + 1)</i>
+    <i>-- after rewriting with `gauss k`:</i>
+    <i>--   ⊢ k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 1 + 1)</i>
     ring
-    -- ✓ goal closed
-```
+    <i>-- ✓ goal closed</i>
+</pre>
+
+<sub>**Uses from Mathlib:** [`rfl`](https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343 "rfl {α : Sort u} {a : α} : a = a"), [`Finset.sum_range_succ`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean#L559 "Finset.sum_range_succ {M : Type u_4} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) : ∑ x ∈ Finset.range (n + 1), f x = ∑ x ∈ Finset.range n, f x + f n"), [`mul_add`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Defs.lean#L91 "mul_add {R : Type v} [Mul R] [Add R] [LeftDistribClass R] (a b c : R) : a * (b + c) = a * b + a * c")</sub>
 
 **Reading the code.**
 
@@ -339,28 +343,28 @@ Here is a small proof written the way a textbook would write it:
 
 If $`x^2 = 4`$ and $`x > 0`$ then $`x = 2`$.
 
-```lean
-example (x : ℝ) (hsq : x ^ 2 = 4) (hpos : 0 < x) : x = 2 := by
-  -- x : ℝ
-  -- hsq : x ^ 2 = 4
-  -- hpos : 0 < x
-  -- ⊢ x = 2
-  have factored : (x - 2) * (x + 2) = 0 := by ring_nf; linarith only [hsq]
-  -- factored : (x - 2) * (x + 2) = 0
-  -- ⊢ x = 2
-  rcases mul_eq_zero.mp factored with h | h
-  -- case inl
-  -- h : x - 2 = 0
-  -- ⊢ x = 2
-  --
-  -- case inr
-  -- h : x + 2 = 0
-  -- ⊢ x = 2
-  · linarith only [h]          -- x - 2 = 0 gives x = 2
-    -- ✓ goal closed
-  · linarith only [h, hpos]    -- x + 2 = 0 contradicts x > 0
-    -- ✓ goal closed
-```
+<pre>
+<b>example</b> (<span title="x : ℝ">x</span> : ℝ) (<span title="hsq : x ^ 2 = 4">hsq</span> : <span title="x : ℝ">x</span> ^ 2 = 4) (<span title="hpos : 0 &lt; x">hpos</span> : 0 &lt; <span title="x : ℝ">x</span>) : <span title="x : ℝ">x</span> = 2 := <b>by</b>
+  <i>-- x : ℝ</i>
+  <i>-- hsq : x ^ 2 = 4</i>
+  <i>-- hpos : 0 &lt; x</i>
+  <i>-- ⊢ x = 2</i>
+  <b>have</b> <span title="factored : (x - 2) * (x + 2) = 0">factored</span> : (<span title="x : ℝ">x</span> - 2) * (<span title="x : ℝ">x</span> + 2) = 0 := <b>by</b> ring_nf; linarith only [<span title="hsq : x ^ 2 = 4">hsq</span>]
+  <i>-- factored : (x - 2) * (x + 2) = 0</i>
+  <i>-- ⊢ x = 2</i>
+  rcases <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Defs.lean#L293" title="mul_eq_zero {M₀ : Type u_1} [MulZeroClass M₀] [NoZeroDivisors M₀] {a b : M₀} : a * b = 0 ↔ a = 0 ∨ b = 0">mul_eq_zero</a>.mp <span title="factored : (x - 2) * (x + 2) = 0">factored</span> <b>with</b> <span title="h : x - 2 = 0">h</span> | <span title="h : x + 2 = 0">h</span>
+  <i>-- case inl</i>
+  <i>-- h : x - 2 = 0</i>
+  <i>-- ⊢ x = 2</i>
+  <i>--</i>
+  <i>-- case inr</i>
+  <i>-- h : x + 2 = 0</i>
+  <i>-- ⊢ x = 2</i>
+  · linarith only [<span title="h : x - 2 = 0">h</span>]          <i>-- x - 2 = 0 gives x = 2</i>
+    <i>-- ✓ goal closed</i>
+  · linarith only [<span title="h : x + 2 = 0">h</span>, <span title="hpos : 0 &lt; x">hpos</span>]    <i>-- x + 2 = 0 contradicts x &gt; 0</i>
+    <i>-- ✓ goal closed</i>
+</pre>
 
 **Reading the code.**
 
@@ -406,14 +410,14 @@ needs, in square brackets, and then applies to every instance.
 
 Stated once, for every commutative ring.
 
-```lean
-theorem diff_of_squares {R : Type*} [CommRing R] (a b : R) :
-    a ^ 2 - b ^ 2 = (a + b) * (a - b) := by ring
+<pre>
+<b>theorem</b> <a href="#decl-diff-of-squares" title="Primer.diff_of_squares {R : Type u_1} [CommRing R] (a b : R) : a ^ 2 - b ^ 2 = (a + b) * (a - b)">diff_of_squares</a> {<span title="R : Type u_1">R</span> : Type*} [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Defs.lean#L413" title="CommRing (α : Type u) : Type u">CommRing</a> <span title="R : Type u_1">R</span>] (<span title="a : R">a</span> <span title="b : R">b</span> : <span title="R : Type u_1">R</span>) :
+    <span title="a : R">a</span> ^ 2 - <span title="b : R">b</span> ^ 2 = (<span title="a : R">a</span> + <span title="b : R">b</span>) * (<span title="a : R">a</span> - <span title="b : R">b</span>) := <b>by</b> ring
 
-example (z w : ℂ) : z ^ 2 - w ^ 2 = (z + w) * (z - w) := diff_of_squares z w
-example (a b : ZMod 7) : a ^ 2 - b ^ 2 = (a + b) * (a - b) := diff_of_squares a b
-example (A B : Polynomial ℚ) : A ^ 2 - B ^ 2 = (A + B) * (A - B) := diff_of_squares A B
-```
+<b>example</b> (<span title="z : ℂ">z</span> <span title="w : ℂ">w</span> : ℂ) : <span title="z : ℂ">z</span> ^ 2 - <span title="w : ℂ">w</span> ^ 2 = (<span title="z : ℂ">z</span> + <span title="w : ℂ">w</span>) * (<span title="z : ℂ">z</span> - <span title="w : ℂ">w</span>) := <a href="#decl-diff-of-squares" title="Primer.diff_of_squares {R : Type u_1} [CommRing R] (a b : R) : a ^ 2 - b ^ 2 = (a + b) * (a - b)">diff_of_squares</a> <span title="z : ℂ">z</span> <span title="w : ℂ">w</span>
+<b>example</b> (<span title="a : ZMod 7">a</span> <span title="b : ZMod 7">b</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/Defs.lean#L138" title="ZMod : ℕ → Type">ZMod</a> 7) : <span title="a : ZMod 7">a</span> ^ 2 - <span title="b : ZMod 7">b</span> ^ 2 = (<span title="a : ZMod 7">a</span> + <span title="b : ZMod 7">b</span>) * (<span title="a : ZMod 7">a</span> - <span title="b : ZMod 7">b</span>) := <a href="#decl-diff-of-squares" title="Primer.diff_of_squares {R : Type u_1} [CommRing R] (a b : R) : a ^ 2 - b ^ 2 = (a + b) * (a - b)">diff_of_squares</a> <span title="a : ZMod 7">a</span> <span title="b : ZMod 7">b</span>
+<b>example</b> (<span title="A : ℚ[X]">A</span> <span title="B : ℚ[X]">B</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Basic.lean#L69" title="Polynomial (R : Type u_1) [Semiring R] : Type u_1">Polynomial</a> ℚ) : <span title="A : ℚ[X]">A</span> ^ 2 - <span title="B : ℚ[X]">B</span> ^ 2 = (<span title="A : ℚ[X]">A</span> + <span title="B : ℚ[X]">B</span>) * (<span title="A : ℚ[X]">A</span> - <span title="B : ℚ[X]">B</span>) := <a href="#decl-diff-of-squares" title="Primer.diff_of_squares {R : Type u_1} [CommRing R] (a b : R) : a ^ 2 - b ^ 2 = (a + b) * (a - b)">diff_of_squares</a> <span title="A : ℚ[X]">A</span> <span title="B : ℚ[X]">B</span>
+</pre>
 
 **Reading the code.**
 
@@ -443,12 +447,12 @@ On paper, $`\mathbb N \subset \mathbb R`$. In Lean, `ℕ` and `ℝ` are differen
 casts automatically and displays them as `↑n`. The tactics `push_cast`, `norm_cast` and
 `exact_mod_cast` move casts around so you rarely have to think about them.
 
-```lean
-example (n : ℕ) (h : 3 ≤ n) : (3 : ℝ) ≤ n := by exact_mod_cast h
+<pre>
+<b>example</b> (<span title="n : ℕ">n</span> : ℕ) (<span title="h : 3 ≤ n">h</span> : 3 ≤ <span title="n : ℕ">n</span>) : (3 : ℝ) ≤ <span title="n : ℕ">n</span> := <b>by</b> exact_mod_cast <span title="h : 3 ≤ n">h</span>
 
-example (a b : ℕ) : ((a + b : ℕ) : ℂ) = (a : ℂ) + (b : ℂ) := by push_cast; rfl
-                                                                -- ⊢ ↑a + ↑b = ↑a + ↑b
-```
+<b>example</b> (<span title="a : ℕ">a</span> <span title="b : ℕ">b</span> : ℕ) : ((<span title="a : ℕ">a</span> + <span title="b : ℕ">b</span> : ℕ) : ℂ) = (<span title="a : ℕ">a</span> : ℂ) + (<span title="b : ℕ">b</span> : ℂ) := <b>by</b> push_cast; rfl
+                                                                <i>-- ⊢ ↑a + ↑b = ↑a + ↑b</i>
+</pre>
 
 **Reading the code.**
 
@@ -470,11 +474,11 @@ example (a b : ℕ) : ((a + b : ℕ) : ℂ) = (a : ℂ) + (b : ℂ) := by push_c
 Every Lean function is total. So what is $`1/0`$? Mathlib's answer: **it is $`0`$**. Likewise
 $`\sqrt{-1} = 0`$ in `ℝ`, and natural-number subtraction truncates: $`3 - 5 = 0`$.
 
-```lean
-example : (1 : ℝ) / 0 = 0 := div_zero 1
-example : Real.sqrt (-1) = 0 := Real.sqrt_eq_zero_of_nonpos (by norm_num)
-example : (3 : ℕ) - 5 = 0 := rfl
-```
+<pre>
+<b>example</b> : (1 : ℝ) / 0 = 0 := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Basic.lean#L400" title="div_zero {G₀ : Type u_2} [GroupWithZero G₀] (a : G₀) : a / 0 = 0">div_zero</a> 1
+<b>example</b> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Real/Sqrt.lean#L111" title="Real.sqrt (x : ℝ) : ℝ">Real.sqrt</a> (-1) = 0 := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Real/Sqrt.lean#L141" title="Real.sqrt_eq_zero_of_nonpos {x : ℝ} (h : x ≤ 0) : √x = 0">Real.sqrt_eq_zero_of_nonpos</a> (<b>by</b> norm_num)
+<b>example</b> : (3 : ℕ) - 5 = 0 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
+</pre>
 
 **Reading the code.**
 
@@ -487,9 +491,9 @@ example : (3 : ℕ) - 5 = 0 := rfl
 This is not a cheat. The hypothesis moves from the *definition* to the *theorems*: you
 cannot cancel a division without proving the denominator is nonzero.
 
-```lean
-example (a b : ℝ) (hb : b ≠ 0) : a / b * b = a := div_mul_cancel₀ a hb
-```
+<pre>
+<b>example</b> (<span title="a : ℝ">a</span> <span title="b : ℝ">b</span> : ℝ) (<span title="hb : b ≠ 0">hb</span> : <span title="b : ℝ">b</span> ≠ 0) : <span title="a : ℝ">a</span> / <span title="b : ℝ">b</span> * <span title="b : ℝ">b</span> = <span title="a : ℝ">a</span> := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#L339" title="div_mul_cancel₀ {G₀ : Type u_3} [GroupWithZero G₀] {b : G₀} (a : G₀) (h : b ≠ 0) : a / b * b = a">div_mul_cancel₀</a> <span title="a : ℝ">a</span> <span title="hb : b ≠ 0">hb</span>
+</pre>
 
 **Reading the code.** Hypotheses are arguments too. Passing `hb` is how you supply
 `b ≠ 0`. The `₀` suffix is Mathlib's convention for the version of a lemma that needs a
@@ -500,14 +504,14 @@ For complex analysis, the important junk values are `deriv f z`, which is `0` wh
 integrable. So a lemma about `deriv` almost always carries a differentiability
 hypothesis. When you translate Lang, check that hypothesis is there.
 
-```lean
-example : deriv (fun x : ℝ => |x|) 0 = 0 := by
-  -- ⊢ deriv (fun x => |x|) 0 = 0
-  apply deriv_zero_of_not_differentiableAt
-  -- ⊢ ¬DifferentiableAt ℝ (fun x => |x|) 0
-  exact not_differentiableAt_abs_zero
-  -- ✓ goal closed
-```
+<pre>
+<b>example</b> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Basic.lean#L153" title="deriv {𝕜 : Type u} [NontriviallyNormedField 𝕜] {F : Type v} [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] (f : 𝕜 → F) (x : 𝕜) : F">deriv</a> (<b>fun</b> <span title="x : ℝ">x</span> : ℝ =&gt; |<span title="x : ℝ">x</span>|) 0 = 0 := <b>by</b>
+  <i>-- ⊢ deriv (fun x =&gt; |x|) 0 = 0</i>
+  apply <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Basic.lean#L239" title="deriv_zero_of_not_differentiableAt {𝕜 : Type u} [NontriviallyNormedField 𝕜] {F : Type v} [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] {f : 𝕜 → F} {x : 𝕜} (h : ¬DifferentiableAt 𝕜 f x) : deriv f x = 0">deriv_zero_of_not_differentiableAt</a>
+  <i>-- ⊢ ¬DifferentiableAt ℝ (fun x =&gt; |x|) 0</i>
+  exact <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Abs.lean#L188" title="not_differentiableAt_abs_zero : ¬DifferentiableAt ℝ abs 0">not_differentiableAt_abs_zero</a>
+  <i>-- ✓ goal closed</i>
+</pre>
 
 **Reading the code.** `apply` uses the lemma "not differentiable ⇒ `deriv` is `0`" and
 leaves its hypothesis as the new goal, `¬ DifferentiableAt ℝ (fun x => |x|) 0`. `exact`
@@ -528,13 +532,13 @@ Structures are records. Lang defines $`\mathbb C`$ as $`\mathbb R^2`$ with a spe
 multiplication, and so does Mathlib: `ℂ` is the structure `Complex` with fields
 `re : ℝ` and `im : ℝ`.
 
-```lean
-example (P : ℂ → Prop) (z : ℂ) : z ∈ {w | P w} ↔ P z := Iff.rfl
+<pre>
+<b>example</b> (<span title="P : ℂ → Prop">P</span> : ℂ → Prop) (<span title="z : ℂ">z</span> : ℂ) : <span title="z : ℂ">z</span> ∈ {<span title="w : ℂ">w</span> | <span title="P : ℂ → Prop">P</span> <span title="w : ℂ">w</span>} ↔ <span title="P : ℂ → Prop">P</span> <span title="z : ℂ">z</span> := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L1028" title="Iff.rfl {a : Prop} : a ↔ a">Iff.rfl</a>
 
-example (z : ℂ) : z ∈ Metric.ball (0 : ℂ) 1 ↔ ‖z‖ < 1 := by simp
+<b>example</b> (<span title="z : ℂ">z</span> : ℂ) : <span title="z : ℂ">z</span> ∈ <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L369" title="Metric.ball {α : Type u} [PseudoMetricSpace α] (x : α) (ε : ℝ) : Set α">Metric.ball</a> (0 : ℂ) 1 ↔ ‖<span title="z : ℂ">z</span>‖ &lt; 1 := <b>by</b> simp
 
-example : (⟨3, 4⟩ : ℂ).re = 3 := rfl
-```
+<b>example</b> : (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L35" title="Complex.mk (re im : ℝ) : ℂ">⟨3, 4⟩</a> : ℂ).re = 3 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
+</pre>
 
 **Reading the code.**
 
@@ -559,11 +563,11 @@ Lang's basic vocabulary translates as follows.
 On an open set, holomorphic and analytic agree. This is a deep theorem (Lang's
 Chapter II–III) that Mathlib proves via Cauchy's integral formula:
 
-```lean
-example (f : ℂ → ℂ) (U : Set ℂ) (hf : DifferentiableOn ℂ f U) (hU : IsOpen U) :
-    AnalyticOnNhd ℂ f U :=
-  hf.analyticOnNhd hU
-```
+<pre>
+<b>example</b> (<span title="f : ℂ → ℂ">f</span> : ℂ → ℂ) (<span title="U : Set ℂ">U</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Defs.lean#L47" title="Set (α : Type u) : Type u">Set</a> ℂ) (<span title="hf : DifferentiableOn ℂ f U">hf</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/FDeriv/Defs.lean#L166" title="DifferentiableOn (𝕜 : Type u_1) [NontriviallyNormedField 𝕜] {E : Type u_2} [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E] {F : Type u_3} [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] (f : E → F) (s : Set E) : Prop">DifferentiableOn</a> ℂ <span title="f : ℂ → ℂ">f</span> <span title="U : Set ℂ">U</span>) (<span title="hU : IsOpen U">hU</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Defs/Basic.lean#L93" title="IsOpen {X : Type u} [TopologicalSpace X] : Set X → Prop">IsOpen</a> <span title="U : Set ℂ">U</span>) :
+    <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/Basic.lean#L119" title="AnalyticOnNhd (𝕜 : Type u_1) {E : Type u_2} {F : Type u_3} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F] (f : E → F) (s : Set E) : Prop">AnalyticOnNhd</a> ℂ <span title="f : ℂ → ℂ">f</span> <span title="U : Set ℂ">U</span> :=
+  <span title="hf : DifferentiableOn ℂ f U">hf</span>.analyticOnNhd <span title="hU : IsOpen U">hU</span>
+</pre>
 
 **Reading the code.** `hf.analyticOnNhd hU` uses *dot notation*. Since
 `hf : DifferentiableOn ℂ f U`, it means `DifferentiableOn.analyticOnNhd hf hU`, a Mathlib
@@ -597,14 +601,14 @@ definition and one composition lemma (`Tendsto.comp`) cover every case.
 
 Mathlib proves that the filter definition unfolds to the familiar one:
 
-```lean
-example (f : ℝ → ℝ) (a b : ℝ) :
-    Tendsto f (𝓝 a) (𝓝 b) ↔ ∀ ε > 0, ∃ δ > 0, ∀ x, dist x a < δ → dist (f x) b < ε :=
-  Metric.tendsto_nhds_nhds
+<pre>
+<b>example</b> (<span title="f : ℝ → ℝ">f</span> : ℝ → ℝ) (<span title="a : ℝ">a</span> <span title="b : ℝ">b</span> : ℝ) :
+    <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Filter/Defs.lean#L415" title="Filter.Tendsto {α : Type u_1} {β : Type u_2} (f : α → β) (l₁ : Filter α) (l₂ : Filter β) : Prop">Tendsto</a> <span title="f : ℝ → ℝ">f</span> (𝓝 <span title="a : ℝ">a</span>) (𝓝 <span title="b : ℝ">b</span>) ↔ ∀ <span title="ε : ℝ">ε</span> &gt; 0, ∃ <span title="δ : ℝ">δ</span> &gt; 0, ∀ <span title="x : ℝ">x</span>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L104" title="Dist.dist {α : Type u_3} [self : Dist α] : α → α → ℝ">dist</a> <span title="x : ℝ">x</span> <span title="a : ℝ">a</span> &lt; <span title="δ : ℝ">δ</span> → <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L104" title="Dist.dist {α : Type u_3} [self : Dist α] : α → α → ℝ">dist</a> (<span title="f : ℝ → ℝ">f</span> <span title="x : ℝ">x</span>) <span title="b : ℝ">b</span> &lt; <span title="ε : ℝ">ε</span> :=
+  <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L870" title="Metric.tendsto_nhds_nhds {α : Type u} {β : Type v} [PseudoMetricSpace α] [PseudoMetricSpace β] {f : α → β} {a : α} {b : β} : Tendsto f (𝓝 a) (𝓝 b) ↔ ∀ ε &gt; 0, ∃ δ &gt; 0, ∀ ⦃x : α⦄, dist x a &lt; δ → dist (f x) b &lt; ε">Metric.tendsto_nhds_nhds</a>
 
-example : Tendsto (fun n : ℕ => 1 / (n : ℝ)) atTop (𝓝 0) :=
-  tendsto_one_div_atTop_nhds_zero_nat
-```
+<b>example</b> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Filter/Defs.lean#L415" title="Filter.Tendsto {α : Type u_1} {β : Type u_2} (f : α → β) (l₁ : Filter α) (l₂ : Filter β) : Prop">Tendsto</a> (<b>fun</b> <span title="n : ℕ">n</span> : ℕ =&gt; 1 / (<span title="n : ℕ">n</span> : ℝ)) <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Filter/AtTopBot/Defs.lean#L40" title="Filter.atTop {α : Type u_2} [Preorder α] : Filter α">atTop</a> (𝓝 0) :=
+  <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecificLimits/Basic.lean#L57" title="tendsto_one_div_atTop_nhds_zero_nat {𝕜 : Type u_4} [DivisionSemiring 𝕜] [CharZero 𝕜] [TopologicalSpace 𝕜] [ContinuousSMul ℚ≥0 𝕜] : Tendsto (fun n =&gt; 1 / ↑n) atTop (𝓝 0)">tendsto_one_div_atTop_nhds_zero_nat</a>
+</pre>
 
 **Reading the code.**
 
@@ -672,41 +676,43 @@ textbook proof:
 $`|f(z)| \to \infty`$ as $`|z| \to \infty`$, we get $`g(z) \to 0`$, so $`g`$ is bounded and by
 Liouville's theorem constant, hence $`g \equiv 0`$. But $`g(z) = 1/f(z)`$ is never $`0`$.
 
-```lean
-theorem fta (f : ℂ[X]) (hf : 0 < f.degree) : ∃ z : ℂ, f.IsRoot z := by
-  -- f : ℂ[X]
-  -- hf : 0 < f.degree
-  -- ⊢ ∃ z, f.IsRoot z
-  -- Suppose `f` has no root. (`by_contra!` also pushes the negation inside the `∃`.)
-  by_contra! no_root
-  -- no_root : ∀ (z : ℂ), ¬f.IsRoot z
-  -- ⊢ False
-  -- Then `g = 1/f` is entire.
-  have g_entire : Differentiable ℂ (fun z => (f.eval z)⁻¹) :=
-    f.differentiable.inv no_root
-  -- g_entire : Differentiable ℂ fun z => (eval z f)⁻¹
-  -- ⊢ False
-  -- `|f(z)| → ∞` as `|z| → ∞` ("cobounded" = complements of bounded sets).
-  have f_large : Tendsto (fun z => ‖f.eval z‖) (Bornology.cobounded ℂ) atTop :=
-    f.tendsto_norm_atTop hf tendsto_norm_cobounded_atTop
-  -- f_large : Tendsto (fun z => ‖eval z f‖) (Bornology.cobounded ℂ) atTop
-  -- ⊢ False
-  -- Hence `g(z) → 0` as `|z| → ∞`.
-  have g_small : Tendsto (fun z => (f.eval z)⁻¹) (cocompact ℂ) (𝓝 0) := by
-    rw [← Metric.cobounded_eq_cocompact]
-    -- ⊢ Tendsto (fun z => (eval z f)⁻¹) (Bornology.cobounded ℂ) (𝓝 0)
-    exact tendsto_inv₀_cobounded.comp (tendsto_norm_atTop_iff_cobounded.mp f_large)
-  -- g_small : Tendsto (fun z => (eval z f)⁻¹) (cocompact ℂ) (𝓝 0)
-  -- ⊢ False
-  -- Liouville: an entire function with a limit at ∞ is constant, equal to that limit.
-  have g_zero : ∀ z, (f.eval z)⁻¹ = 0 := fun z =>
-    g_entire.apply_eq_of_tendsto_cocompact z g_small
-  -- g_zero : ∀ (z : ℂ), (eval z f)⁻¹ = 0
-  -- ⊢ False
-  -- But `1/f(0) = 0` forces `f(0) = 0`, contradicting `no_root`.
-  exact no_root 0 (by simpa using g_zero 0)
-  -- ✓ goal closed
-```
+<pre>
+<b>theorem</b> <a href="#decl-fta" title="Primer.fta (f : ℂ[X]) (hf : 0 &lt; f.degree) : ∃ z, f.IsRoot z">fta</a> (<span title="f : ℂ[X]">f</span> : ℂ[X]) (<span title="hf : 0 &lt; f.degree">hf</span> : 0 &lt; <span title="f : ℂ[X]">f</span>.degree) : ∃ <span title="z : ℂ">z</span> : ℂ, <span title="f : ℂ[X]">f</span>.IsRoot <span title="z : ℂ">z</span> := <b>by</b>
+  <i>-- f : ℂ[X]</i>
+  <i>-- hf : 0 &lt; f.degree</i>
+  <i>-- ⊢ ∃ z, f.IsRoot z</i>
+  <i>-- Suppose `f` has no root. (`by_contra!` also pushes the negation inside the `∃`.)</i>
+  by_contra! <span title="no_root : ∀ (z : ℂ), ¬f.IsRoot z">no_root</span>
+  <i>-- no_root : ∀ (z : ℂ), ¬f.IsRoot z</i>
+  <i>-- ⊢ False</i>
+  <i>-- Then `g = 1/f` is entire.</i>
+  <b>have</b> <span title="g_entire : Differentiable ℂ fun z =&gt; (eval z f)⁻¹">g_entire</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/FDeriv/Defs.lean#L171" title="Differentiable (𝕜 : Type u_1) [NontriviallyNormedField 𝕜] {E : Type u_2} [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E] {F : Type u_3} [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] (f : E → F) : Prop">Differentiable</a> ℂ (<b>fun</b> <span title="z : ℂ">z</span> =&gt; (<span title="f : ℂ[X]">f</span>.eval <span title="z : ℂ">z</span>)⁻¹) :=
+    <span title="f : ℂ[X]">f</span>.differentiable.inv <span title="no_root : ∀ (z : ℂ), ¬f.IsRoot z">no_root</span>
+  <i>-- g_entire : Differentiable ℂ fun z =&gt; (eval z f)⁻¹</i>
+  <i>-- ⊢ False</i>
+  <i>-- `|f(z)| → ∞` as `|z| → ∞` ("cobounded" = complements of bounded sets).</i>
+  <b>have</b> <span title="f_large : Tendsto (fun z =&gt; ‖eval z f‖) (Bornology.cobounded ℂ) atTop">f_large</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Filter/Defs.lean#L415" title="Filter.Tendsto {α : Type u_1} {β : Type u_2} (f : α → β) (l₁ : Filter α) (l₂ : Filter β) : Prop">Tendsto</a> (<b>fun</b> <span title="z : ℂ">z</span> =&gt; ‖<span title="f : ℂ[X]">f</span>.eval <span title="z : ℂ">z</span>‖) (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Bornology/Basic.lean#L54" title="Bornology.cobounded (α : Type u_4) [self : Bornology α] : Filter α">Bornology.cobounded</a> ℂ) <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Filter/AtTopBot/Defs.lean#L40" title="Filter.atTop {α : Type u_2} [Preorder α] : Filter α">atTop</a> :=
+    <span title="f : ℂ[X]">f</span>.tendsto_norm_atTop <span title="hf : 0 &lt; f.degree">hf</span> <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Bounded.lean#L51" title="tendsto_norm_cobounded_atTop {E : Type u_2} [SeminormedAddGroup E] : Tendsto norm (Bornology.cobounded E) atTop">tendsto_norm_cobounded_atTop</a>
+  <i>-- f_large : Tendsto (fun z =&gt; ‖eval z f‖) (Bornology.cobounded ℂ) atTop</i>
+  <i>-- ⊢ False</i>
+  <i>-- Hence `g(z) → 0` as `|z| → ∞`.</i>
+  <b>have</b> <span title="g_small : Tendsto (fun z =&gt; (eval z f)⁻¹) (cocompact ℂ) (𝓝 0)">g_small</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Filter/Defs.lean#L415" title="Filter.Tendsto {α : Type u_1} {β : Type u_2} (f : α → β) (l₁ : Filter α) (l₂ : Filter β) : Prop">Tendsto</a> (<b>fun</b> <span title="z : ℂ">z</span> =&gt; (<span title="f : ℂ[X]">f</span>.eval <span title="z : ℂ">z</span>)⁻¹) (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Defs/Filter.lean#L356" title="Filter.cocompact (X : Type u_1) [TopologicalSpace X] : Filter X">cocompact</a> ℂ) (𝓝 0) := <b>by</b>
+    rw [← <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Bounded.lean#L615" title="Metric.cobounded_eq_cocompact {α : Type u} [PseudoMetricSpace α] [ProperSpace α] : Bornology.cobounded α = cocompact α">Metric.cobounded_eq_cocompact</a>]
+    <i>-- ⊢ Tendsto (fun z =&gt; (eval z f)⁻¹) (Bornology.cobounded ℂ) (𝓝 0)</i>
+    exact <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Field/Lemmas.lean#L90" title="Filter.tendsto_inv₀_cobounded {α : Type u_1} [NormedDivisionRing α] : Tendsto Inv.inv (Bornology.cobounded α) (𝓝 0)">tendsto_inv₀_cobounded</a>.comp (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Bounded.lean#L46" title="tendsto_norm_atTop_iff_cobounded {α : Type u_1} {E : Type u_2} [SeminormedAddGroup E] {f : α → E} {l : Filter α} : Tendsto (fun x =&gt; ‖f x‖) l atTop ↔ Tendsto f l (Bornology.cobounded E)">tendsto_norm_atTop_iff_cobounded</a>.mp <span title="f_large : Tendsto (fun z =&gt; ‖eval z f‖) (Bornology.cobounded ℂ) atTop">f_large</span>)
+  <i>-- g_small : Tendsto (fun z =&gt; (eval z f)⁻¹) (cocompact ℂ) (𝓝 0)</i>
+  <i>-- ⊢ False</i>
+  <i>-- Liouville: an entire function with a limit at ∞ is constant, equal to that limit.</i>
+  <b>have</b> <span title="g_zero : ∀ (z : ℂ), (eval z f)⁻¹ = 0">g_zero</span> : ∀ <span title="z : ℂ">z</span>, (<span title="f : ℂ[X]">f</span>.eval <span title="z : ℂ">z</span>)⁻¹ = 0 := <b>fun</b> <span title="z : ℂ">z</span> =&gt;
+    <span title="g_entire : Differentiable ℂ fun z =&gt; (eval z f)⁻¹">g_entire</span>.apply_eq_of_tendsto_cocompact <span title="z : ℂ">z</span> <span title="g_small : Tendsto (fun z =&gt; (eval z f)⁻¹) (cocompact ℂ) (𝓝 0)">g_small</span>
+  <i>-- g_zero : ∀ (z : ℂ), (eval z f)⁻¹ = 0</i>
+  <i>-- ⊢ False</i>
+  <i>-- But `1/f(0) = 0` forces `f(0) = 0`, contradicting `no_root`.</i>
+  exact <span title="no_root : ∀ (z : ℂ), ¬f.IsRoot z">no_root</span> 0 (<b>by</b> simpa using <span title="g_zero : ∀ (z : ℂ), (eval z f)⁻¹ = 0">g_zero</span> 0)
+  <i>-- ✓ goal closed</i>
+</pre>
+
+<sub>**Uses from Mathlib:** [`tendsto_norm_cobounded_atTop`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Bounded.lean#L51 "tendsto_norm_cobounded_atTop {E : Type u_2} [SeminormedAddGroup E] : Tendsto norm (Bornology.cobounded E) atTop"), [`Metric.cobounded_eq_cocompact`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Bounded.lean#L615 "Metric.cobounded_eq_cocompact {α : Type u} [PseudoMetricSpace α] [ProperSpace α] : Bornology.cobounded α = cocompact α"), [`Filter.tendsto_inv₀_cobounded`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Field/Lemmas.lean#L90 "Filter.tendsto_inv₀_cobounded {α : Type u_1} [NormedDivisionRing α] : Tendsto Inv.inv (Bornology.cobounded α) (𝓝 0)"), [`tendsto_norm_atTop_iff_cobounded`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Bounded.lean#L46 "tendsto_norm_atTop_iff_cobounded {α : Type u_1} {E : Type u_2} [SeminormedAddGroup E] {f : α → E} {l : Filter α} : Tendsto (fun x => ‖f x‖) l atTop ↔ Tendsto f l (Bornology.cobounded E)")</sub>
 
 **Reading the code.**
 
@@ -776,11 +782,11 @@ proofs are written for the machine and the maintainers.
 That gap is where Nancago sits. We follow a human author's spine (Lang, and later others),
 point at the library at each step, and write proofs a person can follow.
 
-```lean
-end Nancago.Primer
+<pre>
+<b>end</b> Nancago.Primer
 
-end
-```
+<b>end</b>
+</pre>
 
 <sub>[↑ contents](#contents)</sub>
 

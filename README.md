@@ -34,11 +34,25 @@ prints it instead, as comments under each tactic line. Those comments are extrac
 Lean when the book is built (`scripts/GoalStates.lean`), so they cannot drift from the
 code.
 
-Under each theorem, **Uses** links to the earlier results its proof cites, and **Used
-by** links to the later results that cite it. Under each definition, the links show which
-definitions it is built from and which build on it. These are read off the proofs Lean
-checked (`scripts/Deps.lean`), so the book's call graph is exact: you can follow a big
-theorem back to the axioms it rests on.
+**The code is hyperlinked.** Every name in a code block links to where it is defined: in
+this book, or at the exact line of Lean's or Mathlib's source, at the version we build
+against. Hover over a name to see its type. Local variables show their type on hover too.
+
+Under each declaration, links show how it fits into the book:
+
+| label | meaning |
+|---|---|
+| **About** | the definitions a theorem's statement mentions |
+| **Built from** | the definitions a definition is made of |
+| **Unfolds** | the definitions a proof opens up, to work with what they mean |
+| **Uses** | the earlier results a proof cites |
+| **Uses from Mathlib** | Mathlib results a proof cites by name |
+| **Used by**, **Used to build**, **Unfolded by**, **Results about it** | the same, in reverse |
+
+These are read off what Lean checked (`scripts/Deps.lean`, `scripts/GoalStates.lean`), so
+the book's call graph is exact: you can follow a big theorem back to the axioms it rests
+on. One caveat: a proof can unfold a definition implicitly, by computation, which leaves
+no record in the proof. We recover most of these from the goal states.
 
 ## The book
 

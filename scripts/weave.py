@@ -6,9 +6,10 @@ and this script renders it for human readers as `book/**/*.md`.
 
   * `/-! ... -/` (module/section doc comments) become Markdown prose.
   * `/-- ... -/` (declaration docstrings) become prose placed just above their code.
-  * Everything else becomes fenced ```lean blocks.
-  * Under each declaration, **Uses / Used by** links to the other declarations of the
-    book that it refers to and that refer to it, from Lean (`scripts/Deps.lean`).
+  * Everything else becomes Lean code, as <pre> HTML in which every name links to its
+    definition and shows its type on hover (GitHub allows no links in ```lean blocks).
+  * Under each declaration, links to the declarations it is about, unfolds and uses,
+    and to those that use it, from Lean (`scripts/Deps.lean`, `scripts/GoalStates.lean`).
   * Under each tactic line, the **goal state** Lean computed there is shown as a
     `--` comment, so readers see what an editor would show beside the proof. These
     come from Lean itself (`scripts/GoalStates.lean`), cached under `.lake/nancago/`.
@@ -112,24 +113,28 @@ TRANSPARENT = {
 }
 
 
-def goal_steps(src: Path) -> list[dict]:
-    """Every tactic step in `src` with its goals before/after, from Lean (cached)."""
-    manifest = (ROOT / "lake-manifest.json").read_bytes()
-    key = hashlib.sha256(src.read_bytes() + manifest).hexdigest()
+def elab_info(src: Path) -> dict:
+    """What an editor would know about `src`, from Lean (`scripts/GoalStates.lean`,
+    cached): `steps`, every tactic step with its goals before/after, and `refs`, every
+    name written in the source with what it refers to."""
+    h = hashlib.sha256(src.read_bytes())
+    for f in (ROOT / "lake-manifest.json", ROOT / "scripts" / "GoalStates.lean"):
+        h.update(f.read_bytes())
+    key = h.hexdigest()
     cache = GOAL_CACHE / src.relative_to(ROOT).with_suffix(".json")
     if cache.exists():
         cached = json.loads(cache.read_text())
         if cached["key"] == key:
-            return cached["steps"]
-    print(f"elaborating {src.relative_to(ROOT)} for goal states…", file=sys.stderr)
+            return cached["info"]
+    print(f"elaborating {src.relative_to(ROOT)} for goal states and links…", file=sys.stderr)
     out = subprocess.run(
         ["lake", "env", "lean", "--run", "scripts/GoalStates.lean", str(src.relative_to(ROOT))],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
-    steps = json.loads(out.strip().splitlines()[-1])
+    info = json.loads(out.strip().splitlines()[-1])
     cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps({"key": key, "steps": steps}))
-    return steps
+    cache.write_text(json.dumps({"key": key, "info": info}))
+    return info
 
 
 def goal_items(goal: str) -> list[str]:
@@ -252,11 +257,67 @@ def code_anchors(text: str) -> list[tuple[int, int, str | None]]:
     return out
 
 
-class Graph:
-    """Who uses whom, with a link to where each declaration is explained."""
+# Tactics that may unfold a definition silently (by computation), leaving no trace in
+# the proof term; a book definition that vanishes from the goal across one was unfolded.
+UNFOLDING_TACTICS = {
+    "Lean.Parser.Tactic.change", "Lean.Parser.Tactic.changeAt", "Lean.Parser.Tactic.show",
+    "Lean.Parser.Tactic.dsimp", "Lean.Parser.Tactic.unfold", "Lean.Parser.Tactic.delta",
+}
+SHORT_LIST = 6  # reverse lists longer than this are folded into <details>
 
-    def __init__(self, decls: list[dict]):
+
+def toolchain_tag() -> str:
+    return (ROOT / "lean-toolchain").read_text().strip().split(":")[-1]
+
+
+def source_url(module: str, line: int) -> str | None:
+    """A link to the exact line defining something outside the book: Lean's core
+    library at our toolchain's version, or a package at the revision we use."""
+    path = module.replace(".", "/") + ".lean"
+    anchor = f"#L{line}" if line else ""
+    if module.split(".")[0] in ("Init", "Std", "Lean", "Lake"):
+        return f"https://github.com/leanprover/lean4/blob/{toolchain_tag()}/src/{path}{anchor}"
+    manifest = json.loads((ROOT / "lake-manifest.json").read_text())
+    for pkg in manifest["packages"]:
+        if (ROOT / ".lake" / "packages" / pkg["name"] / path).exists():
+            url = pkg["url"].removesuffix(".git")
+            return f"{url}/blob/{pkg['rev']}/{path}{anchor}"
+    return None
+
+
+def tidy_hover(text: str) -> str:
+    """Hover text: drop the book's long namespace prefixes and universe levels."""
+    text = re.sub(r"Nancago\.Lang\.ComplexAnalysis\.(Ch\d+\.)?", "", text)
+    text = re.sub(r"Nancago\.", "", text)
+    text = re.sub(r"\.\{[^}]*\}", "", text)
+    text = " ".join(text.split())
+    return text if len(text) <= 300 else text[:297] + "…"
+
+
+def attr(text: str) -> str:
+    return (text.replace("&", "&amp;").replace('"', "&quot;")
+            .replace("<", "&lt;").replace(">", "&gt;"))
+
+
+def short(name: str) -> str:
+    return name.rsplit(".", 1)[-1] if name.startswith("Nancago.") else name
+
+
+class Graph:
+    """How the book's declarations depend on each other, and where each is explained."""
+
+    FORWARD = {  # relation -> label, for theorems / for definitions
+        "about": "About", "builtFrom": "Built from", "unfolds": "Unfolds", "uses": "Uses",
+    }
+    REVERSE = {
+        "uses": "Used by", "builtFrom": "Used to build", "unfolds": "Unfolded by",
+        "about": "Results about it",
+    }
+
+    def __init__(self, decls: list[dict], infos: dict[Path, dict]):
+        self.infos = infos
         self.where: dict[str, tuple[Path, int, str | None]] = {}
+        self.hover: dict[str, str] = {}
         chunk_cache: dict[Path, list] = {}
         for d in decls:
             src = ROOT / (d["module"].replace(".", "/") + ".lean")
@@ -264,46 +325,150 @@ class Graph:
                 chunk_cache[src] = code_anchors(src.read_text())
             anchor = next((a for lo, hi, a in chunk_cache[src] if lo <= d["line"] <= hi), None)
             self.where[d["name"]] = (src, d["line"], anchor)
-        self.uses = {d["name"]: [u for u in d["uses"] if u in self.where] for d in decls}
-        self.used_by: dict[str, list[str]] = {n: [] for n in self.uses}
-        for n, us in self.uses.items():
-            for u in us:
-                self.used_by[u].append(n)
+        self.rel = {r: {d["name"]: [u for u in d[r] if u in self.where] for d in decls}
+                    for r in self.FORWARD}
+        # definitions unfolded silently, seen in the goal states
+        for info in infos.values():
+            for s in info["steps"]:
+                if s["kind"] in UNFOLDING_TACTICS and s["decl"] in self.where:
+                    gone = set(s["beforeConsts"]) - set(s["afterConsts"])
+                    for c in sorted(gone):
+                        if c in self.where and c != s["decl"] and \
+                                c not in self.rel["unfolds"][s["decl"]] and not self.is_fact(decls, c):
+                            self.rel["unfolds"][s["decl"]].append(c)
+        # facts from outside the book that a proof names explicitly
+        self.external: dict[str, list[dict]] = {n: [] for n in self.where}
+        for info in infos.values():
+            for r in info["refs"]:
+                if r["hover"]:
+                    self.hover.setdefault(r["name"], r["hover"])
+                if r["decl"] in self.external and r["isTheorem"] and r["name"] \
+                        and not r["name"].startswith("Nancago.") \
+                        and all(x["name"] != r["name"] for x in self.external[r["decl"]]):
+                    self.external[r["decl"]].append(r)
+        self.reverse = {r: {n: [] for n in self.where} for r in self.REVERSE}
+        for r in self.REVERSE:
+            for n, targets in self.rel[r].items():
+                for u in targets:
+                    self.reverse[r][u].append(n)
+
+    _facts: set[str] | None = None
+
+    def is_fact(self, decls: list[dict], name: str) -> bool:
+        if self._facts is None:
+            self._facts = {d["name"] for d in decls if d["fact"]}
+        return name in self._facts
 
     def order(self, names) -> list[str]:
-        return sorted(names, key=lambda n: (str(self.where[n][0]), self.where[n][1]))
+        return sorted(set(names), key=lambda n: (str(self.where[n][0]), self.where[n][1]))
 
     def in_lines(self, src: Path, lo: int, hi: int) -> list[str]:
         return self.order(n for n, (f, line, _) in self.where.items()
                           if f == src and lo <= line <= hi)
 
-    def link(self, name: str, from_src: Path) -> str:
+    def href(self, name: str, from_src: Path) -> str | None:
         src, _, anchor = self.where[name]
-        label = f"`{name.rsplit('.', 1)[-1]}`"
         if anchor is None:
-            return label
+            return None
         page = "" if src == from_src else os.path.relpath(
             OUT / src.relative_to(SRC).with_suffix(".md"), (OUT / from_src.relative_to(SRC)).parent)
-        return f"[{label}]({page}#{anchor})"
+        return f"{page}#{anchor}"
+
+    def link(self, name: str, from_src: Path) -> str:
+        label = f"`{short(name)}`"
+        target = self.href(name, from_src)
+        if target is None:
+            return label
+        hover = self.hover.get(name)
+        title = f' "{tidy_hover(hover).replace(chr(34), chr(39))}"' if hover else ""
+        return f"[{label}]({target}{title})"
+
+    def external_link(self, ref: dict) -> str:
+        url = source_url(ref["module"], ref["defLine"])
+        label = f"`{ref['name']}`"
+        title = tidy_hover(ref["hover"]).replace('"', "'")
+        return f'[{label}]({url} "{title}")' if url else label
 
     def footer(self, src: Path, lo: int, hi: int) -> str | None:
-        """'Uses / Used by' lines for the declarations made in lines lo..hi of src."""
+        """The links under a code block, for the declarations made in lines lo..hi."""
         names = self.in_lines(src, lo, hi)
-        lines = []
+        out = []
         for n in names:
-            parts = []
-            for title, rel in (("Uses", self.uses[n]), ("Used by", self.used_by[n])):
-                if rel:
-                    parts.append(f"**{title}:** " + ", ".join(self.link(r, src) for r in self.order(rel)))
-            if parts:
-                who = f"`{n.rsplit('.', 1)[-1]}` " if len(names) > 1 else ""
-                lines.append(who + " · ".join(parts))
-        return "<sub>" + "<br>".join(lines) + "</sub>" if lines else None
+            who = f"`{short(n)}` " if len(names) > 1 else ""
+            links = lambda ns: ", ".join(self.link(x, src) for x in self.order(ns))
+            fwd = [f"**{label}:** {links(self.rel[r][n])}"
+                   for r, label in self.FORWARD.items() if self.rel[r][n]]
+            if self.external[n]:
+                fwd.append("**Uses from Mathlib:** "
+                           + ", ".join(self.external_link(x) for x in self.external[n]))
+            rev_short, rev_long = [], []
+            for r, label in self.REVERSE.items():
+                ns = self.reverse[r][n]
+                if 0 < len(ns) <= SHORT_LIST:
+                    rev_short.append(f"**{label}:** {links(ns)}")
+                elif ns:
+                    rev_long.append((label, ns))
+            lines = [" · ".join(fwd)] if fwd else []
+            if rev_short:
+                lines.append(" · ".join(rev_short))
+            if lines:
+                out.append("<sub>" + who + "<br>".join(lines) + "</sub>")
+            for label, ns in rev_long:
+                tag = f"<code>{short(n)}</code> " if who else ""  # no Markdown in HTML blocks
+                out.append(f"<details><summary><sub>{tag}<b>{label}</b> ({len(ns)})"
+                           f"</sub></summary>\n\n<sub>{links(ns)}</sub>\n\n</details>")
+        return "\n\n".join(out) if out else None
 
 
 # ---------------------------------------------------------------- weaving
 
-def code_block(content: str, first_line: int, notes: dict[int, list[str]]) -> str | None:
+KEYWORDS = re.compile(
+    r"(?<![\w.'’])(theorem|lemma|def|abbrev|example|instance|class|structure|inductive|"
+    r"where|by|fun|have|let|show|from|calc|match|with|if|then|else|do|return|at|in|"
+    r"namespace|section|end|variable|open|scoped|import|public|module|noncomputable|omit|"
+    r"private|protected|deriving|extends|mutual|termination_by|decreasing_by)(?![\w.'’])"
+)
+
+
+def html_text(text: str) -> str:
+    """Escape plain code text for <pre>, with keywords in bold."""
+    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return KEYWORDS.sub(r"<b>\1</b>", text)
+
+
+def code_line(line: str, refs: list[dict], graph: "Graph", src: Path) -> str:
+    """One source line as HTML: each name links to its definition (in the book, or in
+    Lean's or Mathlib's source) with its signature as hover text; local variables show
+    their type on hover; `--` comments are in italics."""
+    comment = line.find("--")
+    code, rest = (line, "") if comment < 0 else (line[:comment], line[comment:])
+    out, col = [], 0
+    for r in sorted(refs, key=lambda r: (r["col"], -r["endCol"])):
+        if r["col"] < col or r["endCol"] > len(code):
+            continue  # overlapping, or inside a comment
+        out.append(html_text(code[col:r["col"]]))
+        word = html_text(code[r["col"]:r["endCol"]]).replace("<b>", "").replace("</b>", "")
+        title = attr(tidy_hover(r["hover"]))
+        href = None
+        if r["name"].startswith("Nancago.") and r["name"] in graph.where:
+            href = graph.href(r["name"], src)
+        elif r["name"] and not r["name"].startswith("Nancago."):
+            href = source_url(r["module"], r["defLine"])
+        if href:
+            out.append(f'<a href="{attr(href)}" title="{title}">{word}</a>')
+        else:
+            out.append(f'<span title="{title}">{word}</span>')
+        col = r["endCol"]
+    out.append(html_text(code[col:]))
+    if rest:
+        out.append("<i>" + rest.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") + "</i>")
+    return "".join(out)
+
+
+def code_block(content: str, first_line: int, notes: dict[int, list[str]],
+               refs: dict[int, list[dict]], graph: "Graph", src: Path) -> str | None:
+    """A chunk of Lean as a <pre> block: GitHub cannot put links inside ```lean blocks,
+    but keeps <a>, <span title>, <b> and <i> inside <pre>."""
     lines = content.split("\n")
     numbered = list(enumerate(lines, start=first_line))
     while numbered and not numbered[0][1].strip():
@@ -314,9 +479,9 @@ def code_block(content: str, first_line: int, notes: dict[int, list[str]]) -> st
         return None
     out = []
     for n, ln in numbered:
-        out.append(ln)
-        out.extend(notes.get(n, []))
-    return "```lean\n" + "\n".join(out) + "\n```"
+        out.append(code_line(ln, refs.get(n, []), graph, src))
+        out.extend(code_line(note, [], graph, src) for note in notes.get(n, []))
+    return "<pre>\n" + "\n".join(out) + "\n</pre>"
 
 
 DECL = re.compile(
@@ -379,7 +544,8 @@ def check_rendering(md: str, src: Path) -> None:
     problems = []
     if "\\operatorname" in md:
         problems.append("uses \\operatorname (GitHub's MathJax rejects it; use \\mathrm)")
-    stripped = re.sub(r"```.*?```|\$\$.*?\$\$|\$`.*?`\$|`[^`\n]*`", "", md, flags=re.S)
+    stripped = re.sub(r"```.*?```|<pre>.*?</pre>|\$\$.*?\$\$|\$`.*?`\$|`[^`\n]*`", "", md,
+                      flags=re.S)
     for ln in stripped.split("\n"):
         if "$" in ln:
             problems.append(f"unconverted inline math (does it wrap lines?): {ln.strip()[:80]}")
@@ -392,11 +558,15 @@ def weave(src: Path, graph: Graph) -> str:
     out_dir = (OUT / src.relative_to(SRC)).parent
     link = os.path.relpath(src, out_dir)
     text = src.read_text()
-    notes = annotations(goal_steps(src), text.split("\n"))
+    info = graph.infos[src]
+    notes = annotations(info["steps"], text.split("\n"))
+    refs: dict[int, list[dict]] = {}
+    for r in info["refs"]:
+        refs.setdefault(r["line"], []).append(r)
     body = []  # [kind, rendered, declared name or None]
     for kind, content, first_line in chunks(text):
         if kind == "code":
-            rendered = code_block(content, first_line, notes)
+            rendered = code_block(content, first_line, notes, refs, graph, src)
             decl = DECL.search(content)
             deps = graph.footer(src, first_line, first_line + content.count("\n"))
             if rendered and deps:
@@ -453,10 +623,12 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="verify book/ is up to date")
     args = ap.parse_args()
 
-    graph = Graph(dependencies())
+    decls = dependencies()  # builds the book first, which elaboration needs
+    sources = sorted(SRC.rglob("*.lean"))
+    graph = Graph(decls, {src: elab_info(src) for src in sources})
     expected = {
         OUT / src.relative_to(SRC).with_suffix(".md"): weave(src, graph)
-        for src in sorted(SRC.rglob("*.lean"))
+        for src in sources
     }
     existing = set(OUT.rglob("*.md")) if OUT.exists() else set()
     stale = [p for p in existing - expected.keys()]
