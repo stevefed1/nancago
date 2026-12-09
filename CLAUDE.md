@@ -28,7 +28,8 @@
 - In `.lean` sources, write math as plain `$…$` and `$$…$$` (doc-gen4's syntax). The weaver
   rewrites inline `$x$` to GitHub's ``$`x`$``, because GitHub's plain `$…$` fails next to
   other characters (`"$A$"`, `($B$)`). In **hand-written** `.md` files, write ``$`x`$``
-  directly. Keep each inline math expression on one line (the weaver won't convert one
+  directly. Display `$$…$$` becomes a ```` ```math ```` block (otherwise a wrapped line
+  starting with `+ ` turns into a bullet point). Keep each inline math expression on one line (the weaver won't convert one
   that wraps). Inside tables, write $|z|$ as `\lvert z\rvert`, because a bare `|` breaks the table.
 - Under each declaration the weaver adds **Uses / Used by** links, from
   `lake env lean scripts/Deps.lean` (cached in `.lake/nancago/deps.json`; it runs

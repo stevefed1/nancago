@@ -536,7 +536,9 @@ noncomputable def inv (z : C) : C := (((re z ^ 2 + im z ^ 2)⁻¹ : ℝ) : C) * 
 <a id="decl-mul-inv"></a>
 
 $`\alpha\lambda = 1`$, because
-$$\alpha \cdot \dfrac{\bar\alpha}{a^2+b^2} = \dfrac{\alpha\bar\alpha}{a^2+b^2} = 1.$$
+```math
+\alpha \cdot \dfrac{\bar\alpha}{a^2+b^2} = \dfrac{\alpha\bar\alpha}{a^2+b^2} = 1.
+```
 
 ```lean
 theorem mul_inv {z : C} (hz : z ≠ 0) : z * inv z = 1 := by
@@ -871,7 +873,9 @@ theorem cabs_conj (z : C) : cabs (conj z) = cabs z := by
 <a id="decl-re-le-cabs"></a>
 
 The real part is at most the absolute value:
-$$a \le \lvert a\rvert = \sqrt{a^2} \le \sqrt{a^2 + b^2}.$$
+```math
+a \le \lvert a\rvert = \sqrt{a^2} \le \sqrt{a^2 + b^2}.
+```
 Lang uses this in the proof of Theorem 1.2 and asks for a justification in Exercise 5.
 
 ```lean
@@ -906,8 +910,10 @@ that are equal as complex numbers are equal.
 **Theorem 1.2, first part:** $`\lvert\alpha\beta\rvert = \lvert\alpha\rvert\lvert\beta\rvert`$.
 
 *Proof (Lang).*
-$$\lvert\alpha\beta\rvert^2 = \alpha\beta\overline{\alpha\beta} = \alpha\bar\alpha\beta\bar\beta
-= \lvert\alpha\rvert^2\lvert\beta\rvert^2.$$
+```math
+\lvert\alpha\beta\rvert^2 = \alpha\beta\overline{\alpha\beta} = \alpha\bar\alpha\beta\bar\beta
+= \lvert\alpha\rvert^2\lvert\beta\rvert^2.
+```
 Take the square root.
 
 ```lean
@@ -946,8 +952,10 @@ theorem cabs_mul (α β : C) : cabs (α * β) = cabs α * cabs β := by
 <a id="decl-cabs-add-sq"></a>
 
 The identity at the heart of the triangle inequality (p. 7):
-$$\lvert\alpha + \beta\rvert^2
-= \lvert\alpha\rvert^2 + 2\,\mathrm{Re}(\beta\bar\alpha) + \lvert\beta\rvert^2.$$
+```math
+\lvert\alpha + \beta\rvert^2
+= \lvert\alpha\rvert^2 + 2\,\mathrm{Re}(\beta\bar\alpha) + \lvert\beta\rvert^2.
+```
 
 *Proof (Lang).* Expand $`(\alpha + \beta)(\bar\alpha + \bar\beta)`$. The two middle terms
 are $`\beta\bar\alpha + \alpha\bar\beta`$, and $`\alpha\bar\beta = \overline{\beta\bar\alpha}`$,
@@ -1003,11 +1011,15 @@ theorem cabs_add_sq (α β : C) :
 $`\lvert\alpha + \beta\rvert \le \lvert\alpha\rvert + \lvert\beta\rvert`$.
 
 *Proof (Lang).* Since the real part is at most the absolute value,
-$$2\,\mathrm{Re}(\beta\bar\alpha) \le 2\lvert\beta\bar\alpha\rvert
-= 2\lvert\beta\rvert\lvert\alpha\rvert,$$
+```math
+2\,\mathrm{Re}(\beta\bar\alpha) \le 2\lvert\beta\bar\alpha\rvert
+= 2\lvert\beta\rvert\lvert\alpha\rvert,
+```
 and so
-$$\lvert\alpha + \beta\rvert^2 \le \lvert\alpha\rvert^2 + 2\lvert\beta\rvert\lvert\alpha\rvert
-+ \lvert\beta\rvert^2 = (\lvert\alpha\rvert + \lvert\beta\rvert)^2.$$
+```math
+\lvert\alpha + \beta\rvert^2 \le \lvert\alpha\rvert^2 + 2\lvert\beta\rvert\lvert\alpha\rvert
++ \lvert\beta\rvert^2 = (\lvert\alpha\rvert + \lvert\beta\rvert)^2.
+```
 Taking the square root gives the result.
 
 ```lean

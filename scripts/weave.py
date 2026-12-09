@@ -69,12 +69,21 @@ PROSE_TOKEN = re.compile(
 
 
 def github_math(prose: str) -> str:
-    """Rewrite inline `$x$` as GitHub's `$`x`$`, which renders even when adjacent to
-    other characters ("$A$", ($B$), …), where plain `$…$` silently fails.
-    Sources keep plain `$…$` so doc-gen4 also renders them."""
-    return PROSE_TOKEN.sub(
-        lambda m: m["keep"] if m["keep"] else f"$`{m['math']}`$", prose
-    )
+    """Rewrite math for GitHub. Inline `$x$` becomes `$`x`$`, which renders even when
+    adjacent to other characters ("$A$", ($B$), …), where plain `$…$` silently fails.
+    Display `$$x$$` becomes a ```math block, so that Markdown never parses its inside
+    (a continuation line starting with `+ ` would otherwise become a bullet point).
+    Sources keep plain `$…$`/`$$…$$` so doc-gen4 also renders them."""
+    def rewrite(m: re.Match) -> str:
+        if m["math"] is not None:
+            return f"$`{m['math']}`$"
+        keep = m["keep"]
+        if not keep.startswith("$$"):
+            return keep
+        before = "" if m.start() == 0 or m.string[m.start() - 1] == "\n" else "\n"
+        after = "" if m.end() == len(m.string) or m.string[m.end()] == "\n" else "\n"
+        return f"{before}```math\n{keep[2:-2].strip()}\n```{after}"
+    return PROSE_TOKEN.sub(rewrite, prose)
 
 
 def chunks(text: str):
@@ -325,7 +334,7 @@ def slug(text: str) -> str:
 
 def first_sentence(doc: str) -> str:
     """The first sentence of a docstring, on one line, for the contents list."""
-    para = " ".join(doc.split("\n\n")[0].split("$$")[0].split())
+    para = " ".join(doc.split("\n\n")[0].split("```math")[0].split())
     for m in re.finditer(r"\.(\s|$)", para):
         if para[: m.start()].count("$`") == para[: m.start()].count("`$"):  # not inside math
             return para[: m.start() + 1]

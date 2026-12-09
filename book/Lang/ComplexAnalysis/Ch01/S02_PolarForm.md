@@ -288,10 +288,14 @@ studies the logarithm.
 **Theorem 2.1.** $`e^{i\theta}e^{i\varphi} = e^{i(\theta + \varphi)}`$.
 
 *Proof (Lang).* By definition,
-$$e^{i(\theta+\varphi)} = \cos(\theta+\varphi) + i\sin(\theta+\varphi).$$
+```math
+e^{i(\theta+\varphi)} = \cos(\theta+\varphi) + i\sin(\theta+\varphi).
+```
 By the addition formulas this is
-$$\cos\theta\cos\varphi - \sin\theta\sin\varphi
-  + i(\sin\theta\cos\varphi + \cos\theta\sin\varphi),$$
+```math
+\cos\theta\cos\varphi - \sin\theta\sin\varphi
+  + i(\sin\theta\cos\varphi + \cos\theta\sin\varphi),
+```
 which is exactly what we get by multiplying out
 $`(\cos\theta + i\sin\theta)(\cos\varphi + i\sin\varphi)`$.
 
