@@ -9,9 +9,11 @@ theorems about `ℂ`. This command checks that by inspecting each proof term and
 the Mathlib theorems it cites that concern complex numbers or conjugation. Definitions
 and instances are allowed, and so are theorems about `ℝ` and our own results.
 
-Usage: `lake env lean scripts/CitedTheorems.lean`. An empty list means the proof
-follows the ground rules. `example`s (used for "Mathlib's view" asides) have no name
-and are not checked.
+Usage: `lake env lean scripts/CitedTheorems.lean`. Each `#cited_theorems ns except …`
+line audits one namespace. The names after `except` are declarations that are *meant*
+to use Mathlib, such as a section proving that Mathlib's `ℂ` is a model of an author's
+axioms. Keep a comment saying why each one is exempt. `example`s (used for "Mathlib's
+view" asides) have no name and are not checked.
 -/
 
 open Lean Elab Command
@@ -22,11 +24,15 @@ def isSuspect (n : Name) : Bool :=
     (s.startsWith "Complex." || s.startsWith "map_" || (s.splitOn "conj").length > 1 ||
      (s.splitOn "star").length > 1 || (s.splitOn "Star").length > 1)
 
-elab "#cited_theorems " ns:ident : command => do
+syntax "#cited_theorems " ident (" except" (ppSpace ident)+)? : command
+
+elab_rules : command
+  | `(#cited_theorems $ns:ident $[except $ex*]?) => do
   let env ← getEnv
+  let exempt : List Name := (ex.getD #[]).toList.map (·.getId)
   let mut clean : Nat := 0
   for (n, ci) in env.constants.toList do
-    if ns.getId.isPrefixOf n then
+    if ns.getId.isPrefixOf n && !n.isInternal && !exempt.any (·.isSuffixOf n) then
       if let some v := ci.value? (allowOpaque := true) then
         let cited := v.getUsedConstants.filter fun c =>
           (env.find? c).any (·.isTheorem) && isSuspect c
@@ -36,4 +42,9 @@ elab "#cited_theorems " ns:ident : command => do
         else logWarning m!"{n} cites {cited.toList}"
   logInfo m!"{clean} declarations under {ns.getId} follow the ground rules"
 
-#cited_theorems Nancago.Lang.ComplexAnalysis.Ch01
+-- Lang, Complex Analysis, Ch. I §1. Exempt: the section proving Mathlib's ℂ is a model
+-- of Lang's axioms (mathlibModel and its bridge lemmas). `ofReal_ofNat` and
+-- `inv_one_add_I` cite `map_ofNat`/`map_one` for the map ℝ → C, which is Lang's
+-- condition 1 (real arithmetic is preserved).
+#cited_theorems Nancago.Lang.ComplexAnalysis.Ch01 except
+  mathlibModel repr_eq conj_eq cabs_eq ofReal_ofNat inv_one_add_I

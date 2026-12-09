@@ -141,6 +141,8 @@ def render_state(goals: list[str], known: set[str]) -> list[str]:
         if i:
             lines.append("")
         for item in goal_items(g):
+            if item.startswith("inst✝"):
+                continue  # anonymous instance hypotheses: the reader cannot refer to them
             if item.startswith(("⊢", "case ")) or item not in known:
                 lines.extend(item.split("\n"))
     return lines
@@ -180,7 +182,8 @@ def annotations(steps: list[dict], src_lines: list[str]) -> dict[int, list[str]]
     for line, t in by_line.items():
         if t["after"] == t["before"]:
             continue
-        block = next((b for b in blocks if contains(b, t)), None)
+        enclosing = [b for b in blocks if contains(b, t)]
+        block = max(enclosing, key=lambda b: (b["startLine"], b["startCol"]), default=None)
         if not t["after"] and block and block["startLine"] == t["endLine"]:
             continue  # a one-line proof finishing is not news
         known = set(goal_items(t["before"][0])) if t["before"] else set()

@@ -2,697 +2,1189 @@
 
 # Lang, *Complex Analysis*, Chapter I, §1: Definition
 
-This section sets up the arithmetic of complex numbers. Lang's path is:
+*Lang, pp. 3–7.*
 
-1. $`\mathbb C`$ is $`\mathbb R^2`$, with componentwise addition and a special multiplication;
-2. the conjugate $`\bar z`$, and $`z\bar z = a^2 + b^2`$;
-3. a worked example: the inverse of $`1 + i`$;
-4. real part, imaginary part, absolute value;
-5. **Theorem 1.1**: conjugation respects sums and products, and $`\bar{\bar z} = z`$;
-6. **Theorem 1.2**: the absolute value is multiplicative and satisfies the triangle inequality;
-7. an exercise: $`\lvert -z\rvert = \lvert z\rvert`$.
-
-Throughout, $`z = a + bi`$ and $`w = c + di`$ with $`a, b, c, d`$ real.
+Lang opens with solvability. The equation $`x^2 = 2`$ has no rational solution but has a
+real one, while $`x^2 = -1`$ has no real solution at all. So he introduces new numbers in
+which it does: the complex numbers.
 
 
 <a id="contents"></a>
 
 ## Contents
 
-- [Ground rules: proofs from the definitions](#ground-rules-proofs-from-the-definitions)
-- [The recipe](#the-recipe)
-- [Notation bridge (Lang → Mathlib)](#notation-bridge-lang-mathlib)
-- [1. Complex numbers as pairs of reals](#1-complex-numbers-as-pairs-of-reals)
-  - [`add_def`](#decl-add-def): Addition is componentwise: $`(a, b) + (c, d) = (a + c, b + d)`$.
-  - [`mul_def`](#decl-mul-def): Lang's multiplication: $`(a, b)(c, d) = (ac - bd, ad + bc)`$.
-  - [`I_def`](#decl-i-def): $`i`$ is the pair $`(0, 1)`$.
-  - [`I_mul_I`](#decl-i-mul-i): $`i^2 = -1`$.
-  - [`pair_eq`](#decl-pair-eq): Every pair $`(a, b)`$ can be written $`a + bi`$, where the real number $`a`$ is identified with $`(a, 0)`$.
-- [2. The conjugate](#2-the-conjugate)
-  - [`conj_def`](#decl-conj-def): $`\overline{(a, b)} = (a, -b)`$.
-  - [`mul_conj_eq`](#decl-mul-conj-eq): $`z \bar z = a^2 + b^2`$.
-- [3. Example: the inverse of $`1 + i`$](#3-example-the-inverse-of)
-  - [`inv_one_add_I`](#decl-inv-one-add-i): $`(1 + i)^{-1} = (\tfrac12, -\tfrac12)`$, computed the way Lang does.
-- [4. Real part, imaginary part, absolute value](#4-real-part-imaginary-part-absolute-value)
-  - [`norm_def'`](#decl-norm-def): $`\lvert a + bi\rvert = \sqrt{a^2 + b^2}`$, by definition.
-  - [`sum_sq_nonneg`](#decl-sum-sq-nonneg): $`a^2 + b^2 \ge 0`$, so the square root makes sense.
-  - [`norm_nonneg'`](#decl-norm-nonneg): $`\lvert z\rvert \ge 0`$: square roots are nonnegative.
-- [5. Theorem 1.1: properties of the conjugate](#5-theorem-1-1-properties-of-the-conjugate)
-  - [`conj_add'`](#decl-conj-add): $`\overline{z + w} = \bar z + \bar w`$.
-  - [`conj_mul'`](#decl-conj-mul): $`\overline{zw} = \bar z\,\bar w`$.
-  - [`conj_conj'`](#decl-conj-conj): $`\bar{\bar z} = z`$: negating the imaginary part twice gives it back.
-- [6. Theorem 1.2: absolute value, products and sums](#6-theorem-1-2-absolute-value-products-and-sums)
-  - [`re_le_norm'`](#decl-re-le-norm): $`\mathrm{Re} z \le \lvert z\rvert`$, because $`a \le \lvert a\rvert = \sqrt{a^2} \le \sqrt{a^2 + b^2}`$.
-  - [`norm_conj'`](#decl-norm-conj): $`\lvert \bar z\rvert = \lvert z\rvert`$: $`a^2 + (-b)^2 = a^2 + b^2`$.
-  - [`norm_mul'`](#decl-norm-mul): **Theorem 1.2, first part:** $`\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert`$.
-  - [`norm_add_sq`](#decl-norm-add-sq): The key identity for the triangle inequality:
-  - [`triangle`](#decl-triangle): **Theorem 1.2, second part: the triangle inequality** $`\lvert z + w\rvert \le \lvert z\rvert + \lvert w\rvert`$.
-- [7. Exercise: $`\lvert -z\rvert = \lvert z\rvert`$](#7-exercise)
-  - [`norm_neg'`](#decl-norm-neg)
-- [A preview of where we are heading](#a-preview-of-where-we-are-heading)
+- [Lang's definition is an interface](#lang-s-definition-is-an-interface)
+- [Notation bridge (Lang → this file)](#notation-bridge-lang-this-file)
+- [The definition](#the-definition)
+  - [`LangComplex`](#decl-langcomplex): **Lang's definition of the complex numbers** (p.
+  - [`no_real_sqrt_neg_one`](#decl-no-real-sqrt-neg-one): Lang's motivation: $`x^2 = -1`$ has no real solution, because a square is never negative.
+  - [`ofReal_ofNat`](#decl-ofreal-ofnat): Real numerals stay numerals: the real number $`2`$, viewed as complex, is the complex number $`2`$.
+- [Real and imaginary parts, from uniqueness](#real-and-imaginary-parts-from-uniqueness)
+  - [`re`](#decl-re): The real part: the $`a`$ in $`z = a + bi`$.
+  - [`im`](#decl-im): The imaginary part: the $`b`$ in $`z = a + bi`$.
+  - [`re_add_im`](#decl-re-add-im): Every complex number is $`\mathrm{Re}(z) + \mathrm{Im}(z)\, i`$.
+  - [`exists_repr`](#decl-exists-repr): "Write $`z = a + bi`$." Proofs begin with `obtain ⟨a, b, rfl⟩ := exists_repr z`, which replaces `z` by `a + b * i` everywhere.
+  - [`eq_of_repr`](#decl-eq-of-repr): Uniqueness: if $`z = a + bi`$ then $`\mathrm{Re}(z) = a`$ and $`\mathrm{Im}(z) = b`$.
+  - [`ofReal_inj`](#decl-ofreal-inj): Different reals stay different in $`\mathbb C`$: $`a = a + 0i`$, and representations are unique.
+  - [`zero_ne_one'`](#decl-zero-ne-one): $`0 \ne 1`$ in $`\mathbb C`$, because $`0 \ne 1`$ in $`\mathbb R`$.
+- [Addition and multiplication (p. 4)](#addition-and-multiplication-p-4)
+  - [`add_repr`](#decl-add-repr): $`(a + bi) + (c + di) = (a + c) + (b + d)i`$.
+  - [`mul_repr`](#decl-mul-repr): The general rule: $`(a + bi)(c + di) = (ac - bd) + (ad + bc)i`$.
+- [The conjugate (pp. 4–5)](#the-conjugate-pp-4-5)
+  - [`conj`](#decl-conj): The conjugate $`\bar z = a - bi`$, where $`z = a + bi`$.
+  - [`conj_repr`](#decl-conj-repr): $`\overline{a + bi} = a - bi`$.
+  - [`mul_conj`](#decl-mul-conj): "We see at once that $`\alpha\bar\alpha = a^2 + b^2`$" (p.
+- [Division (p. 5)](#division-p-5)
+  - [`normSq_ne_zero`](#decl-normsq-ne-zero): If $`\alpha \ne 0`$ then $`a^2 + b^2 \ne 0`$: otherwise $`a = b = 0`$ and $`\alpha = 0`$.
+  - [`inv`](#decl-inv): The inverse $`\lambda = \bar\alpha \cdot \dfrac{1}{a^2 + b^2}`$.
+  - [`mul_inv`](#decl-mul-inv): $`\alpha\lambda = 1`$, because
+  - [`inv_mul`](#decl-inv-mul): $`\lambda\alpha = 1`$ too, by commutativity.
+  - [`eq_inv`](#decl-eq-inv): An inverse is unique: if $`\alpha\mu = 1`$, then $`\mu = \lambda`$.
+  - [`inv_one_add_I`](#decl-inv-one-add-i): **Example** (p.
+- [Theorem 1.1 (p. 5)](#theorem-1-1-p-5)
+  - [`conj_mul`](#decl-conj-mul): $`\overline{\alpha\beta} = \bar\alpha\bar\beta`$.
+  - [`conj_add`](#decl-conj-add): $`\overline{\alpha + \beta} = \bar\alpha + \bar\beta`$.
+  - [`conj_conj`](#decl-conj-conj): $`\bar{\bar\alpha} = \alpha`$: $`\overline{a - bi} = \overline{a + (-b)i} = a + bi`$.
+- [Real part, imaginary part, absolute value (pp. 5–6)](#real-part-imaginary-part-absolute-value-pp-5-6)
+  - [`add_conj`](#decl-add-conj): $`\alpha + \bar\alpha = 2a = 2\,\mathrm{Re}(\alpha)`$.
+  - [`cabs`](#decl-cabs): The absolute value $`\lvert\alpha\rvert = \sqrt{a_1^2 + a_2^2}`$ (p.
+  - [`cabs_sq`](#decl-cabs-sq): $`\lvert\alpha\rvert^2 = a_1^2 + a_2^2`$.
+  - [`cabs_sq_eq_mul_conj`](#decl-cabs-sq-eq-mul-conj): "We observe that $`\lvert\alpha\rvert^2 = \alpha\bar\alpha`$."
+  - [`inv_eq`](#decl-inv-eq): "In terms of the absolute value, we can write $`\alpha^{-1} = \bar\alpha/\lvert\alpha\rvert^2`$."
+  - [`cabs_conj`](#decl-cabs-conj): $`\lvert\alpha\rvert = \lvert\bar\alpha\rvert`$, "because $`(-a_2)^2 = a_2^2`$" (p.
+  - [`re_le_cabs`](#decl-re-le-cabs): The real part is at most the absolute value:
+- [Theorem 1.2 (pp. 6–7)](#theorem-1-2-pp-6-7)
+  - [`cabs_mul`](#decl-cabs-mul): **Theorem 1.2, first part:** $`\lvert\alpha\beta\rvert = \lvert\alpha\rvert\lvert\beta\rvert`$.
+  - [`cabs_add_sq`](#decl-cabs-add-sq): The identity at the heart of the triangle inequality (p.
+  - [`triangle`](#decl-triangle): **Theorem 1.2, second part: the triangle inequality** $`\lvert\alpha + \beta\rvert \le \lvert\alpha\rvert + \lvert\beta\rvert`$.
+  - [`triangle_sum`](#decl-triangle-sum): "It also applies to a sum of several terms": $`\lvert z_1 + \cdots + z_n\rvert \le \lvert z_1\rvert + \cdots + \lvert z_n\rvert`$.
+- [Exercise: $`\lvert -z\rvert = \lvert z\rvert`$ (p. 7)](#exercise-p-7)
+  - [`cabs_neg`](#decl-cabs-neg)
+- [Mathlib's ℂ is a model of Lang's definition](#mathlib-s-is-a-model-of-lang-s-definition)
+  - [`mathlibModel`](#decl-mathlibmodel): Mathlib's complex numbers satisfy Lang's definition.
+  - [`i_eq`](#decl-i-eq): In the model, Lang's $`i`$ is Mathlib's `Complex.I`.
+  - [`coe_eq`](#decl-coe-eq): In the model, the coercion from ℝ is Mathlib's `Complex.ofReal`.
 
-<a id="ground-rules-proofs-from-the-definitions"></a>
+<a id="lang-s-definition-is-an-interface"></a>
 
-## Ground rules: proofs from the definitions
+## Lang's definition is an interface
 
-Lang says these results "follow immediately from the definitions", and leaves them to the
-reader. Our main proofs take him at his word. They use only:
+Lang does not *construct* the complex numbers in this book. He says what they are by
+listing the properties they must have. The complex numbers are a set of objects which
+can be added and multiplied, such that:
 
-1. **the definitions** of the operations on $`\mathbb C`$, unfolded with `change` (below);
-2. **algebra and inequalities of real numbers**, which Lang takes as known: `ring`,
-   `nlinarith`, and basic facts about $`\sqrt{\ }`$;
-3. **earlier results** in this book.
+1. every real number is a complex number, and real numbers add and multiply the same way
+   whether viewed as real or as complex;
+2. there is a complex number $`i`$ with $`i^2 = -1`$;
+3. every complex number can be written **uniquely** as $`a + bi`$ with $`a, b`$ real;
+4. the ordinary laws of arithmetic hold: associativity, commutativity, distributivity,
+   $`1\alpha = \alpha`$, $`0\alpha = 0`$, $`\alpha + (-1)\alpha = 0`$.
 
-Mathlib's own theorems about $`\mathbb C`$ appear only in asides headed **Mathlib's view**.
-Those usually derive the result from a general structure, such as ring homomorphisms or
-normed fields. That is good to know, but it is not what Lang's reader is asked to do.
+A programmer would call this an **interface**. In Lean it is a **class**, Lean's version
+of a Haskell typeclass. Every result in this file is proved for an *arbitrary* type `C`
+that satisfies the class, so the proofs can use Lang's four conditions and nothing else
+about `C`. In the last section we prove that Mathlib's `ℂ` *implements* the interface.
+That supplies the existence of complex numbers, which Lang takes for granted here (his
+*Algebra* constructs them).
 
-<a id="the-recipe"></a>
+This choice also enforces our ground rules automatically. Since `C` is abstract,
+Mathlib's theorems about `ℂ` do not apply to it, so no proof here can use them, not even
+by accident. What remains is exactly what Lang assumes:
+* his four conditions;
+* general algebra, meaning the laws of a commutative ring, applied by the tactics `ring`
+  and `linear_combination`;
+* facts about the real numbers.
 
-## The recipe
+<a id="notation-bridge-lang-this-file"></a>
 
-Nearly every proof in this section has the same four moves:
+## Notation bridge (Lang → this file)
 
-```lean
-  obtain ⟨a, b⟩ := z      -- "write z = a + bi": take z apart into its two real components
-  change ⟨…, …⟩ = ⟨…, …⟩  -- unfold the definitions: restate the goal as explicit pairs
-  congr 1                 -- two pairs are equal if their components are
-  ring                    -- what is left is algebra of real numbers
-```
-
-The **`change`** line is the key. It replaces the goal with the same goal, every
-definition unfolded, and Lean accepts it only if the new statement is *the same by
-definition*, checked by computation. So the `change` line is Lang's phrase "by the
-definitions", made precise and checked by Lean. Everything after it is about real
-numbers.
-
-In the goal comments, Lean prints the pair `⟨a, b⟩` in record notation, as
-`{ re := a, im := b }`. The two mean the same thing.
-
-<a id="notation-bridge-lang-mathlib"></a>
-
-## Notation bridge (Lang → Mathlib)
-
-| Lang | Mathlib | Notes |
+| Lang | here | notes |
 |---|---|---|
-| $`i`$ | `I` (full name `Complex.I`) | engineers' $`j`$, Python's `1j` |
-| $`(a, b)`$, or $`a + bi`$ | `⟨a, b⟩ : ℂ`, or `a + b * I` | |
-| $`\mathrm{Re} z`$, $`\mathrm{Im} z`$ | `z.re`, `z.im` | |
-| $`\bar z`$ | `conj z` | displays as `(starRingEnd ℂ) z`, see §2 below |
-| $`a^2 + b^2`$ | `normSq z` | "norm squared": no square root |
-| $`\lvert z\rvert`$ | `‖z‖` | Mathlib uses the general *norm* notation |
+| a real number $`a`$, viewed as complex | `(a : C)`, printed `↑a` | condition 1 |
+| $`i`$ | `i` | condition 2 |
+| $`\bar\alpha`$ | `conj α` | |
+| $`\mathrm{Re}(\alpha)`$, $`\mathrm{Im}(\alpha)`$ | `re α`, `im α` | |
+| $`\lvert\alpha\rvert`$ | `cabs α` | "complex absolute value" |
+| $`\alpha^{-1}`$ | `inv α` | a plain function, so it cannot clash with Mathlib's `⁻¹` on `ℂ` |
 
 ```lean
 import Mathlib
 ```
 
 ```lean
+open scoped algebraMap
+
 namespace Nancago.Lang.ComplexAnalysis.Ch01
-
-open Complex ComplexConjugate
 ```
 
 <sub>[↑ contents](#contents)</sub>
 
-<a id="1-complex-numbers-as-pairs-of-reals"></a>
+<a id="the-definition"></a>
 
-## 1. Complex numbers as pairs of reals
+## The definition
 
-Lang defines a complex number to be a pair $`(a, b)`$ of real numbers. Mathlib does exactly
-the same. Its source (`Mathlib/Data/Complex/Basic.lean`) reads
+In Lean, condition 4 says `C` is a **commutative ring** (`CommRing C`). Condition 1 says
+`C` is an **ℝ-algebra** (`Algebra ℝ C`): there is a map $`\mathbb R \to \mathbb C`$
+respecting $`+`$ and $`\times`$, written as a coercion `(a : C)`. Conditions 2 and 3 are the
+two fields of the class. Lang does *not* assume division: he derives it below.
+
+<a id="decl-langcomplex"></a>
+
+**Lang's definition of the complex numbers** (p. 3).
 
 ```lean
-structure Complex : Type where
-  re : ℝ
-  im : ℝ
+class LangComplex (C : Type*) [CommRing C] [Algebra ℝ C] where
+  -- condition 2: a number `i` with `i² = -1`
+  i : C
+  i_mul_i : i * i = -1
+  -- condition 3: every `z` is `a + bi` for exactly one pair of reals `(a, b)`
+  repr : ∀ z : C, ∃! p : ℝ × ℝ, z = (p.1 : C) + (p.2 : C) * i
 ```
 
-so `⟨a, b⟩ : ℂ` is Lang's $`(a, b)`$. Addition, multiplication and $`i`$ are defined by
-Lang's formulas, so the next three facts are proved by `rfl`: Lean only has to unfold
-the definitions and compare.
+<a id="decl-no-real-sqrt-neg-one"></a>
 
-<a id="decl-add-def"></a>
-
-Addition is componentwise: $`(a, b) + (c, d) = (a + c, b + d)`$.
+Lang's motivation: $`x^2 = -1`$ has no real solution, because a square is never
+negative.
 
 ```lean
-theorem add_def (a b c d : ℝ) : (⟨a, b⟩ + ⟨c, d⟩ : ℂ) = ⟨a + c, b + d⟩ := rfl
-```
-
-<a id="decl-mul-def"></a>
-
-Lang's multiplication: $`(a, b)(c, d) = (ac - bd, ad + bc)`$.
-
-```lean
-theorem mul_def (a b c d : ℝ) : (⟨a, b⟩ * ⟨c, d⟩ : ℂ) = ⟨a * c - b * d, a * d + b * c⟩ := rfl
-```
-
-<a id="decl-i-def"></a>
-
-$`i`$ is the pair $`(0, 1)`$.
-
-```lean
-theorem I_def : I = ⟨0, 1⟩ := rfl
-```
-
-<a id="decl-i-mul-i"></a>
-
-$`i^2 = -1`$. By the multiplication rule,
-$`(0,1)(0,1) = (0 \cdot 0 - 1 \cdot 1,\ 0 \cdot 1 + 1 \cdot 0)`$, which is $`(-1, 0)`$.
-
-```lean
-theorem I_mul_I : I * I = -1 := by
-  -- ⊢ I * I = -1
-  change (⟨0 * 0 - 1 * 1, 0 * 1 + 1 * 0⟩ : ℂ) = ⟨-1, -0⟩
-  -- ⊢ { re := 0 * 0 - 1 * 1, im := 0 * 1 + 1 * 0 } = { re := -1, im := -0 }
-  congr 1 <;> ring
+theorem no_real_sqrt_neg_one : ¬ ∃ x : ℝ, x ^ 2 = -1 := by
+  -- ⊢ ¬∃ x, x ^ 2 = -1
+  rintro ⟨x, hx⟩
+  -- x : ℝ
+  -- hx : x ^ 2 = -1
+  -- ⊢ False
+  nlinarith [sq_nonneg x]
   -- ✓ goal closed
+
+namespace LangComplex
 ```
 
-<a id="decl-pair-eq"></a>
+<a id="decl-ofreal-ofnat"></a>
 
-Every pair $`(a, b)`$ can be written $`a + bi`$, where the real number $`a`$ is identified
-with $`(a, 0)`$. From here on Lang writes complex numbers this way.
+Real numerals stay numerals: the real number $`2`$, viewed as complex, is the complex
+number $`2`$. This is condition 1 applied to $`2 = 1 + 1`$.
 
 ```lean
-theorem pair_eq (a b : ℝ) : (⟨a, b⟩ : ℂ) = a + b * I := by
+@[simp, norm_cast]
+theorem ofReal_ofNat {C : Type*} [CommRing C] [Algebra ℝ C] (n : ℕ) [n.AtLeastTwo] :
+    ((no_index (OfNat.ofNat n) : ℝ) : C) = OfNat.ofNat n :=
+  map_ofNat (algebraMap ℝ C) n
+
+variable {C : Type*} [CommRing C] [Algebra ℝ C] [LangComplex C]
+```
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="real-and-imaginary-parts-from-uniqueness"></a>
+
+## Real and imaginary parts, from uniqueness
+
+Condition 3 lets us *name* the $`a`$ and $`b`$ in $`z = a + bi`$. These are Lang's
+$`\mathrm{Re}(z)`$ and $`\mathrm{Im}(z)`$ (p. 5), which he introduces a little later. We need
+them now, because Lean needs a definition for the conjugate.
+
+<a id="decl-re"></a>
+
+The real part: the $`a`$ in $`z = a + bi`$.
+
+```lean
+noncomputable def re (z : C) : ℝ := (repr z).exists.choose.1
+```
+
+<a id="decl-im"></a>
+
+The imaginary part: the $`b`$ in $`z = a + bi`$.
+
+```lean
+noncomputable def im (z : C) : ℝ := (repr z).exists.choose.2
+```
+
+<a id="decl-re-add-im"></a>
+
+Every complex number is $`\mathrm{Re}(z) + \mathrm{Im}(z)\, i`$.
+
+```lean
+theorem re_add_im (z : C) : z = (re z : C) + (im z : C) * i :=
+  (repr z).exists.choose_spec
+```
+
+<a id="decl-exists-repr"></a>
+
+"Write $`z = a + bi`$." Proofs begin with `obtain ⟨a, b, rfl⟩ := exists_repr z`, which
+replaces `z` by `a + b * i` everywhere.
+
+```lean
+theorem exists_repr (z : C) : ∃ a b : ℝ, z = (a : C) + (b : C) * i :=
+  ⟨_, _, re_add_im z⟩
+```
+
+<a id="decl-eq-of-repr"></a>
+
+Uniqueness: if $`z = a + bi`$ then $`\mathrm{Re}(z) = a`$ and $`\mathrm{Im}(z) = b`$.
+
+```lean
+theorem eq_of_repr {z : C} {a b : ℝ} (h : z = (a : C) + (b : C) * i) :
+    re z = a ∧ im z = b :=
+  Prod.ext_iff.mp ((repr z).unique (y₁ := (re z, im z)) (y₂ := (a, b)) (re_add_im z) h)
+
+theorem re_repr (a b : ℝ) : re ((a : C) + (b : C) * i) = a := (eq_of_repr rfl).1
+
+theorem im_repr (a b : ℝ) : im ((a : C) + (b : C) * i) = b := (eq_of_repr rfl).2
+```
+
+<a id="decl-ofreal-inj"></a>
+
+Different reals stay different in $`\mathbb C`$: $`a = a + 0i`$, and representations are
+unique.
+
+```lean
+theorem ofReal_inj {a b : ℝ} : (a : C) = b ↔ a = b := by
+  -- C : Type u_1
   -- a b : ℝ
-  -- ⊢ { re := a, im := b } = ↑a + ↑b * I
-  change (⟨a, b⟩ : ℂ) = ⟨a + (b * 0 - 0 * 1), 0 + (b * 1 + 0 * 0)⟩
-  -- ⊢ { re := a, im := b } = { re := a + (b * 0 - 0 * 1), im := 0 + (b * 1 + 0 * 0) }
-  congr 1 <;> ring
+  -- ⊢ ↑a = ↑b ↔ a = b
+  constructor
+  -- case mp
+  -- ⊢ ↑a = ↑b → a = b
+  --
+  -- case mpr
+  -- ⊢ a = b → ↑a = ↑b
+  · intro h
+    -- case mp
+    -- h : ↑a = ↑b
+    -- ⊢ a = b
+    have h1 : (a : C) = (a : C) + ((0 : ℝ) : C) * i := by push_cast; ring
+    -- case mp
+    -- h1 : ↑a = ↑a + ↑0 * i
+    -- ⊢ a = b
+    have h2 : (a : C) = (b : C) + ((0 : ℝ) : C) * i := by rw [h]; push_cast; ring
+    -- case mp
+    -- h2 : ↑a = ↑b + ↑0 * i
+    -- ⊢ a = b
+    exact (eq_of_repr h1).1.symm.trans (eq_of_repr h2).1
+    -- ✓ goal closed
+  · rintro rfl
+    -- case mpr
+    -- a : ℝ
+    -- ⊢ ↑a = ↑a
+    rfl
+    -- ✓ goal closed
+```
+
+<a id="decl-zero-ne-one"></a>
+
+$`0 \ne 1`$ in $`\mathbb C`$, because $`0 \ne 1`$ in $`\mathbb R`$.
+
+```lean
+theorem zero_ne_one' : (0 : C) ≠ 1 := by
+  -- C : Type u_1
+  -- ⊢ 0 ≠ 1
+  intro h
+  -- h : 0 = 1
+  -- ⊢ False
+  have : ((0 : ℝ) : C) = ((1 : ℝ) : C) := by push_cast; exact h
+  -- this : ↑0 = ↑1
+  -- ⊢ False
+  exact zero_ne_one (ofReal_inj.mp this)
   -- ✓ goal closed
 ```
 
 <sub>[↑ contents](#contents)</sub>
 
-<a id="2-the-conjugate"></a>
+<a id="addition-and-multiplication-p-4"></a>
 
-## 2. The conjugate
+## Addition and multiplication (p. 4)
 
-For $`z = a + bi`$, Lang defines $`\bar z = a - bi`$. This is again Mathlib's definition.
+"Addition of complex numbers is carried out componentwise." In multiplying, "we use the
+rule $`i^2 = -1`$ to simplify a product and to put it in the form $`a + bi`$". In Lean that
+rule is the tactic `linear_combination e * i_mul_i`: it checks that the two sides differ
+by $`e \cdot (i^2 + 1)`$, which is $`0`$.
 
-<a id="decl-conj-def"></a>
+<a id="decl-add-repr"></a>
 
-$`\overline{(a, b)} = (a, -b)`$.
+$`(a + bi) + (c + di) = (a + c) + (b + d)i`$.
 
 ```lean
-theorem conj_def (a b : ℝ) : conj (⟨a, b⟩ : ℂ) = ⟨a, -b⟩ := rfl
+theorem add_repr (a b c d : ℝ) :
+    ((a : C) + (b : C) * i) + ((c : C) + (d : C) * i)
+      = ((a + c : ℝ) : C) + ((b + d : ℝ) : C) * i := by
+  -- C : Type u_1
+  -- a b c d : ℝ
+  -- ⊢ ↑a + ↑b * i + (↑c + ↑d * i) = ↑(a + c) + ↑(b + d) * i
+  push_cast
+  -- ⊢ ↑a + ↑b * i + (↑c + ↑d * i) = ↑a + ↑c + (↑b + ↑d) * i
+  ring
+  -- ✓ goal closed
 ```
 
-<a id="decl-mul-conj-eq"></a>
-
-$`z \bar z = a^2 + b^2`$. In particular $`z\bar z`$ is a real number.
-
-*Proof.* $`(a, b)(a, -b) = (a \cdot a - b \cdot (-b),\ a \cdot (-b) + b \cdot a)`$,
-and the components simplify to $`a^2 + b^2`$ and $`0`$.
+Lang's example: $`(2 + 3i) + (-1 + 5i) = 1 + 8i`$.
 
 ```lean
-theorem mul_conj_eq (a b : ℝ) : (⟨a, b⟩ : ℂ) * conj ⟨a, b⟩ = ⟨a * a + b * b, 0⟩ := by
+example : ((2 : C) + 3 * i) + (-1 + 5 * i) = 1 + 8 * i := by
+  -- C : Type u_1
+  -- ⊢ 2 + 3 * i + (-1 + 5 * i) = 1 + 8 * i
+  ring
+  -- ✓ goal closed
+```
+
+Lang's example, line by line: $`(2 + 3i)(1 - i) = 5 + i`$.
+
+```lean
+example : ((2 : C) + 3 * i) * (1 - i) = 5 + i := by
+  -- C : Type u_1
+  -- ⊢ (2 + 3 * i) * (1 - i) = 5 + i
+  calc ((2 : C) + 3 * i) * (1 - i) = 2 * (1 - i) + 3 * i * (1 - i) := by ring
+    _ = 2 - 2 * i + 3 * i - 3 * (i * i) := by ring
+    _ = 2 + i - 3 * (-1) := by rw [i_mul_i (C := C)]; ring
+                               -- ⊢ 2 - 2 * i + 3 * i - 3 * -1 = 2 + i - 3 * -1
+    _ = 2 + 3 + i := by ring
+    _ = 5 + i := by norm_num
+  -- ✓ goal closed
+```
+
+<a id="decl-mul-repr"></a>
+
+The general rule: $`(a + bi)(c + di) = (ac - bd) + (ad + bc)i`$.
+
+```lean
+theorem mul_repr (a b c d : ℝ) :
+    ((a : C) + (b : C) * i) * ((c : C) + (d : C) * i)
+      = ((a * c - b * d : ℝ) : C) + ((a * d + b * c : ℝ) : C) * i := by
+  -- C : Type u_1
+  -- a b c d : ℝ
+  -- ⊢ (↑a + ↑b * i) * (↑c + ↑d * i) = ↑(a * c - b * d) + ↑(a * d + b * c) * i
+  push_cast
+  -- ⊢ (↑a + ↑b * i) * (↑c + ↑d * i) = ↑a * ↑c - ↑b * ↑d + (↑a * ↑d + ↑b * ↑c) * i
+  linear_combination (b : C) * d * i_mul_i (C := C)
+  -- ✓ goal closed
+```
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="the-conjugate-pp-4-5"></a>
+
+## The conjugate (pp. 4–5)
+
+"Let $`\alpha = a + bi`$. We define $`\bar\alpha`$ to be $`a - bi`$."
+
+<a id="decl-conj"></a>
+
+The conjugate $`\bar z = a - bi`$, where $`z = a + bi`$.
+
+```lean
+noncomputable def conj (z : C) : C := (re z : C) - (im z : C) * i
+```
+
+<a id="decl-conj-repr"></a>
+
+$`\overline{a + bi} = a - bi`$.
+
+```lean
+theorem conj_repr (a b : ℝ) : conj ((a : C) + (b : C) * i) = (a : C) - (b : C) * i := by
+  -- C : Type u_1
   -- a b : ℝ
-  -- ⊢ { re := a, im := b } * (starRingEnd ℂ) { re := a, im := b } =
-  --     { re := a * a + b * b, im := 0 }
-  change (⟨a * a - b * -b, a * -b + b * a⟩ : ℂ) = ⟨a * a + b * b, 0⟩
-  -- ⊢ { re := a * a - b * -b, im := a * -b + b * a } = { re := a * a + b * b, im := 0 }
-  congr 1 <;> ring
+  -- ⊢ conj (↑a + ↑b * i) = ↑a - ↑b * i
+  rw [conj, re_repr, im_repr]
+  -- after rewriting with `conj`:
+  --   ⊢ ↑(re (↑a + ↑b * i)) - ↑(im (↑a + ↑b * i)) * i = ↑a - ↑b * i
+  -- after rewriting with `re_repr`:
+  --   ⊢ ↑a - ↑(im (↑a + ↑b * i)) * i = ↑a - ↑b * i
+  -- after rewriting with `im_repr`:
+  --   ⊢ ↑a - ↑b * i = ↑a - ↑b * i
+  -- ✓ goal closed (`rw` finishes by trying `rfl`)
+```
+
+Lang's example: $`\overline{2 + 3i} = 2 - 3i`$.
+
+```lean
+example : conj ((2 : C) + 3 * i) = 2 - 3 * i := by
+  -- C : Type u_1
+  -- ⊢ conj (2 + 3 * i) = 2 - 3 * i
+  have := conj_repr (C := C) 2 3
+  -- this : conj (↑2 + ↑3 * i) = ↑2 - ↑3 * i
+  -- ⊢ conj (2 + 3 * i) = 2 - 3 * i
+  push_cast at this
+  -- this : conj (2 + 3 * i) = 2 - 3 * i
+  -- ⊢ conj (2 + 3 * i) = 2 - 3 * i
+  exact this
   -- ✓ goal closed
 ```
 
-**Mathlib's view.** Mathlib calls $`a^2 + b^2`$ `normSq z` ("norm squared"), and
-states the fact above for arbitrary `z` as `Complex.mul_conj : z * conj z = normSq z`.
+<a id="decl-mul-conj"></a>
 
-**Why does Lean print `starRingEnd ℂ`?** When Lean prints `conj z`, it shows
-`(starRingEnd ℂ) z`. Conjugation is one instance of a general structure. A *star ring* is
-a ring with an involution $`x \mapsto x^*`$ that reverses products: complex conjugation, the
-transpose of a real matrix, the adjoint of an operator. `starRingEnd ℂ` is "the star
-operation of ℂ, packaged as a ring homomorphism". You can ignore this for now and read it
-as $`\bar z`$.
+"We see at once that $`\alpha\bar\alpha = a^2 + b^2`$" (p. 5):
+$`(a + bi)(a - bi) = a^2 - b^2 i^2 = a^2 + b^2`$.
 
 ```lean
-example (a b : ℝ) : normSq ⟨a, b⟩ = a * a + b * b := rfl
-example (z : ℂ) : z * conj z = normSq z := mul_conj z
+theorem mul_conj (z : C) : z * conj z = ((re z ^ 2 + im z ^ 2 : ℝ) : C) := by
+  -- C : Type u_1
+  -- z : C
+  -- ⊢ z * conj z = ↑(re z ^ 2 + im z ^ 2)
+  obtain ⟨a, b, rfl⟩ := exists_repr z
+  -- a b : ℝ
+  -- ⊢ (↑a + ↑b * i) * conj (↑a + ↑b * i) = ↑(re (↑a + ↑b * i) ^ 2 + im (↑a + ↑b * i) ^ 2)
+  rw [conj_repr, re_repr, im_repr]
+  -- after rewriting with `conj_repr`:
+  --   ⊢ (↑a + ↑b * i) * (↑a - ↑b * i) = ↑(re (↑a + ↑b * i) ^ 2 + im (↑a + ↑b * i) ^ 2)
+  -- after rewriting with `re_repr`:
+  --   ⊢ (↑a + ↑b * i) * (↑a - ↑b * i) = ↑(a ^ 2 + im (↑a + ↑b * i) ^ 2)
+  -- after rewriting with `im_repr`:
+  --   ⊢ (↑a + ↑b * i) * (↑a - ↑b * i) = ↑(a ^ 2 + b ^ 2)
+  push_cast
+  -- ⊢ (↑a + ↑b * i) * (↑a - ↑b * i) = ↑a ^ 2 + ↑b ^ 2
+  linear_combination (-(b : C) ^ 2) * i_mul_i (C := C)
+  -- ✓ goal closed
 ```
 
 <sub>[↑ contents](#contents)</sub>
 
-<a id="3-example-the-inverse-of"></a>
+<a id="division-p-5"></a>
 
-## 3. Example: the inverse of $`1 + i`$
+## Division (p. 5)
 
-If $`z \ne 0`$ then $`z\bar z = a^2 + b^2`$ is a nonzero real number. Then
-$`z \cdot \bar z/(a^2+b^2) = 1`$, so
-$$z^{-1} = \bar z \cdot \frac{1}{a^2 + b^2}.$$
-Mathlib *defines* the inverse by exactly this formula. Lang's example: for $`z = 1 + i`$ the
-conjugate is $`1 - i`$ and $`a^2 + b^2 = 2`$, so $`(1+i)^{-1} = (1-i)/2`$, which is
-the pair $`(\tfrac12, -\tfrac12)`$.
+Division is not one of Lang's conditions. He derives it. If $`\alpha = a + bi \ne 0`$, let
+$`\lambda = \bar\alpha / (a^2 + b^2)`$. Then $`\alpha\lambda = \alpha\bar\alpha/(a^2+b^2) = 1`$.
+The division by $`a^2 + b^2`$ is division of *real* numbers.
 
-We state the answer as a pair. Writing it as $`(1 - i)/2`$ also requires knowing that the
-real number $`\tfrac12`$, viewed as the complex number $`(\tfrac12, 0)`$, is the complex
-inverse of $`2`$. Lang uses that silently, but it is a theorem, not a definition (see
-Mathlib's view below).
+<a id="decl-normsq-ne-zero"></a>
+
+If $`\alpha \ne 0`$ then $`a^2 + b^2 \ne 0`$: otherwise $`a = b = 0`$ and $`\alpha = 0`$.
+
+```lean
+theorem normSq_ne_zero {z : C} (hz : z ≠ 0) : re z ^ 2 + im z ^ 2 ≠ 0 := by
+  -- C : Type u_1
+  -- z : C
+  -- hz : z ≠ 0
+  -- ⊢ re z ^ 2 + im z ^ 2 ≠ 0
+  intro h
+  -- h : re z ^ 2 + im z ^ 2 = 0
+  -- ⊢ False
+  have ha : re z = 0 := by nlinarith [sq_nonneg (re z), sq_nonneg (im z)]
+  -- ha : re z = 0
+  -- ⊢ False
+  have hb : im z = 0 := by nlinarith [sq_nonneg (re z), sq_nonneg (im z)]
+  -- hb : im z = 0
+  -- ⊢ False
+  apply hz
+  -- ⊢ z = 0
+  rw [re_add_im z, ha, hb]
+  -- after rewriting with `re_add_im z`:
+  --   ⊢ ↑(re z) + ↑(im z) * i = 0
+  -- after rewriting with `ha`:
+  --   ⊢ ↑0 + ↑(im z) * i = 0
+  -- after rewriting with `hb`:
+  --   ⊢ ↑0 + ↑0 * i = 0
+  push_cast
+  -- ⊢ 0 + 0 * i = 0
+  ring
+  -- ✓ goal closed
+```
+
+<a id="decl-inv"></a>
+
+The inverse $`\lambda = \bar\alpha \cdot \dfrac{1}{a^2 + b^2}`$.
+
+```lean
+noncomputable def inv (z : C) : C := (((re z ^ 2 + im z ^ 2)⁻¹ : ℝ) : C) * conj z
+```
+
+<a id="decl-mul-inv"></a>
+
+$`\alpha\lambda = 1`$, because
+$$\alpha \cdot \dfrac{\bar\alpha}{a^2+b^2} = \dfrac{\alpha\bar\alpha}{a^2+b^2} = 1.$$
+
+```lean
+theorem mul_inv {z : C} (hz : z ≠ 0) : z * inv z = 1 := by
+  -- C : Type u_1
+  -- z : C
+  -- hz : z ≠ 0
+  -- ⊢ z * inv z = 1
+  rw [inv, mul_left_comm, mul_conj, ← algebraMap.coe_mul, inv_mul_cancel₀ (normSq_ne_zero hz),
+    algebraMap.coe_one]
+  -- ✓ goal closed
+```
+
+<a id="decl-inv-mul"></a>
+
+$`\lambda\alpha = 1`$ too, by commutativity.
+
+```lean
+theorem inv_mul {z : C} (hz : z ≠ 0) : inv z * z = 1 := by
+  -- C : Type u_1
+  -- z : C
+  -- hz : z ≠ 0
+  -- ⊢ inv z * z = 1
+  rw [mul_comm, mul_inv hz]
+  -- after rewriting with `mul_comm`:
+  --   ⊢ z * inv z = 1
+  -- after rewriting with `mul_inv hz`:
+  --   ⊢ 1 = 1
+  -- ✓ goal closed (`rw` finishes by trying `rfl`)
+```
+
+<a id="decl-eq-inv"></a>
+
+An inverse is unique: if $`\alpha\mu = 1`$, then $`\mu = \lambda`$. This justifies
+calling $`\lambda`$ *the* inverse.
+
+```lean
+theorem eq_inv {z w : C} (h : z * w = 1) : w = inv z := by
+  -- C : Type u_1
+  -- z w : C
+  -- h : z * w = 1
+  -- ⊢ w = inv z
+  have hz : z ≠ 0 := by
+    rintro rfl
+    -- w : C
+    -- h : 0 * w = 1
+    -- ⊢ False
+    exact zero_ne_one' (by simpa using h)
+  -- hz : z ≠ 0
+  -- ⊢ w = inv z
+  calc w = (inv z * z) * w := by rw [inv_mul hz, one_mul]
+    _ = inv z * (z * w) := by ring
+    _ = inv z := by rw [h, mul_one]
+  -- ✓ goal closed
+```
 
 <a id="decl-inv-one-add-i"></a>
 
-$`(1 + i)^{-1} = (\tfrac12, -\tfrac12)`$, computed the way Lang does.
+**Example** (p. 5): "the conjugate of $`1 + i`$ is $`1 - i`$ and $`(1 + i)(1 - i) = 2`$.
+Hence $`(1 + i)^{-1} = \dfrac{1 - i}{2}`$."
 
 ```lean
-theorem inv_one_add_I : (1 + I)⁻¹ = ⟨1 / 2, -1 / 2⟩ := by
-  -- ⊢ (1 + I)⁻¹ = { re := 1 / 2, im := -1 / 2 }
-  -- The definition of the inverse: z⁻¹ = z̄ · (a² + b²)⁻¹, with (a² + b²)⁻¹ as a pair (r, 0).
-  change conj (1 + I) * ⟨(normSq (1 + I))⁻¹, 0⟩ = ⟨1 / 2, -1 / 2⟩
-  -- ⊢ (starRingEnd ℂ) (1 + I) * { re := (normSq (1 + I))⁻¹, im := 0 } =
-  --     { re := 1 / 2, im := -1 / 2 }
-  -- The conjugate of 1 + i is 1 - i, the pair (1, -1).
-  have conj_eq : conj (1 + I) = ⟨1, -1⟩ := by
-    change (⟨1 + 0, -(0 + 1)⟩ : ℂ) = ⟨1, -1⟩
-    -- ⊢ { re := 1 + 0, im := -(0 + 1) } = { re := 1, im := -1 }
-    congr 1 <;> ring
-  -- conj_eq : (starRingEnd ℂ) (1 + I) = { re := 1, im := -1 }
-  -- ⊢ (starRingEnd ℂ) (1 + I) * { re := (normSq (1 + I))⁻¹, im := 0 } =
-  --     { re := 1 / 2, im := -1 / 2 }
-  -- a² + b² = 1 + 1 = 2.
-  have normSq_eq : normSq (1 + I) = 2 := by
-    change (1 + 0) * (1 + 0) + (0 + 1) * (0 + 1) = (2 : ℝ)
-    -- ⊢ (1 + 0) * (1 + 0) + (0 + 1) * (0 + 1) = 2
-    norm_num
-  -- normSq_eq : normSq (1 + I) = 2
-  -- ⊢ (starRingEnd ℂ) (1 + I) * { re := (normSq (1 + I))⁻¹, im := 0 } =
-  --     { re := 1 / 2, im := -1 / 2 }
-  rw [conj_eq, normSq_eq]
-  -- after rewriting with `conj_eq`:
-  --   ⊢ { re := 1, im := -1 } * { re := (normSq (1 + I))⁻¹, im := 0 } =
-  --       { re := 1 / 2, im := -1 / 2 }
-  -- after rewriting with `normSq_eq`:
-  --   ⊢ { re := 1, im := -1 } * { re := 2⁻¹, im := 0 } = { re := 1 / 2, im := -1 / 2 }
-  -- Multiply out (1, -1) · (1/2, 0) with Lang's multiplication rule.
-  change (⟨1 * 2⁻¹ - -1 * 0, 1 * 0 + -1 * 2⁻¹⟩ : ℂ) = ⟨1 / 2, -1 / 2⟩
-  -- ⊢ { re := 1 * 2⁻¹ - -1 * 0, im := 1 * 0 + -1 * 2⁻¹ } = { re := 1 / 2, im := -1 / 2 }
-  congr 1 <;> norm_num
-  -- ✓ goal closed
-```
-
-**Mathlib's view.** Mathlib's form, $`(1 + i)^{-1} = (1 - i)/2`$, comes from the
-formula `Complex.inv_def` together with the cast lemma `Complex.ofReal_inv`
-("the real $`r^{-1}`$, viewed in $`\mathbb C`$, is the complex $`r^{-1}`$").
-
-```lean
-example : (1 + I)⁻¹ = (1 - I) / 2 := by
-  -- ⊢ (1 + I)⁻¹ = (1 - I) / 2
-  rw [inv_def, normSq_apply]
-  -- after rewriting with `inv_def`:
-  --   ⊢ (starRingEnd ℂ) (1 + I) * ↑(normSq (1 + I))⁻¹ = (1 - I) / 2
-  -- after rewriting with `normSq_apply`:
-  --   ⊢ (starRingEnd ℂ) (1 + I) * ↑((1 + I).re * (1 + I).re + (1 + I).im * (1 + I).im)⁻¹ =
-  --       (1 - I) / 2
-  simp [sub_eq_add_neg]
-  -- ⊢ (1 + -I) * (1 + 1)⁻¹ = (1 + -I) / 2
-  norm_num
-  -- ⊢ (1 + -I) * (1 / 2) = (1 + -I) / 2
-  ring
+theorem inv_one_add_I : inv (1 + i : C) = ((1 / 2 : ℝ) : C) * (1 - i) := by
+  -- C : Type u_1
+  -- ⊢ inv (1 + i) = ↑(1 / 2) * (1 - i)
+  have h2 : (1 + i : C) * (1 - i) = 2 := by
+    linear_combination (-1 : C) * i_mul_i (C := C)
+  -- h2 : (1 + i) * (1 - i) = 2
+  -- ⊢ inv (1 + i) = ↑(1 / 2) * (1 - i)
+  symm
+  -- ⊢ ↑(1 / 2) * (1 - i) = inv (1 + i)
+  apply eq_inv
+  -- ⊢ (1 + i) * (↑(1 / 2) * (1 - i)) = 1
+  calc (1 + i : C) * (((1 / 2 : ℝ) : C) * (1 - i))
+        = ((1 / 2 : ℝ) : C) * ((1 + i) * (1 - i)) := by ring
+    _ = ((1 / 2 : ℝ) : C) * 2 := by rw [h2]
+    _ = ((1 / 2 * 2 : ℝ) : C) := by rw [algebraMap.coe_mul, ofReal_ofNat]
+    _ = 1 := by norm_num
   -- ✓ goal closed
 ```
 
 <sub>[↑ contents](#contents)</sub>
 
-<a id="4-real-part-imaginary-part-absolute-value"></a>
+<a id="theorem-1-1-p-5"></a>
 
-## 4. Real part, imaginary part, absolute value
+## Theorem 1.1 (p. 5)
 
-For $`z = a + bi`$: $`\mathrm{Re} z = a`$, $`\mathrm{Im} z = b`$, and
-$$\lvert z\rvert = \sqrt{a^2 + b^2} = \sqrt{z \bar z}.$$
-Geometrically, $`\lvert z\rvert`$ is the length of the vector $`(a, b)`$. In Mathlib all three
-are again the definitions.
+> **Theorem 1.1.** Let $`\alpha, \beta`$ be complex numbers. Then
+> $`\overline{\alpha\beta} = \bar\alpha\bar\beta`$,
+> $`\overline{\alpha + \beta} = \bar\alpha + \bar\beta`$, and $`\bar{\bar\alpha} = \alpha`$.
 
-```lean
-example (a b : ℝ) : (⟨a, b⟩ : ℂ).re = a := rfl
-example (a b : ℝ) : (⟨a, b⟩ : ℂ).im = b := rfl
-```
-
-<a id="decl-norm-def"></a>
-
-$`\lvert a + bi\rvert = \sqrt{a^2 + b^2}`$, by definition.
-
-```lean
-theorem norm_def' (a b : ℝ) : ‖(⟨a, b⟩ : ℂ)‖ = Real.sqrt (a * a + b * b) := rfl
-```
-
-<a id="decl-sum-sq-nonneg"></a>
-
-$`a^2 + b^2 \ge 0`$, so the square root makes sense.
-
-```lean
-theorem sum_sq_nonneg (a b : ℝ) : 0 ≤ a * a + b * b :=
-  add_nonneg (mul_self_nonneg a) (mul_self_nonneg b)
-```
-
-<a id="decl-norm-nonneg"></a>
-
-$`\lvert z\rvert \ge 0`$: square roots are nonnegative.
-
-```lean
-theorem norm_nonneg' (z : ℂ) : 0 ≤ ‖z‖ := Real.sqrt_nonneg _
-```
-
-<sub>[↑ contents](#contents)</sub>
-
-<a id="5-theorem-1-1-properties-of-the-conjugate"></a>
-
-## 5. Theorem 1.1: properties of the conjugate
-
-> **Theorem 1.1.** For complex numbers $`z, w`$:
-> $`\overline{z + w} = \bar z + \bar w`$, $`\overline{zw} = \bar z\,\bar w`$, and $`\bar{\bar z} = z`$.
-
-Lang: "the proofs follow immediately from the definitions". Here they are, by the recipe.
-The `change` lines display the unfolded definitions, and the rest is real algebra.
-
-<a id="decl-conj-add"></a>
-
-$`\overline{z + w} = \bar z + \bar w`$.
-
-Unfolded: the left side is $`\overline{(a + c, b + d)} = (a + c, -(b + d))`$, and the right
-side is $`(a, -b) + (c, -d) = (a + c, -b + -d)`$.
-
-```lean
-theorem conj_add' (z w : ℂ) : conj (z + w) = conj z + conj w := by
-  -- z w : ℂ
-  -- ⊢ (starRingEnd ℂ) (z + w) = (starRingEnd ℂ) z + (starRingEnd ℂ) w
-  obtain ⟨a, b⟩ := z
-  -- w : ℂ
-  -- a b : ℝ
-  -- ⊢ (starRingEnd ℂ) ({ re := a, im := b } + w) =
-  --     (starRingEnd ℂ) { re := a, im := b } + (starRingEnd ℂ) w
-  obtain ⟨c, d⟩ := w
-  -- a b c d : ℝ
-  -- ⊢ (starRingEnd ℂ) ({ re := a, im := b } + { re := c, im := d }) =
-  --     (starRingEnd ℂ) { re := a, im := b } + (starRingEnd ℂ) { re := c, im := d }
-  change (⟨a + c, -(b + d)⟩ : ℂ) = ⟨a + c, -b + -d⟩
-  -- ⊢ { re := a + c, im := -(b + d) } = { re := a + c, im := -b + -d }
-  congr 1
-  -- case e_im
-  -- ⊢ -(b + d) = -b + -d
-  ring
-  -- ✓ goal closed
-```
+Lang: "The proofs follow immediately from the definitions of addition, multiplication,
+and the complex conjugate. We leave them as exercises (Exercises 3 and 4)." Here are the
+exercises done. Write $`\alpha = a + bi`$ and $`\beta = c + di`$, multiply out, and compare.
 
 <a id="decl-conj-mul"></a>
 
-$`\overline{zw} = \bar z\,\bar w`$.
-
-Unfolded: the left side is $`\overline{(ac - bd, ad + bc)} = (ac - bd, -(ad + bc))`$, and the
-right side is $`(a, -b)(c, -d) = (ac - (-b)(-d),\ a(-d) + (-b)c)`$.
+$`\overline{\alpha\beta} = \bar\alpha\bar\beta`$. Both sides equal
+$`(ac - bd) - (ad + bc)i`$.
 
 ```lean
-theorem conj_mul' (z w : ℂ) : conj (z * w) = conj z * conj w := by
-  -- z w : ℂ
-  -- ⊢ (starRingEnd ℂ) (z * w) = (starRingEnd ℂ) z * (starRingEnd ℂ) w
-  obtain ⟨a, b⟩ := z
-  -- w : ℂ
+theorem conj_mul (α β : C) : conj (α * β) = conj α * conj β := by
+  -- C : Type u_1
+  -- α β : C
+  -- ⊢ conj (α * β) = conj α * conj β
+  obtain ⟨a, b, rfl⟩ := exists_repr α
+  -- β : C
   -- a b : ℝ
-  -- ⊢ (starRingEnd ℂ) ({ re := a, im := b } * w) =
-  --     (starRingEnd ℂ) { re := a, im := b } * (starRingEnd ℂ) w
-  obtain ⟨c, d⟩ := w
+  -- ⊢ conj ((↑a + ↑b * i) * β) = conj (↑a + ↑b * i) * conj β
+  obtain ⟨c, d, rfl⟩ := exists_repr β
   -- a b c d : ℝ
-  -- ⊢ (starRingEnd ℂ) ({ re := a, im := b } * { re := c, im := d }) =
-  --     (starRingEnd ℂ) { re := a, im := b } * (starRingEnd ℂ) { re := c, im := d }
-  change (⟨a * c - b * d, -(a * d + b * c)⟩ : ℂ) = ⟨a * c - -b * -d, a * -d + -b * c⟩
-  -- ⊢ { re := a * c - b * d, im := -(a * d + b * c) } =
-  --     { re := a * c - -b * -d, im := a * -d + -b * c }
-  congr 1 <;> ring
+  -- ⊢ conj ((↑a + ↑b * i) * (↑c + ↑d * i)) = conj (↑a + ↑b * i) * conj (↑c + ↑d * i)
+  rw [mul_repr, conj_repr, conj_repr, conj_repr]
+  -- after rewriting with `mul_repr`:
+  --   ⊢ conj (↑(a * c - b * d) + ↑(a * d + b * c) * i) = conj (↑a + ↑b * i) * conj (↑c + ↑d * i)
+  -- after rewriting with `conj_repr`:
+  --   ⊢ ↑(a * c - b * d) - ↑(a * d + b * c) * i = conj (↑a + ↑b * i) * conj (↑c + ↑d * i)
+  -- after rewriting with `conj_repr`:
+  --   ⊢ ↑(a * c - b * d) - ↑(a * d + b * c) * i = (↑a - ↑b * i) * conj (↑c + ↑d * i)
+  -- after rewriting with `conj_repr`:
+  --   ⊢ ↑(a * c - b * d) - ↑(a * d + b * c) * i = (↑a - ↑b * i) * (↑c - ↑d * i)
+  push_cast
+  -- ⊢ ↑a * ↑c - ↑b * ↑d - (↑a * ↑d + ↑b * ↑c) * i = (↑a - ↑b * i) * (↑c - ↑d * i)
+  linear_combination (-(b : C) * d) * i_mul_i (C := C)
+  -- ✓ goal closed
+```
+
+<a id="decl-conj-add"></a>
+
+$`\overline{\alpha + \beta} = \bar\alpha + \bar\beta`$. Both sides equal
+$`(a + c) - (b + d)i`$.
+
+```lean
+theorem conj_add (α β : C) : conj (α + β) = conj α + conj β := by
+  -- C : Type u_1
+  -- α β : C
+  -- ⊢ conj (α + β) = conj α + conj β
+  obtain ⟨a, b, rfl⟩ := exists_repr α
+  -- β : C
+  -- a b : ℝ
+  -- ⊢ conj (↑a + ↑b * i + β) = conj (↑a + ↑b * i) + conj β
+  obtain ⟨c, d, rfl⟩ := exists_repr β
+  -- a b c d : ℝ
+  -- ⊢ conj (↑a + ↑b * i + (↑c + ↑d * i)) = conj (↑a + ↑b * i) + conj (↑c + ↑d * i)
+  rw [add_repr, conj_repr, conj_repr, conj_repr]
+  -- after rewriting with `add_repr`:
+  --   ⊢ conj (↑(a + c) + ↑(b + d) * i) = conj (↑a + ↑b * i) + conj (↑c + ↑d * i)
+  -- after rewriting with `conj_repr`:
+  --   ⊢ ↑(a + c) - ↑(b + d) * i = conj (↑a + ↑b * i) + conj (↑c + ↑d * i)
+  -- after rewriting with `conj_repr`:
+  --   ⊢ ↑(a + c) - ↑(b + d) * i = ↑a - ↑b * i + conj (↑c + ↑d * i)
+  -- after rewriting with `conj_repr`:
+  --   ⊢ ↑(a + c) - ↑(b + d) * i = ↑a - ↑b * i + (↑c - ↑d * i)
+  push_cast
+  -- ⊢ ↑a + ↑c - (↑b + ↑d) * i = ↑a - ↑b * i + (↑c - ↑d * i)
+  ring
   -- ✓ goal closed
 ```
 
 <a id="decl-conj-conj"></a>
 
-$`\bar{\bar z} = z`$: negating the imaginary part twice gives it back.
+$`\bar{\bar\alpha} = \alpha`$: $`\overline{a - bi} = \overline{a + (-b)i} = a + bi`$.
 
 ```lean
-theorem conj_conj' (z : ℂ) : conj (conj z) = z := by
-  -- z : ℂ
-  -- ⊢ (starRingEnd ℂ) ((starRingEnd ℂ) z) = z
-  obtain ⟨a, b⟩ := z
+theorem conj_conj (α : C) : conj (conj α) = α := by
+  -- C : Type u_1
+  -- α : C
+  -- ⊢ conj (conj α) = α
+  obtain ⟨a, b, rfl⟩ := exists_repr α
   -- a b : ℝ
-  -- ⊢ (starRingEnd ℂ) ((starRingEnd ℂ) { re := a, im := b }) = { re := a, im := b }
-  change (⟨a, - -b⟩ : ℂ) = ⟨a, b⟩
-  -- ⊢ { re := a, im := - -b } = { re := a, im := b }
-  congr 1
-  -- case e_im
-  -- ⊢ - -b = b
+  -- ⊢ conj (conj (↑a + ↑b * i)) = ↑a + ↑b * i
+  have h : (a : C) - (b : C) * i = (a : C) + ((-b : ℝ) : C) * i := by push_cast; ring
+  -- h : ↑a - ↑b * i = ↑a + ↑(-b) * i
+  -- ⊢ conj (conj (↑a + ↑b * i)) = ↑a + ↑b * i
+  rw [conj_repr, h, conj_repr]
+  -- after rewriting with `conj_repr`:
+  --   ⊢ conj (↑a - ↑b * i) = ↑a + ↑b * i
+  -- after rewriting with `h`:
+  --   ⊢ conj (↑a + ↑(-b) * i) = ↑a + ↑b * i
+  -- after rewriting with `conj_repr`:
+  --   ⊢ ↑a - ↑(-b) * i = ↑a + ↑b * i
+  push_cast
+  -- ⊢ ↑a - -↑b * i = ↑a + ↑b * i
   ring
   -- ✓ goal closed
 ```
-
-**Mathlib's view.** Mathlib has no separate Theorem 1.1. Conjugation has the type of a
-**ring homomorphism** $`\mathbb C \to \mathbb C`$, so the first two identities are instances
-of the general lemmas `map_add` and `map_mul`. The third says it is an **involution**,
-`conj_conj`, which holds in any star ring.
-
-So be careful: if you prove Theorem 1.1 with `simp`, `simp` uses `map_add` and `map_mul`.
-That is the general fact, not a proof from the definitions.
-
-```lean
-example (z w : ℂ) : conj (z + w) = conj z + conj w := map_add conj z w
-example (z w : ℂ) : conj (z * w) = conj z * conj w := map_mul conj z w
-example (z : ℂ) : conj (conj z) = z := conj_conj z
-```
-
-**Looking ahead.** Together these say that *conjugation is a field automorphism of
-$`\mathbb C`$ of order 2 that fixes $`\mathbb R`$*. In the language of Lang's *Algebra*, it is
-the non-trivial element of the Galois group $`\mathrm{Gal}(\mathbb C/\mathbb R)`$. We
-will meet it again there.
 
 <sub>[↑ contents](#contents)</sub>
 
-<a id="6-theorem-1-2-absolute-value-products-and-sums"></a>
+<a id="real-part-imaginary-part-absolute-value-pp-5-6"></a>
 
-## 6. Theorem 1.2: absolute value, products and sums
+## Real part, imaginary part, absolute value (pp. 5–6)
 
-> **Theorem 1.2.** For complex numbers $`z, w`$:
-> $`\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert`$ and
-> $`\lvert z + w\rvert \le \lvert z\rvert + \lvert w\rvert`$.
+<a id="decl-add-conj"></a>
 
-*Provisional: this statement is to be checked against Lang's exact wording.*
-
-We need two small facts first, both straight from the definitions.
-
-<a id="decl-re-le-norm"></a>
-
-$`\mathrm{Re} z \le \lvert z\rvert`$, because
-$`a \le \lvert a\rvert = \sqrt{a^2} \le \sqrt{a^2 + b^2}`$.
+$`\alpha + \bar\alpha = 2a = 2\,\mathrm{Re}(\alpha)`$.
 
 ```lean
-theorem re_le_norm' (z : ℂ) : z.re ≤ ‖z‖ := by
-  -- z : ℂ
-  -- ⊢ z.re ≤ ‖z‖
-  obtain ⟨a, b⟩ := z
+theorem add_conj (α : C) : α + conj α = 2 * (re α : C) := by
+  -- C : Type u_1
+  -- α : C
+  -- ⊢ α + conj α = 2 * ↑(re α)
+  obtain ⟨a, b, rfl⟩ := exists_repr α
   -- a b : ℝ
-  -- ⊢ { re := a, im := b }.re ≤ ‖{ re := a, im := b }‖
-  change a ≤ Real.sqrt (a * a + b * b)
-  -- ⊢ a ≤ √(a * a + b * b)
-  calc a ≤ |a| := le_abs_self a
-    _ = Real.sqrt (a * a) := (Real.sqrt_mul_self_eq_abs a).symm
-    _ ≤ Real.sqrt (a * a + b * b) := Real.sqrt_le_sqrt (by nlinarith)
-  -- ✓ goal closed
-```
-
-<a id="decl-norm-conj"></a>
-
-$`\lvert \bar z\rvert = \lvert z\rvert`$: $`a^2 + (-b)^2 = a^2 + b^2`$.
-
-```lean
-theorem norm_conj' (z : ℂ) : ‖conj z‖ = ‖z‖ := by
-  -- z : ℂ
-  -- ⊢ ‖(starRingEnd ℂ) z‖ = ‖z‖
-  obtain ⟨a, b⟩ := z
-  -- a b : ℝ
-  -- ⊢ ‖(starRingEnd ℂ) { re := a, im := b }‖ = ‖{ re := a, im := b }‖
-  change Real.sqrt (a * a + -b * -b) = Real.sqrt (a * a + b * b)
-  -- ⊢ √(a * a + -b * -b) = √(a * a + b * b)
-  congr 1
-  -- ⊢ a * a + -b * -b = a * a + b * b
+  -- ⊢ ↑a + ↑b * i + conj (↑a + ↑b * i) = 2 * ↑(re (↑a + ↑b * i))
+  rw [conj_repr, re_repr]
+  -- after rewriting with `conj_repr`:
+  --   ⊢ ↑a + ↑b * i + (↑a - ↑b * i) = 2 * ↑(re (↑a + ↑b * i))
+  -- after rewriting with `re_repr`:
+  --   ⊢ ↑a + ↑b * i + (↑a - ↑b * i) = 2 * ↑a
   ring
   -- ✓ goal closed
 ```
 
-<a id="decl-norm-mul"></a>
+<a id="decl-cabs"></a>
 
-**Theorem 1.2, first part:** $`\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert`$.
-
-*Proof.* Unfolding, we need
-$$\sqrt{(ac - bd)^2 + (ad + bc)^2} = \sqrt{a^2 + b^2}\,\sqrt{c^2 + d^2}.$$
-Since $`\sqrt{x}\sqrt{y} = \sqrt{xy}`$ for $`x \ge 0`$, it suffices that
-$`(ac - bd)^2 + (ad + bc)^2 = (a^2 + b^2)(c^2 + d^2)`$. That is a polynomial identity,
-the *Brahmagupta–Fibonacci identity*: a product of two sums of two squares is again a sum
-of two squares. Complex multiplication is what makes it true.
+The absolute value $`\lvert\alpha\rvert = \sqrt{a_1^2 + a_2^2}`$ (p. 6).
 
 ```lean
-theorem norm_mul' (z w : ℂ) : ‖z * w‖ = ‖z‖ * ‖w‖ := by
-  -- z w : ℂ
-  -- ⊢ ‖z * w‖ = ‖z‖ * ‖w‖
-  obtain ⟨a, b⟩ := z
-  -- w : ℂ
+noncomputable def cabs (z : C) : ℝ := Real.sqrt (re z ^ 2 + im z ^ 2)
+
+theorem cabs_nonneg (z : C) : 0 ≤ cabs z := Real.sqrt_nonneg _
+```
+
+<a id="decl-cabs-sq"></a>
+
+$`\lvert\alpha\rvert^2 = a_1^2 + a_2^2`$.
+
+```lean
+theorem cabs_sq (z : C) : cabs z ^ 2 = re z ^ 2 + im z ^ 2 :=
+  Real.sq_sqrt (by positivity)
+```
+
+<a id="decl-cabs-sq-eq-mul-conj"></a>
+
+"We observe that $`\lvert\alpha\rvert^2 = \alpha\bar\alpha`$."
+
+```lean
+theorem cabs_sq_eq_mul_conj (z : C) : ((cabs z ^ 2 : ℝ) : C) = z * conj z := by
+  -- C : Type u_1
+  -- z : C
+  -- ⊢ ↑(cabs z ^ 2) = z * conj z
+  rw [cabs_sq, mul_conj]
+  -- after rewriting with `cabs_sq`:
+  --   ⊢ ↑(re z ^ 2 + im z ^ 2) = z * conj z
+  -- after rewriting with `mul_conj`:
+  --   ⊢ ↑(re z ^ 2 + im z ^ 2) = ↑(re z ^ 2 + im z ^ 2)
+  -- ✓ goal closed (`rw` finishes by trying `rfl`)
+```
+
+<a id="decl-inv-eq"></a>
+
+"In terms of the absolute value, we can write
+$`\alpha^{-1} = \bar\alpha/\lvert\alpha\rvert^2`$."
+
+```lean
+theorem inv_eq (z : C) : inv z = (((cabs z ^ 2)⁻¹ : ℝ) : C) * conj z := by
+  -- C : Type u_1
+  -- z : C
+  -- ⊢ inv z = ↑(cabs z ^ 2)⁻¹ * conj z
+  rw [inv, cabs_sq]
+  -- after rewriting with `inv`:
+  --   ⊢ ↑(re z ^ 2 + im z ^ 2)⁻¹ * conj z = ↑(cabs z ^ 2)⁻¹ * conj z
+  -- after rewriting with `cabs_sq`:
+  --   ⊢ ↑(re z ^ 2 + im z ^ 2)⁻¹ * conj z = ↑(re z ^ 2 + im z ^ 2)⁻¹ * conj z
+  -- ✓ goal closed (`rw` finishes by trying `rfl`)
+```
+
+<a id="decl-cabs-conj"></a>
+
+$`\lvert\alpha\rvert = \lvert\bar\alpha\rvert`$, "because $`(-a_2)^2 = a_2^2`$" (p. 6).
+
+```lean
+theorem cabs_conj (z : C) : cabs (conj z) = cabs z := by
+  -- C : Type u_1
+  -- z : C
+  -- ⊢ cabs (conj z) = cabs z
+  obtain ⟨a, b, rfl⟩ := exists_repr z
   -- a b : ℝ
-  -- ⊢ ‖{ re := a, im := b } * w‖ = ‖{ re := a, im := b }‖ * ‖w‖
-  obtain ⟨c, d⟩ := w
-  -- a b c d : ℝ
-  -- ⊢ ‖{ re := a, im := b } * { re := c, im := d }‖ =
-  --     ‖{ re := a, im := b }‖ * ‖{ re := c, im := d }‖
-  change Real.sqrt ((a * c - b * d) * (a * c - b * d) + (a * d + b * c) * (a * d + b * c))
-    = Real.sqrt (a * a + b * b) * Real.sqrt (c * c + d * d)
-  -- ⊢ √((a * c - b * d) * (a * c - b * d) + (a * d + b * c) * (a * d + b * c)) =
-  --     √(a * a + b * b) * √(c * c + d * d)
-  rw [← Real.sqrt_mul (sum_sq_nonneg a b)]
-  -- ⊢ √((a * c - b * d) * (a * c - b * d) + (a * d + b * c) * (a * d + b * c)) =
-  --     √((a * a + b * b) * (c * c + d * d))
-  congr 1
-  -- ⊢ (a * c - b * d) * (a * c - b * d) + (a * d + b * c) * (a * d + b * c) =
-  --     (a * a + b * b) * (c * c + d * d)
-  ring
+  -- ⊢ cabs (conj (↑a + ↑b * i)) = cabs (↑a + ↑b * i)
+  have h : (a : C) - (b : C) * i = (a : C) + ((-b : ℝ) : C) * i := by push_cast; ring
+  -- h : ↑a - ↑b * i = ↑a + ↑(-b) * i
+  -- ⊢ cabs (conj (↑a + ↑b * i)) = cabs (↑a + ↑b * i)
+  rw [conj_repr, h, cabs, cabs, re_repr, im_repr, re_repr, im_repr, neg_sq]
+  -- after rewriting with `conj_repr`:
+  --   ⊢ cabs (↑a - ↑b * i) = cabs (↑a + ↑b * i)
+  -- after rewriting with `h`:
+  --   ⊢ cabs (↑a + ↑(-b) * i) = cabs (↑a + ↑b * i)
+  -- after rewriting with `cabs`:
+  --   ⊢ √(re (↑a + ↑(-b) * i) ^ 2 + im (↑a + ↑(-b) * i) ^ 2) = cabs (↑a + ↑b * i)
+  -- after rewriting with `cabs`:
+  --   ⊢ √(re (↑a + ↑(-b) * i) ^ 2 + im (↑a + ↑(-b) * i) ^ 2) =
+  --       √(re (↑a + ↑b * i) ^ 2 + im (↑a + ↑b * i) ^ 2)
+  -- after rewriting with `re_repr`:
+  --   ⊢ √(a ^ 2 + im (↑a + ↑(-b) * i) ^ 2) = √(re (↑a + ↑b * i) ^ 2 + im (↑a + ↑b * i) ^ 2)
+  -- after rewriting with `im_repr`:
+  --   ⊢ √(a ^ 2 + (-b) ^ 2) = √(re (↑a + ↑b * i) ^ 2 + im (↑a + ↑b * i) ^ 2)
+  -- after rewriting with `re_repr`:
+  --   ⊢ √(a ^ 2 + (-b) ^ 2) = √(a ^ 2 + im (↑a + ↑b * i) ^ 2)
+  -- after rewriting with `im_repr`:
+  --   ⊢ √(a ^ 2 + (-b) ^ 2) = √(a ^ 2 + b ^ 2)
+  -- after rewriting with `neg_sq`:
+  --   ⊢ √(a ^ 2 + b ^ 2) = √(a ^ 2 + b ^ 2)
+  -- ✓ goal closed (`rw` finishes by trying `rfl`)
+```
+
+<a id="decl-re-le-cabs"></a>
+
+The real part is at most the absolute value:
+$$a \le \lvert a\rvert = \sqrt{a^2} \le \sqrt{a^2 + b^2}.$$
+Lang uses this in the proof of Theorem 1.2 and asks for a justification in Exercise 5.
+
+```lean
+theorem re_le_cabs (z : C) : re z ≤ cabs z := by
+  -- C : Type u_1
+  -- z : C
+  -- ⊢ re z ≤ cabs z
+  calc re z ≤ |re z| := le_abs_self _
+    _ = Real.sqrt (re z ^ 2) := (Real.sqrt_sq_eq_abs _).symm
+    _ ≤ Real.sqrt (re z ^ 2 + im z ^ 2) := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (im z)])
   -- ✓ goal closed
 ```
 
-<a id="decl-norm-add-sq"></a>
+<sub>[↑ contents](#contents)</sub>
 
-The key identity for the triangle inequality:
-$$\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\mathrm{Re}(z\bar w) + \lvert w\rvert^2.$$
-Unfolded, after squaring the square roots, it is the polynomial identity
-$`(a+c)^2 + (b+d)^2 = (a^2 + b^2) + 2(ac + bd) + (c^2 + d^2)`$.
+<a id="theorem-1-2-pp-6-7"></a>
+
+## Theorem 1.2 (pp. 6–7)
+
+> **Theorem 1.2.** If $`\alpha, \beta`$ are complex numbers, then
+> $`\lvert\alpha\beta\rvert = \lvert\alpha\rvert\lvert\beta\rvert`$ and
+> $`\lvert\alpha + \beta\rvert \le \lvert\alpha\rvert + \lvert\beta\rvert`$.
+
+Lang proves both by computing with conjugates *inside* $`\mathbb C`$, then reading off an
+equation between real numbers. In Lean that last step is `ofReal_inj`: two real numbers
+that are equal as complex numbers are equal.
+
+<a id="decl-cabs-mul"></a>
+
+**Theorem 1.2, first part:** $`\lvert\alpha\beta\rvert = \lvert\alpha\rvert\lvert\beta\rvert`$.
+
+*Proof (Lang).*
+$$\lvert\alpha\beta\rvert^2 = \alpha\beta\overline{\alpha\beta} = \alpha\bar\alpha\beta\bar\beta
+= \lvert\alpha\rvert^2\lvert\beta\rvert^2.$$
+Take the square root.
 
 ```lean
-theorem norm_add_sq (z w : ℂ) :
-    ‖z + w‖ ^ 2 = ‖z‖ ^ 2 + 2 * (z * conj w).re + ‖w‖ ^ 2 := by
-  -- z w : ℂ
-  -- ⊢ ‖z + w‖ ^ 2 = ‖z‖ ^ 2 + 2 * (z * (starRingEnd ℂ) w).re + ‖w‖ ^ 2
-  obtain ⟨a, b⟩ := z
-  -- w : ℂ
-  -- a b : ℝ
-  -- ⊢ ‖{ re := a, im := b } + w‖ ^ 2 =
-  --     ‖{ re := a, im := b }‖ ^ 2 + 2 * ({ re := a, im := b } * (starRingEnd ℂ) w).re +
-  --       ‖w‖ ^ 2
-  obtain ⟨c, d⟩ := w
-  -- a b c d : ℝ
-  -- ⊢ ‖{ re := a, im := b } + { re := c, im := d }‖ ^ 2 =
-  --     ‖{ re := a, im := b }‖ ^ 2 +
-  --         2 * ({ re := a, im := b } * (starRingEnd ℂ) { re := c, im := d }).re +
-  --       ‖{ re := c, im := d }‖ ^ 2
-  change Real.sqrt ((a + c) * (a + c) + (b + d) * (b + d)) ^ 2
-    = Real.sqrt (a * a + b * b) ^ 2 + 2 * (a * c - b * -d) + Real.sqrt (c * c + d * d) ^ 2
-  -- ⊢ √((a + c) * (a + c) + (b + d) * (b + d)) ^ 2 =
-  --     √(a * a + b * b) ^ 2 + 2 * (a * c - b * -d) + √(c * c + d * d) ^ 2
-  rw [Real.sq_sqrt (sum_sq_nonneg _ _), Real.sq_sqrt (sum_sq_nonneg a b),
-    Real.sq_sqrt (sum_sq_nonneg c d)]
-  -- ⊢ (a + c) * (a + c) + (b + d) * (b + d) =
-  --     a * a + b * b + 2 * (a * c - b * -d) + (c * c + d * d)
-  ring
+theorem cabs_mul (α β : C) : cabs (α * β) = cabs α * cabs β := by
+  -- C : Type u_1
+  -- α β : C
+  -- ⊢ cabs (α * β) = cabs α * cabs β
+  have in_C : ((cabs (α * β) ^ 2 : ℝ) : C) = ((cabs α ^ 2 * cabs β ^ 2 : ℝ) : C) := by
+    calc ((cabs (α * β) ^ 2 : ℝ) : C)
+          = α * β * conj (α * β) := cabs_sq_eq_mul_conj _
+      _ = α * β * (conj α * conj β) := by rw [conj_mul]
+      _ = (α * conj α) * (β * conj β) := by ring
+      _ = ((cabs α ^ 2 : ℝ) : C) * ((cabs β ^ 2 : ℝ) : C) := by
+          rw [cabs_sq_eq_mul_conj, cabs_sq_eq_mul_conj]
+          -- after rewriting with `cabs_sq_eq_mul_conj`:
+          --   ⊢ α * conj α * (β * conj β) = α * conj α * ↑(cabs β ^ 2)
+          -- after rewriting with `cabs_sq_eq_mul_conj`:
+          --   ⊢ α * conj α * (β * conj β) = α * conj α * (β * conj β)
+          -- ✓ goal closed (`rw` finishes by trying `rfl`)
+      _ = ((cabs α ^ 2 * cabs β ^ 2 : ℝ) : C) := by push_cast; ring
+  -- in_C : ↑(cabs (α * β) ^ 2) = ↑(cabs α ^ 2 * cabs β ^ 2)
+  -- ⊢ cabs (α * β) = cabs α * cabs β
+  have in_R : cabs (α * β) ^ 2 = (cabs α * cabs β) ^ 2 := by
+    rw [ofReal_inj.mp in_C]
+    -- ⊢ cabs α ^ 2 * cabs β ^ 2 = (cabs α * cabs β) ^ 2
+    ring
+  -- in_R : cabs (α * β) ^ 2 = (cabs α * cabs β) ^ 2
+  -- ⊢ cabs (α * β) = cabs α * cabs β
+  -- "Taking the square root": both sides are ≥ 0.
+  exact (sq_eq_sq₀ (cabs_nonneg _) (mul_nonneg (cabs_nonneg _) (cabs_nonneg _))).mp in_R
+  -- ✓ goal closed
+```
+
+<a id="decl-cabs-add-sq"></a>
+
+The identity at the heart of the triangle inequality (p. 7):
+$$\lvert\alpha + \beta\rvert^2
+= \lvert\alpha\rvert^2 + 2\,\mathrm{Re}(\beta\bar\alpha) + \lvert\beta\rvert^2.$$
+
+*Proof (Lang).* Expand $`(\alpha + \beta)(\bar\alpha + \bar\beta)`$. The two middle terms
+are $`\beta\bar\alpha + \alpha\bar\beta`$, and $`\alpha\bar\beta = \overline{\beta\bar\alpha}`$,
+so they add up to $`2\,\mathrm{Re}(\beta\bar\alpha)`$.
+
+```lean
+theorem cabs_add_sq (α β : C) :
+    cabs (α + β) ^ 2 = cabs α ^ 2 + 2 * re (β * conj α) + cabs β ^ 2 := by
+  -- C : Type u_1
+  -- α β : C
+  -- ⊢ cabs (α + β) ^ 2 = cabs α ^ 2 + 2 * re (β * conj α) + cabs β ^ 2
+  have in_C : ((cabs (α + β) ^ 2 : ℝ) : C)
+      = ((cabs α ^ 2 + 2 * re (β * conj α) + cabs β ^ 2 : ℝ) : C) := by
+    calc ((cabs (α + β) ^ 2 : ℝ) : C)
+          = (α + β) * conj (α + β) := cabs_sq_eq_mul_conj _
+      _ = (α + β) * (conj α + conj β) := by rw [conj_add]
+      _ = α * conj α + β * conj α + α * conj β + β * conj β := by ring
+      _ = α * conj α + (β * conj α + conj (β * conj α)) + β * conj β := by
+          rw [conj_mul, conj_conj]
+          -- after rewriting with `conj_mul`:
+          --   ⊢ α * conj α + β * conj α + α * conj β + β * conj β =
+          --       α * conj α + (β * conj α + conj β * conj (conj α)) + β * conj β
+          -- after rewriting with `conj_conj`:
+          --   ⊢ α * conj α + β * conj α + α * conj β + β * conj β =
+          --       α * conj α + (β * conj α + conj β * α) + β * conj β
+          ring
+          -- ✓ goal closed
+      _ = ((cabs α ^ 2 : ℝ) : C) + 2 * (re (β * conj α) : C)
+            + ((cabs β ^ 2 : ℝ) : C) := by
+          rw [add_conj, cabs_sq_eq_mul_conj, cabs_sq_eq_mul_conj]
+          -- after rewriting with `add_conj`:
+          --   ⊢ α * conj α + 2 * ↑(re (β * conj α)) + β * conj β =
+          --       ↑(cabs α ^ 2) + 2 * ↑(re (β * conj α)) + ↑(cabs β ^ 2)
+          -- after rewriting with `cabs_sq_eq_mul_conj`:
+          --   ⊢ α * conj α + 2 * ↑(re (β * conj α)) + β * conj β =
+          --       α * conj α + 2 * ↑(re (β * conj α)) + ↑(cabs β ^ 2)
+          -- after rewriting with `cabs_sq_eq_mul_conj`:
+          --   ⊢ α * conj α + 2 * ↑(re (β * conj α)) + β * conj β =
+          --       α * conj α + 2 * ↑(re (β * conj α)) + β * conj β
+          -- ✓ goal closed (`rw` finishes by trying `rfl`)
+      _ = ((cabs α ^ 2 + 2 * re (β * conj α) + cabs β ^ 2 : ℝ) : C) := by push_cast; ring
+  -- in_C : ↑(cabs (α + β) ^ 2) = ↑(cabs α ^ 2 + 2 * re (β * conj α) + cabs β ^ 2)
+  -- ⊢ cabs (α + β) ^ 2 = cabs α ^ 2 + 2 * re (β * conj α) + cabs β ^ 2
+  exact ofReal_inj.mp in_C
   -- ✓ goal closed
 ```
 
 <a id="decl-triangle"></a>
 
 **Theorem 1.2, second part: the triangle inequality**
-$`\lvert z + w\rvert \le \lvert z\rvert + \lvert w\rvert`$.
+$`\lvert\alpha + \beta\rvert \le \lvert\alpha\rvert + \lvert\beta\rvert`$.
 
-1. $`\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\mathrm{Re}(z\bar w) + \lvert w\rvert^2`$
-   (`norm_add_sq`).
-2. $`\mathrm{Re}(z\bar w) \le \lvert z\bar w\rvert = \lvert z\rvert\,\lvert w\rvert`$, using the
-   first part and `norm_conj'`.
-3. Hence
-   $$\lvert z + w\rvert^2 \le \lvert z\rvert^2 + 2\lvert z\rvert\lvert w\rvert + \lvert w\rvert^2
-   = (\lvert z\rvert + \lvert w\rvert)^2.$$
-4. Both sides are $`\ge 0`$, so we can take square roots.
+*Proof (Lang).* Since the real part is at most the absolute value,
+$$2\,\mathrm{Re}(\beta\bar\alpha) \le 2\lvert\beta\bar\alpha\rvert
+= 2\lvert\beta\rvert\lvert\alpha\rvert,$$
+and so
+$$\lvert\alpha + \beta\rvert^2 \le \lvert\alpha\rvert^2 + 2\lvert\beta\rvert\lvert\alpha\rvert
++ \lvert\beta\rvert^2 = (\lvert\alpha\rvert + \lvert\beta\rvert)^2.$$
+Taking the square root gives the result.
 
 ```lean
-theorem triangle (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := by
-  -- z w : ℂ
-  -- ⊢ ‖z + w‖ ≤ ‖z‖ + ‖w‖
-  have step1 := norm_add_sq z w
-  -- step1 : ‖z + w‖ ^ 2 = ‖z‖ ^ 2 + 2 * (z * (starRingEnd ℂ) w).re + ‖w‖ ^ 2
-  -- ⊢ ‖z + w‖ ≤ ‖z‖ + ‖w‖
-  have step2 : (z * conj w).re ≤ ‖z‖ * ‖w‖ := by
-    calc (z * conj w).re ≤ ‖z * conj w‖ := re_le_norm' _
-      _ = ‖z‖ * ‖conj w‖ := norm_mul' z (conj w)
-      _ = ‖z‖ * ‖w‖ := by rw [norm_conj']
-  -- step2 : (z * (starRingEnd ℂ) w).re ≤ ‖z‖ * ‖w‖
-  -- ⊢ ‖z + w‖ ≤ ‖z‖ + ‖w‖
-  have step3 : ‖z + w‖ ^ 2 ≤ (‖z‖ + ‖w‖) ^ 2 := by
-    nlinarith only [step1, step2]
-  -- step3 : ‖z + w‖ ^ 2 ≤ (‖z‖ + ‖w‖) ^ 2
-  -- ⊢ ‖z + w‖ ≤ ‖z‖ + ‖w‖
-  have rhs_nonneg : 0 ≤ ‖z‖ + ‖w‖ := add_nonneg (norm_nonneg' z) (norm_nonneg' w)
-  -- rhs_nonneg : 0 ≤ ‖z‖ + ‖w‖
-  -- ⊢ ‖z + w‖ ≤ ‖z‖ + ‖w‖
-  exact (sq_le_sq₀ (norm_nonneg' _) rhs_nonneg).mp step3
+theorem triangle (α β : C) : cabs (α + β) ≤ cabs α + cabs β := by
+  -- C : Type u_1
+  -- α β : C
+  -- ⊢ cabs (α + β) ≤ cabs α + cabs β
+  have re_le : re (β * conj α) ≤ cabs β * cabs α := by
+    calc re (β * conj α) ≤ cabs (β * conj α) := re_le_cabs _
+      _ = cabs β * cabs (conj α) := cabs_mul _ _
+      _ = cabs β * cabs α := by rw [cabs_conj]
+  -- re_le : re (β * conj α) ≤ cabs β * cabs α
+  -- ⊢ cabs (α + β) ≤ cabs α + cabs β
+  have squared : cabs (α + β) ^ 2 ≤ (cabs α + cabs β) ^ 2 := by
+    rw [cabs_add_sq]
+    -- ⊢ cabs α ^ 2 + 2 * re (β * conj α) + cabs β ^ 2 ≤ (cabs α + cabs β) ^ 2
+    nlinarith only [re_le]
+  -- squared : cabs (α + β) ^ 2 ≤ (cabs α + cabs β) ^ 2
+  -- ⊢ cabs (α + β) ≤ cabs α + cabs β
+  exact (sq_le_sq₀ (cabs_nonneg _) (add_nonneg (cabs_nonneg _) (cabs_nonneg _))).mp squared
   -- ✓ goal closed
 ```
 
-**Mathlib's view.** These are `Complex.norm_mul` and `norm_add_le`. The second holds
-in every normed group, and the axioms of a normed group *include* the triangle
-inequality. So for Mathlib, Theorem 1.2 is exactly the statement that $`\mathbb C`$, with
-$`\lvert\cdot\rvert`$, is a **normed field**. Proving that is the real work, and the proofs
-above do that work.
+<a id="decl-triangle-sum"></a>
+
+"It also applies to a sum of several terms":
+$`\lvert z_1 + \cdots + z_n\rvert \le \lvert z_1\rvert + \cdots + \lvert z_n\rvert`$.
+Lang leaves the proof implicit. It is induction on the number of terms, using the
+triangle inequality at each step.
 
 ```lean
-example (z w : ℂ) : ‖z * w‖ = ‖z‖ * ‖w‖ := Complex.norm_mul z w
-example (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := norm_add_le z w
+theorem triangle_sum {ι : Type*} (s : Finset ι) (z : ι → C) :
+    cabs (∑ k ∈ s, z k) ≤ ∑ k ∈ s, cabs (z k) := by
+  -- C : Type u_1
+  -- ι : Type u_2
+  -- s : Finset ι
+  -- z : ι → C
+  -- ⊢ cabs (∑ k ∈ s, z k) ≤ ∑ k ∈ s, cabs (z k)
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    have h0 : (0 : C) = ((0 : ℝ) : C) + ((0 : ℝ) : C) * i := by push_cast; ring
+    -- case empty
+    -- h0 : 0 = ↑0 + ↑0 * i
+    -- ⊢ cabs (∑ k ∈ ∅, z k) ≤ ∑ k ∈ ∅, cabs (z k)
+    simp only [Finset.sum_empty, cabs, h0, re_repr, im_repr]
+    -- case empty
+    -- ⊢ √(0 ^ 2 + 0 ^ 2) ≤ 0
+    norm_num
+    -- ✓ goal closed
+  | insert k s hk ih =>
+    rw [Finset.sum_insert hk, Finset.sum_insert hk]
+    -- after rewriting with `Finset.sum_insert hk`:
+    --   case insert
+    --   ⊢ cabs (z k + ∑ x ∈ s, z x) ≤ ∑ k ∈ insert k s, cabs (z k)
+    -- after rewriting with `Finset.sum_insert hk`:
+    --   case insert
+    --   ⊢ cabs (z k + ∑ x ∈ s, z x) ≤ cabs (z k) + ∑ x ∈ s, cabs (z x)
+    calc cabs (z k + ∑ j ∈ s, z j) ≤ cabs (z k) + cabs (∑ j ∈ s, z j) := triangle _ _
+      _ ≤ cabs (z k) + ∑ j ∈ s, cabs (z j) := by linarith
+  -- ✓ goal closed
 ```
 
 <sub>[↑ contents](#contents)</sub>
 
-<a id="7-exercise"></a>
+<a id="exercise-p-7"></a>
 
-## 7. Exercise: $`\lvert -z\rvert = \lvert z\rvert`$
+## Exercise: $`\lvert -z\rvert = \lvert z\rvert`$ (p. 7)
 
-Lang states this and writes only "Proof?". Try it before opening the solution. Write
-$`z = (a, b)`$, so $`-z = (-a, -b)`$; the recipe does the rest. You can check an attempt by
-saving it in a scratch file that starts with `import Mathlib` and running
-`lake env lean <file>`.
+Lang states this and writes only "Proof?". Try it before opening the solution. Hint:
+if $`z = a + bi`$ then $`-z = (-a) + (-b)i`$, and $`(-a)^2 = a^2`$.
 
 <details>
 <summary>Solution</summary>
 
-<a id="decl-norm-neg"></a>
+<a id="decl-cabs-neg"></a>
 
 ```lean
-theorem norm_neg' (z : ℂ) : ‖-z‖ = ‖z‖ := by
-  -- z : ℂ
-  -- ⊢ ‖-z‖ = ‖z‖
-  obtain ⟨a, b⟩ := z
+theorem cabs_neg (z : C) : cabs (-z) = cabs z := by
+  -- C : Type u_1
+  -- z : C
+  -- ⊢ cabs (-z) = cabs z
+  obtain ⟨a, b, rfl⟩ := exists_repr z
   -- a b : ℝ
-  -- ⊢ ‖-{ re := a, im := b }‖ = ‖{ re := a, im := b }‖
-  change Real.sqrt (-a * -a + -b * -b) = Real.sqrt (a * a + b * b)
-  -- ⊢ √(-a * -a + -b * -b) = √(a * a + b * b)
-  congr 1
-  -- ⊢ -a * -a + -b * -b = a * a + b * b
-  ring
-  -- ✓ goal closed
+  -- ⊢ cabs (-(↑a + ↑b * i)) = cabs (↑a + ↑b * i)
+  have h : -((a : C) + (b : C) * i) = ((-a : ℝ) : C) + ((-b : ℝ) : C) * i := by
+    push_cast
+    -- ⊢ -(↑a + ↑b * i) = -↑a + -↑b * i
+    ring
+  -- h : -(↑a + ↑b * i) = ↑(-a) + ↑(-b) * i
+  -- ⊢ cabs (-(↑a + ↑b * i)) = cabs (↑a + ↑b * i)
+  rw [h, cabs, cabs, re_repr, im_repr, re_repr, im_repr, neg_sq, neg_sq]
+  -- after rewriting with `h`:
+  --   ⊢ cabs (↑(-a) + ↑(-b) * i) = cabs (↑a + ↑b * i)
+  -- after rewriting with `cabs`:
+  --   ⊢ √(re (↑(-a) + ↑(-b) * i) ^ 2 + im (↑(-a) + ↑(-b) * i) ^ 2) = cabs (↑a + ↑b * i)
+  -- after rewriting with `cabs`:
+  --   ⊢ √(re (↑(-a) + ↑(-b) * i) ^ 2 + im (↑(-a) + ↑(-b) * i) ^ 2) =
+  --       √(re (↑a + ↑b * i) ^ 2 + im (↑a + ↑b * i) ^ 2)
+  -- after rewriting with `re_repr`:
+  --   ⊢ √((-a) ^ 2 + im (↑(-a) + ↑(-b) * i) ^ 2) =
+  --       √(re (↑a + ↑b * i) ^ 2 + im (↑a + ↑b * i) ^ 2)
+  -- after rewriting with `im_repr`:
+  --   ⊢ √((-a) ^ 2 + (-b) ^ 2) = √(re (↑a + ↑b * i) ^ 2 + im (↑a + ↑b * i) ^ 2)
+  -- after rewriting with `re_repr`:
+  --   ⊢ √((-a) ^ 2 + (-b) ^ 2) = √(a ^ 2 + im (↑a + ↑b * i) ^ 2)
+  -- after rewriting with `im_repr`:
+  --   ⊢ √((-a) ^ 2 + (-b) ^ 2) = √(a ^ 2 + b ^ 2)
+  -- after rewriting with `neg_sq`:
+  --   ⊢ √(a ^ 2 + (-b) ^ 2) = √(a ^ 2 + b ^ 2)
+  -- after rewriting with `neg_sq`:
+  --   ⊢ √(a ^ 2 + b ^ 2) = √(a ^ 2 + b ^ 2)
+  -- ✓ goal closed (`rw` finishes by trying `rfl`)
 ```
 
 </details>
 
-<sub>[↑ contents](#contents)</sub>
-
-<a id="a-preview-of-where-we-are-heading"></a>
-
-## A preview of where we are heading
-
-Lang proves the following later in the book, as consequences of Cauchy's integral
-formula. We record the Mathlib names here so the reader can see them working already.
-The [Primer](../../../Primer.md#10-reading-real-mathlib-the-fundamental-theorem-of-algebra)
-unrolls the proof of the second one step by step.
-
-**Liouville's theorem.** A bounded entire function is constant.
-
 ```lean
-example (f : ℂ → ℂ) (hf : Differentiable ℂ f) (hb : Bornology.IsBounded (Set.range f)) :
-    ∃ c, ∀ z, f z = c :=
-  hf.exists_const_forall_eq_of_bounded hb
+end LangComplex
 ```
 
-**Fundamental Theorem of Algebra**, proved in Mathlib from Liouville exactly as Lang
-does: if $`p`$ had no root, $`1/p`$ would be entire and bounded, hence constant.
+<sub>[↑ contents](#contents)</sub>
+
+<a id="mathlib-s-is-a-model-of-lang-s-definition"></a>
+
+## Mathlib's ℂ is a model of Lang's definition
+
+Everything above holds for *any* `C` satisfying Lang's conditions. Lang never shows that
+such a `C` exists. We show it here: Mathlib's `ℂ`, built as pairs of reals, satisfies all
+four conditions. Conditions 1 and 4 hold because Mathlib already provides `CommRing ℂ`
+and `Algebra ℝ ℂ`. Conditions 2 and 3 are checked below.
+
+This is the one place in the file where Mathlib's theorems about `ℂ` may appear: we are
+checking Mathlib's construction, not proving Lang's theorems.
+
+<a id="decl-mathlibmodel"></a>
+
+Mathlib's complex numbers satisfy Lang's definition.
 
 ```lean
-example (p : Polynomial ℂ) (hp : 0 < p.degree) : ∃ z, p.IsRoot z :=
-  Complex.exists_root hp
+noncomputable instance mathlibModel : LangComplex ℂ where
+  i := Complex.I
+  i_mul_i := Complex.I_mul_I
+  repr z := ⟨(z.re, z.im), by simp [Complex.re_add_im], fun p hp => by
+    -- z : ℂ
+    -- p : ℝ × ℝ
+    -- hp : (fun p => z = ↑p.1 + ↑p.2 * Complex.I) p
+    -- ⊢ p = (z.re, z.im)
+    have h1 := congrArg Complex.re hp
+    -- h1 : z.re = (↑p.1 + ↑p.2 * Complex.I).re
+    -- ⊢ p = (z.re, z.im)
+    have h2 := congrArg Complex.im hp
+    -- h2 : z.im = (↑p.1 + ↑p.2 * Complex.I).im
+    -- ⊢ p = (z.re, z.im)
+    simp at h1 h2
+    -- h1 : z.re = p.1
+    -- h2 : z.im = p.2
+    -- ⊢ p = (z.re, z.im)
+    ext <;> simp [h1, h2]⟩
+    -- ✓ goal closed
+
+namespace LangComplex
+```
+
+**The bridge.** On `ℂ`, Lang's notions agree with Mathlib's. Each proof uses
+uniqueness of representation: both sides are "the $`a`$ of $`z = a + bi`$".
+
+<a id="decl-i-eq"></a>
+
+In the model, Lang's $`i`$ is Mathlib's `Complex.I`.
+
+```lean
+theorem i_eq : (i : ℂ) = Complex.I := rfl
+```
+
+<a id="decl-coe-eq"></a>
+
+In the model, the coercion from ℝ is Mathlib's `Complex.ofReal`.
+
+```lean
+theorem coe_eq (a : ℝ) : ((a : ℝ) : ℂ) = Complex.ofReal a := rfl
+
+theorem repr_eq (z : ℂ) : z = ((z.re : ℝ) : ℂ) + ((z.im : ℝ) : ℂ) * i := by
+  -- z : ℂ
+  -- ⊢ z = ↑z.re + ↑z.im * i
+  rw [i_eq, coe_eq, coe_eq, Complex.re_add_im]
+  -- after rewriting with `i_eq`:
+  --   ⊢ z = ↑z.re + ↑z.im * Complex.I
+  -- after rewriting with `coe_eq`:
+  --   ⊢ z = ↑z.re + ↑z.im * Complex.I
+  -- after rewriting with `coe_eq`:
+  --   ⊢ z = ↑z.re + ↑z.im * Complex.I
+  -- after rewriting with `Complex.re_add_im`:
+  --   ⊢ z = z
+  -- ✓ goal closed (`rw` finishes by trying `rfl`)
+
+theorem re_eq (z : ℂ) : re z = z.re := (eq_of_repr (repr_eq z)).1
+
+theorem im_eq (z : ℂ) : im z = z.im := (eq_of_repr (repr_eq z)).2
+
+theorem conj_eq (z : ℂ) : conj z = (starRingEnd ℂ) z := by
+  -- z : ℂ
+  -- ⊢ conj z = (starRingEnd ℂ) z
+  rw [conj, re_eq, im_eq, i_eq, coe_eq, coe_eq]
+  -- after rewriting with `conj`:
+  --   ⊢ ↑(re z) - ↑(im z) * i = (starRingEnd ℂ) z
+  -- after rewriting with `re_eq`:
+  --   ⊢ ↑z.re - ↑(im z) * i = (starRingEnd ℂ) z
+  -- after rewriting with `im_eq`:
+  --   ⊢ ↑z.re - ↑z.im * i = (starRingEnd ℂ) z
+  -- after rewriting with `i_eq`:
+  --   ⊢ ↑z.re - ↑z.im * Complex.I = (starRingEnd ℂ) z
+  -- after rewriting with `coe_eq`:
+  --   ⊢ ↑z.re - ↑z.im * Complex.I = (starRingEnd ℂ) z
+  -- after rewriting with `coe_eq`:
+  --   ⊢ ↑z.re - ↑z.im * Complex.I = (starRingEnd ℂ) z
+  apply Complex.ext <;> simp
+  -- ✓ goal closed
+
+theorem cabs_eq (z : ℂ) : cabs z = ‖z‖ := by
+  -- z : ℂ
+  -- ⊢ cabs z = ‖z‖
+  rw [cabs, re_eq, im_eq, Complex.norm_def, Complex.normSq_apply]
+  -- after rewriting with `cabs`:
+  --   ⊢ √(re z ^ 2 + im z ^ 2) = ‖z‖
+  -- after rewriting with `re_eq`:
+  --   ⊢ √(z.re ^ 2 + im z ^ 2) = ‖z‖
+  -- after rewriting with `im_eq`:
+  --   ⊢ √(z.re ^ 2 + z.im ^ 2) = ‖z‖
+  -- after rewriting with `Complex.norm_def`:
+  --   ⊢ √(z.re ^ 2 + z.im ^ 2) = √(Complex.normSq z)
+  -- after rewriting with `Complex.normSq_apply`:
+  --   ⊢ √(z.re ^ 2 + z.im ^ 2) = √(z.re * z.re + z.im * z.im)
+  ring_nf
+  -- ✓ goal closed
+```
+
+So Lang's Theorem 1.2, proved above from his axioms alone, gives Mathlib's
+`norm_mul` and `norm_add_le` for `ℂ`.
+
+```lean
+example (z w : ℂ) : ‖z * w‖ = ‖z‖ * ‖w‖ := by
+  -- z w : ℂ
+  -- ⊢ ‖z * w‖ = ‖z‖ * ‖w‖
+  simpa only [cabs_eq] using cabs_mul z w
+  -- ✓ goal closed
+
+example (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := by
+  -- z w : ℂ
+  -- ⊢ ‖z + w‖ ≤ ‖z‖ + ‖w‖
+  simpa only [cabs_eq] using triangle z w
+  -- ✓ goal closed
+
+end LangComplex
 
 end Nancago.Lang.ComplexAnalysis.Ch01
 ```

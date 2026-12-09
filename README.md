@@ -45,8 +45,9 @@ code.
 
 ### Serge Lang, *Complex Analysis* (GTM 103, 4th ed.)
 - **Chapter I. Complex Numbers and Functions**
-  - [§1 Definition](book/Lang/ComplexAnalysis/Ch01/S01_Definition.md): $`\mathbb C`$ as
-    $`\mathbb R^2`$, conjugation, the absolute value, and the triangle inequality proved Lang's way.
+  - [§1 Definition](book/Lang/ComplexAnalysis/Ch01/S01_Definition.md): Lang's axioms for
+    the complex numbers as a Lean interface; conjugation, inverses, Theorems 1.1 and 1.2
+    proved from the axioms alone; Mathlib's ℂ shown to be a model.
 
 ### Serge Lang, *Algebra* (GTM 211)
 - *Not started.*
