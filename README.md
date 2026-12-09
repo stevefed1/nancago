@@ -34,6 +34,12 @@ prints it instead, as comments under each tactic line. Those comments are extrac
 Lean when the book is built (`scripts/GoalStates.lean`), so they cannot drift from the
 code.
 
+Under each theorem, **Uses** links to the earlier results its proof cites, and **Used
+by** links to the later results that cite it. Under each definition, the links show which
+definitions it is built from and which build on it. These are read off the proofs Lean
+checked (`scripts/Deps.lean`), so the book's call graph is exact: you can follow a big
+theorem back to the axioms it rests on.
+
 ## The book
 
 ### Start here
@@ -47,7 +53,8 @@ code.
 - **Chapter I. Complex Numbers and Functions**
   - [§1 Definition](book/Lang/ComplexAnalysis/Ch01/S01_Definition.md): Lang's axioms for
     the complex numbers as a Lean interface; conjugation, inverses, Theorems 1.1 and 1.2
-    proved from the axioms alone; Mathlib's ℂ shown to be a model.
+    proved from the axioms alone; Mathlib's ℂ shown to be a model; and a coda proving
+    that every model *is* ℂ, in exactly two ways ($`i \mapsto \pm i`$).
 
 ### Serge Lang, *Algebra* (GTM 211)
 - *Not started.*

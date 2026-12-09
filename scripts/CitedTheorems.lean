@@ -45,6 +45,8 @@ elab_rules : command
 -- Lang, Complex Analysis, Ch. I §1. Exempt: the section proving Mathlib's ℂ is a model
 -- of Lang's axioms (mathlibModel and its bridge lemmas). `ofReal_ofNat` and
 -- `inv_one_add_I` cite `map_ofNat`/`map_one` for the map ℝ → C, which is Lang's
--- condition 1 (real arithmetic is preserved).
+-- condition 1 (real arithmetic is preserved). In the coda, `algHom_apply` and
+-- `algHom_cases` cite `map_add`/`map_mul`/`map_neg`/`map_one` for a homomorphism φ
+-- between models: preserving these is what "homomorphism" means.
 #cited_theorems Nancago.Lang.ComplexAnalysis.Ch01 except
-  mathlibModel repr_eq conj_eq cabs_eq ofReal_ofNat inv_one_add_I
+  mathlibModel repr_eq conj_eq cabs_eq ofReal_ofNat inv_one_add_I algHom_apply algHom_cases

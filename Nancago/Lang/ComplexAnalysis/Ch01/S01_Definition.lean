@@ -492,6 +492,150 @@ example (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := by
 
 end LangComplex
 
+/-! ## Coda: there is only one ℂ
+
+This section is not in Lang. Lang's definition describes the complex numbers by
+properties, so we may ask: could two different structures both satisfy them? No. Any two
+models are isomorphic, and in exactly two ways. Logicians call an axiom system with this
+property *categorical*. ("Complete ordered field" is another: it describes ℝ alone.)
+
+The argument uses nothing but Lang's conditions:
+
+1. In any model, the only square roots of $-1$ are $i$ and $-i$.
+2. A map between models that respects $+$, $\times$ and the reals is determined by where
+   it sends $i$, because $a + bi \mapsto a + b\,\varphi(i)$. By step 1, there are two
+   choices: $i \mapsto i$ and $i \mapsto -i$.
+3. The first choice is the isomorphism $a + bi \mapsto a + bi$. The second is that
+   isomorphism followed by conjugation, and the two differ.
+
+So the axioms cannot tell $i$ from $-i$. That is why conjugation preserves $+$ and $\times$
+(Theorem 1.1). The two-element group $\{\mathrm{id}, \text{conjugation}\}$ is the Galois
+group of $\mathbb C$ over $\mathbb R$, the first example in Galois theory. -/
+
+namespace LangComplex
+
+variable {C D : Type*} [CommRing C] [Algebra ℝ C] [LangComplex C] [CommRing D] [Algebra ℝ D]
+
+/-- Comparing coefficients: if $a + bi = c + di$ then $a = c$ and $b = d$. This is
+condition 3, uniqueness, in its most usable form. -/
+theorem repr_inj {a b c d : ℝ} (h : (a : C) + (b : C) * i = (c : C) + (d : C) * i) :
+    a = c ∧ b = d :=
+  ⟨(re_repr a b).symm.trans (eq_of_repr h).1, (im_repr a b).symm.trans (eq_of_repr h).2⟩
+
+/-- **Step 1.** The only square roots of $-1$ are $i$ and $-i$. Write $w = a + bi$. Then
+$w^2 = (a^2 - b^2) + 2abi = -1 + 0i$, so $a^2 - b^2 = -1$ and $ab = 0$. If $b = 0$ then
+$a^2 = -1$, which no real number satisfies. So $a = 0$ and $b^2 = 1$, so $b = \pm 1$. -/
+theorem sqrt_neg_one {w : C} (h : w * w = -1) : w = i ∨ w = -i := by
+  obtain ⟨a, b, rfl⟩ := exists_repr w
+  have h' : ((a * a - b * b : ℝ) : C) + ((a * b + b * a : ℝ) : C) * i
+      = ((-1 : ℝ) : C) + ((0 : ℝ) : C) * i := by
+    rw [← mul_repr, h]
+    push_cast
+    ring
+  obtain ⟨h1, h2⟩ := repr_inj h'
+  have ha : a = 0 := by
+    by_contra ha
+    have hb : b = 0 := by
+      have hab : a * b = 0 := by linarith only [h2]
+      exact (mul_eq_zero.mp hab).resolve_left ha
+    exact no_real_sqrt_neg_one ⟨a, by rw [hb] at h1; linear_combination h1⟩
+  subst ha
+  have hb : (b - 1) * (b + 1) = 0 := by linear_combination -h1
+  rcases mul_eq_zero.mp hb with hb | hb
+  · left
+    rw [show b = 1 by linarith only [hb]]
+    push_cast
+    ring
+  · right
+    rw [show b = -1 by linarith only [hb]]
+    push_cast
+    ring
+
+/-- **Step 2.** A homomorphism of models is determined by where it sends $i$:
+$\varphi(a + bi) = \varphi(a) + \varphi(b)\,\varphi(i) = a + b\,\varphi(i)$. Here
+`C →ₐ[ℝ] D` is Mathlib's type of maps respecting $+$, $\times$ and the reals
+("ℝ-algebra homomorphisms"); `map_add`, `map_mul` and `commutes` are those three
+properties. Only the source `C` needs to be a model here. -/
+theorem algHom_apply (φ : C →ₐ[ℝ] D) (z : C) : φ z = (re z : D) + (im z : D) * φ i := by
+  conv_lhs => rw [re_add_im z]
+  rw [map_add, map_mul]
+  -- `erw`: the coercion `(a : C)` is `algebraMap ℝ C a` only after unfolding a definition
+  erw [φ.commutes, φ.commutes]
+
+variable [LangComplex D]
+
+/-- **Step 3.** The isomorphism $a + bi \mapsto a + bi$ between any two models. Its
+inverse is the same recipe in the other direction, and it respects $+$ and $\times$
+because both models add and multiply by the same rules (`add_repr`, `mul_repr`). -/
+noncomputable def iso : C ≃ₐ[ℝ] D where
+  toFun z := (re z : D) + (im z : D) * i
+  invFun w := (re w : C) + (im w : C) * i
+  left_inv z := by
+    dsimp only
+    rw [re_repr, im_repr, ← re_add_im z]
+  right_inv w := by
+    dsimp only
+    rw [re_repr, im_repr, ← re_add_im w]
+  map_mul' x y := by
+    obtain ⟨a, b, rfl⟩ := exists_repr x
+    obtain ⟨c, d, rfl⟩ := exists_repr y
+    rw [mul_repr, re_repr, im_repr, re_repr, im_repr, re_repr, im_repr, mul_repr]
+  map_add' x y := by
+    obtain ⟨a, b, rfl⟩ := exists_repr x
+    obtain ⟨c, d, rfl⟩ := exists_repr y
+    rw [add_repr, re_repr, im_repr, re_repr, im_repr, re_repr, im_repr, add_repr]
+  commutes' r := by
+    have h : ((r : ℝ) : C) = (r : C) + ((0 : ℝ) : C) * i := by push_cast; ring
+    change ((re ((r : ℝ) : C) : ℝ) : D) + ((im ((r : ℝ) : C) : ℝ) : D) * i = ((r : ℝ) : D)
+    rw [h, re_repr, im_repr]
+    push_cast
+    ring
+
+theorem iso_apply (z : C) : (iso z : D) = (re z : D) + (im z : D) * i := rfl
+
+/-- **The two isomorphisms.** Every homomorphism of models is `iso`, or `iso` followed by
+conjugation: $\varphi(i)$ is a square root of $-1$, so it is $i$ or $-i$ (step 1), and
+that decides everything (step 2). -/
+theorem algHom_cases (φ : C →ₐ[ℝ] D) :
+    (∀ z, φ z = iso z) ∨ (∀ z, φ z = conj (iso z)) := by
+  have hsq : φ i * φ i = -1 := by rw [← map_mul, i_mul_i, map_neg, map_one]
+  rcases sqrt_neg_one hsq with h | h
+  · left
+    intro z
+    rw [algHom_apply, h, iso_apply]
+  · right
+    intro z
+    rw [algHom_apply, h, iso_apply, conj_repr]
+    ring
+
+/-- …and they really are two: `iso` sends $i$ to $i$, the other sends it to $-i$, and
+$i \ne -i$ (otherwise $2 = -2i^2 = 0$). -/
+theorem iso_ne_conj_iso : (iso (i : C) : D) ≠ conj (iso (i : C)) := by
+  have hi : (i : C) = ((0 : ℝ) : C) + ((1 : ℝ) : C) * i := by push_cast; ring
+  rw [iso_apply, hi, re_repr, im_repr, conj_repr]
+  intro h
+  have h2 : ((2 : ℝ) : D) = ((0 : ℝ) : D) := by
+    push_cast at h ⊢
+    linear_combination (-(i : D)) * h + 2 * i_mul_i (C := D)
+  exact two_ne_zero (ofReal_inj.mp h2)
+
+/-! In particular, every model of Lang's axioms is a copy of Mathlib's `ℂ`: -/
+
+noncomputable example : C ≃ₐ[ℝ] ℂ := iso
+
+/-! **Mathlib's view.** Mathlib packages steps 2 and 3 as `Complex.lift`: in *any*
+ℝ-algebra $A$ (commutative or not, even infinite-dimensional), each element $j$ with
+$j^2 = -1$ gives exactly one homomorphism $\mathbb C \to A$ sending $I \mapsto j$. And it
+names conjugation `Complex.conjAe`, an element of `Gal(ℂ/ℝ)`. -/
+
+example {A : Type*} [Ring A] [Algebra ℝ A] :
+    {j : A // j * j = -1} ≃ (ℂ →ₐ[ℝ] A) :=
+  Complex.lift
+
+example : Gal(ℂ/ℝ) := Complex.conjAe
+
+end LangComplex
+
 end Nancago.Lang.ComplexAnalysis.Ch01
 
 end

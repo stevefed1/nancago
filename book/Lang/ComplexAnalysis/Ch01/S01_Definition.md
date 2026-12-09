@@ -64,6 +64,13 @@ which it does: the complex numbers.
   - [`mathlibModel`](#decl-mathlibmodel): Mathlib's complex numbers satisfy Lang's definition.
   - [`i_eq`](#decl-i-eq): In the model, Lang's $`i`$ is Mathlib's `Complex.I`.
   - [`coe_eq`](#decl-coe-eq): In the model, the coercion from ℝ is Mathlib's `Complex.ofReal`.
+- [Coda: there is only one ℂ](#coda-there-is-only-one)
+  - [`repr_inj`](#decl-repr-inj): Comparing coefficients: if $`a + bi = c + di`$ then $`a = c`$ and $`b = d`$.
+  - [`sqrt_neg_one`](#decl-sqrt-neg-one): **Step 1.** The only square roots of $`-1`$ are $`i`$ and $`-i`$.
+  - [`algHom_apply`](#decl-alghom-apply): **Step 2.** A homomorphism of models is determined by where it sends $`i`$: $`\varphi(a + bi) = \varphi(a) + \varphi(b)\,\varphi(i) = a + b\,\varphi(i)`$.
+  - [`iso`](#decl-iso): **Step 3.** The isomorphism $`a + bi \mapsto a + bi`$ between any two models.
+  - [`algHom_cases`](#decl-alghom-cases): **The two isomorphisms.** Every homomorphism of models is `iso`, or `iso` followed by conjugation: $`\varphi(i)`$ is a square root of $`-1`$, so it is $`i`$ or $`-i`$ (step 1), and that decides everything (step 2).
+  - [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso): …and they really are two: `iso` sends $`i`$ to $`i`$, the other sends it to $`-i`$, and $`i \ne -i`$ (otherwise $`2 = -2i^2 = 0`$).
 
 <a id="lang-s-definition-is-an-interface"></a>
 
@@ -146,6 +153,8 @@ class LangComplex (C : Type*) [CommRing C] [Algebra ℝ C] where
   repr : ∀ z : C, ∃! p : ℝ × ℝ, z = (p.1 : C) + (p.2 : C) * i
 ```
 
+<sub>`LangComplex` **Used by:** [`mathlibModel`](#decl-mathlibmodel)<br>`i` **Used by:** [`re`](#decl-re), [`im`](#decl-im), [`conj`](#decl-conj), [`iso`](#decl-iso)<br>`i_mul_i` **Used by:** [`mul_repr`](#decl-mul-repr), [`mul_conj`](#decl-mul-conj), [`inv_one_add_I`](#decl-inv-one-add-i), [`conj_mul`](#decl-conj-mul), [`algHom_cases`](#decl-alghom-cases), [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso)<br>`repr` **Used by:** [`re`](#decl-re), [`im`](#decl-im), [`re_add_im`](#decl-re-add-im), [`eq_of_repr`](#decl-eq-of-repr)</sub>
+
 <a id="decl-no-real-sqrt-neg-one"></a>
 
 Lang's motivation: $`x^2 = -1`$ has no real solution, because a square is never
@@ -164,6 +173,8 @@ theorem no_real_sqrt_neg_one : ¬ ∃ x : ℝ, x ^ 2 = -1 := by
 namespace LangComplex
 ```
 
+<sub>**Used by:** [`sqrt_neg_one`](#decl-sqrt-neg-one)</sub>
+
 <a id="decl-ofreal-ofnat"></a>
 
 Real numerals stay numerals: the real number $`2`$, viewed as complex, is the complex
@@ -177,6 +188,8 @@ theorem ofReal_ofNat {C : Type*} [CommRing C] [Algebra ℝ C] (n : ℕ) [n.AtLea
 
 variable {C : Type*} [CommRing C] [Algebra ℝ C] [LangComplex C]
 ```
+
+<sub>**Used by:** [`inv_one_add_I`](#decl-inv-one-add-i), [`cabs_add_sq`](#decl-cabs-add-sq), [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso)</sub>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -196,6 +209,8 @@ The real part: the $`a`$ in $`z = a + bi`$.
 noncomputable def re (z : C) : ℝ := (repr z).exists.choose.1
 ```
 
+<sub>**Uses:** [`i`](#decl-langcomplex), [`repr`](#decl-langcomplex) · **Used by:** [`conj`](#decl-conj), [`inv`](#decl-inv), [`cabs`](#decl-cabs), [`iso`](#decl-iso)</sub>
+
 <a id="decl-im"></a>
 
 The imaginary part: the $`b`$ in $`z = a + bi`$.
@@ -203,6 +218,8 @@ The imaginary part: the $`b`$ in $`z = a + bi`$.
 ```lean
 noncomputable def im (z : C) : ℝ := (repr z).exists.choose.2
 ```
+
+<sub>**Uses:** [`i`](#decl-langcomplex), [`repr`](#decl-langcomplex) · **Used by:** [`conj`](#decl-conj), [`inv`](#decl-inv), [`cabs`](#decl-cabs), [`iso`](#decl-iso)</sub>
 
 <a id="decl-re-add-im"></a>
 
@@ -213,6 +230,8 @@ theorem re_add_im (z : C) : z = (re z : C) + (im z : C) * i :=
   (repr z).exists.choose_spec
 ```
 
+<sub>**Uses:** [`repr`](#decl-langcomplex) · **Used by:** [`exists_repr`](#decl-exists-repr), [`eq_of_repr`](#decl-eq-of-repr), [`normSq_ne_zero`](#decl-normsq-ne-zero), [`algHom_apply`](#decl-alghom-apply), [`iso`](#decl-iso)</sub>
+
 <a id="decl-exists-repr"></a>
 
 "Write $`z = a + bi`$." Proofs begin with `obtain ⟨a, b, rfl⟩ := exists_repr z`, which
@@ -222,6 +241,8 @@ replaces `z` by `a + b * i` everywhere.
 theorem exists_repr (z : C) : ∃ a b : ℝ, z = (a : C) + (b : C) * i :=
   ⟨_, _, re_add_im z⟩
 ```
+
+<sub>**Uses:** [`re_add_im`](#decl-re-add-im) · **Used by:** [`mul_conj`](#decl-mul-conj), [`conj_mul`](#decl-conj-mul), [`conj_add`](#decl-conj-add), [`conj_conj`](#decl-conj-conj), [`add_conj`](#decl-add-conj), [`cabs_conj`](#decl-cabs-conj), [`cabs_neg`](#decl-cabs-neg), [`sqrt_neg_one`](#decl-sqrt-neg-one), [`iso`](#decl-iso)</sub>
 
 <a id="decl-eq-of-repr"></a>
 
@@ -236,6 +257,8 @@ theorem re_repr (a b : ℝ) : re ((a : C) + (b : C) * i) = a := (eq_of_repr rfl)
 
 theorem im_repr (a b : ℝ) : im ((a : C) + (b : C) * i) = b := (eq_of_repr rfl).2
 ```
+
+<sub>`eq_of_repr` **Uses:** [`repr`](#decl-langcomplex), [`re_add_im`](#decl-re-add-im) · **Used by:** [`re_repr`](#decl-eq-of-repr), [`im_repr`](#decl-eq-of-repr), [`ofReal_inj`](#decl-ofreal-inj), [`re_eq`](#decl-coe-eq), [`im_eq`](#decl-coe-eq), [`repr_inj`](#decl-repr-inj)<br>`re_repr` **Uses:** [`eq_of_repr`](#decl-eq-of-repr) · **Used by:** [`conj_repr`](#decl-conj-repr), [`mul_conj`](#decl-mul-conj), [`add_conj`](#decl-add-conj), [`cabs_conj`](#decl-cabs-conj), [`triangle_sum`](#decl-triangle-sum), [`cabs_neg`](#decl-cabs-neg), [`repr_inj`](#decl-repr-inj), [`iso`](#decl-iso), [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso)<br>`im_repr` **Uses:** [`eq_of_repr`](#decl-eq-of-repr) · **Used by:** [`conj_repr`](#decl-conj-repr), [`mul_conj`](#decl-mul-conj), [`cabs_conj`](#decl-cabs-conj), [`triangle_sum`](#decl-triangle-sum), [`cabs_neg`](#decl-cabs-neg), [`repr_inj`](#decl-repr-inj), [`iso`](#decl-iso), [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso)</sub>
 
 <a id="decl-ofreal-inj"></a>
 
@@ -275,6 +298,8 @@ theorem ofReal_inj {a b : ℝ} : (a : C) = b ↔ a = b := by
     -- ✓ goal closed
 ```
 
+<sub>**Uses:** [`eq_of_repr`](#decl-eq-of-repr) · **Used by:** [`zero_ne_one'`](#decl-zero-ne-one), [`cabs_mul`](#decl-cabs-mul), [`cabs_add_sq`](#decl-cabs-add-sq), [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso)</sub>
+
 <a id="decl-zero-ne-one"></a>
 
 $`0 \ne 1`$ in $`\mathbb C`$, because $`0 \ne 1`$ in $`\mathbb R`$.
@@ -292,6 +317,8 @@ theorem zero_ne_one' : (0 : C) ≠ 1 := by
   exact zero_ne_one (ofReal_inj.mp this)
   -- ✓ goal closed
 ```
+
+<sub>**Uses:** [`ofReal_inj`](#decl-ofreal-inj) · **Used by:** [`eq_inv`](#decl-eq-inv)</sub>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -320,6 +347,8 @@ theorem add_repr (a b c d : ℝ) :
   ring
   -- ✓ goal closed
 ```
+
+<sub>**Used by:** [`conj_add`](#decl-conj-add), [`iso`](#decl-iso)</sub>
 
 Lang's example: $`(2 + 3i) + (-1 + 5i) = 1 + 8i`$.
 
@@ -363,6 +392,8 @@ theorem mul_repr (a b c d : ℝ) :
   -- ✓ goal closed
 ```
 
+<sub>**Uses:** [`i_mul_i`](#decl-langcomplex) · **Used by:** [`conj_mul`](#decl-conj-mul), [`sqrt_neg_one`](#decl-sqrt-neg-one), [`iso`](#decl-iso)</sub>
+
 <sub>[↑ contents](#contents)</sub>
 
 <a id="the-conjugate-pp-4-5"></a>
@@ -378,6 +409,8 @@ The conjugate $`\bar z = a - bi`$, where $`z = a + bi`$.
 ```lean
 noncomputable def conj (z : C) : C := (re z : C) - (im z : C) * i
 ```
+
+<sub>**Uses:** [`i`](#decl-langcomplex), [`re`](#decl-re), [`im`](#decl-im) · **Used by:** [`inv`](#decl-inv)</sub>
 
 <a id="decl-conj-repr"></a>
 
@@ -397,6 +430,8 @@ theorem conj_repr (a b : ℝ) : conj ((a : C) + (b : C) * i) = (a : C) - (b : C)
   --   ⊢ ↑a - ↑b * i = ↑a - ↑b * i
   -- ✓ goal closed (`rw` finishes by trying `rfl`)
 ```
+
+<sub>**Uses:** [`re_repr`](#decl-eq-of-repr), [`im_repr`](#decl-eq-of-repr) · **Used by:** [`mul_conj`](#decl-mul-conj), [`conj_mul`](#decl-conj-mul), [`conj_add`](#decl-conj-add), [`conj_conj`](#decl-conj-conj), [`add_conj`](#decl-add-conj), [`cabs_conj`](#decl-cabs-conj), [`algHom_cases`](#decl-alghom-cases), [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso)</sub>
 
 Lang's example: $`\overline{2 + 3i} = 2 - 3i`$.
 
@@ -439,6 +474,8 @@ theorem mul_conj (z : C) : z * conj z = ((re z ^ 2 + im z ^ 2 : ℝ) : C) := by
   linear_combination (-(b : C) ^ 2) * i_mul_i (C := C)
   -- ✓ goal closed
 ```
+
+<sub>**Uses:** [`i_mul_i`](#decl-langcomplex), [`exists_repr`](#decl-exists-repr), [`re_repr`](#decl-eq-of-repr), [`im_repr`](#decl-eq-of-repr), [`conj_repr`](#decl-conj-repr) · **Used by:** [`mul_inv`](#decl-mul-inv), [`cabs_sq_eq_mul_conj`](#decl-cabs-sq-eq-mul-conj)</sub>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -484,6 +521,8 @@ theorem normSq_ne_zero {z : C} (hz : z ≠ 0) : re z ^ 2 + im z ^ 2 ≠ 0 := by
   -- ✓ goal closed
 ```
 
+<sub>**Uses:** [`re_add_im`](#decl-re-add-im) · **Used by:** [`mul_inv`](#decl-mul-inv)</sub>
+
 <a id="decl-inv"></a>
 
 The inverse $`\lambda = \bar\alpha \cdot \dfrac{1}{a^2 + b^2}`$.
@@ -491,6 +530,8 @@ The inverse $`\lambda = \bar\alpha \cdot \dfrac{1}{a^2 + b^2}`$.
 ```lean
 noncomputable def inv (z : C) : C := (((re z ^ 2 + im z ^ 2)⁻¹ : ℝ) : C) * conj z
 ```
+
+<sub>**Uses:** [`re`](#decl-re), [`im`](#decl-im), [`conj`](#decl-conj)</sub>
 
 <a id="decl-mul-inv"></a>
 
@@ -507,6 +548,8 @@ theorem mul_inv {z : C} (hz : z ≠ 0) : z * inv z = 1 := by
     algebraMap.coe_one]
   -- ✓ goal closed
 ```
+
+<sub>**Uses:** [`mul_conj`](#decl-mul-conj), [`normSq_ne_zero`](#decl-normsq-ne-zero) · **Used by:** [`inv_mul`](#decl-inv-mul)</sub>
 
 <a id="decl-inv-mul"></a>
 
@@ -525,6 +568,8 @@ theorem inv_mul {z : C} (hz : z ≠ 0) : inv z * z = 1 := by
   --   ⊢ 1 = 1
   -- ✓ goal closed (`rw` finishes by trying `rfl`)
 ```
+
+<sub>**Uses:** [`mul_inv`](#decl-mul-inv) · **Used by:** [`eq_inv`](#decl-eq-inv)</sub>
 
 <a id="decl-eq-inv"></a>
 
@@ -551,6 +596,8 @@ theorem eq_inv {z w : C} (h : z * w = 1) : w = inv z := by
   -- ✓ goal closed
 ```
 
+<sub>**Uses:** [`zero_ne_one'`](#decl-zero-ne-one), [`inv_mul`](#decl-inv-mul) · **Used by:** [`inv_one_add_I`](#decl-inv-one-add-i)</sub>
+
 <a id="decl-inv-one-add-i"></a>
 
 **Example** (p. 5): "the conjugate of $`1 + i`$ is $`1 - i`$ and $`(1 + i)(1 - i) = 2`$.
@@ -575,6 +622,8 @@ theorem inv_one_add_I : inv (1 + i : C) = ((1 / 2 : ℝ) : C) * (1 - i) := by
     _ = 1 := by norm_num
   -- ✓ goal closed
 ```
+
+<sub>**Uses:** [`i_mul_i`](#decl-langcomplex), [`ofReal_ofNat`](#decl-ofreal-ofnat), [`eq_inv`](#decl-eq-inv)</sub>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -622,6 +671,8 @@ theorem conj_mul (α β : C) : conj (α * β) = conj α * conj β := by
   -- ✓ goal closed
 ```
 
+<sub>**Uses:** [`i_mul_i`](#decl-langcomplex), [`exists_repr`](#decl-exists-repr), [`mul_repr`](#decl-mul-repr), [`conj_repr`](#decl-conj-repr) · **Used by:** [`cabs_mul`](#decl-cabs-mul), [`cabs_add_sq`](#decl-cabs-add-sq)</sub>
+
 <a id="decl-conj-add"></a>
 
 $`\overline{\alpha + \beta} = \bar\alpha + \bar\beta`$. Both sides equal
@@ -654,6 +705,8 @@ theorem conj_add (α β : C) : conj (α + β) = conj α + conj β := by
   -- ✓ goal closed
 ```
 
+<sub>**Uses:** [`exists_repr`](#decl-exists-repr), [`add_repr`](#decl-add-repr), [`conj_repr`](#decl-conj-repr) · **Used by:** [`cabs_add_sq`](#decl-cabs-add-sq)</sub>
+
 <a id="decl-conj-conj"></a>
 
 $`\bar{\bar\alpha} = \alpha`$: $`\overline{a - bi} = \overline{a + (-b)i} = a + bi`$.
@@ -682,6 +735,8 @@ theorem conj_conj (α : C) : conj (conj α) = α := by
   -- ✓ goal closed
 ```
 
+<sub>**Uses:** [`exists_repr`](#decl-exists-repr), [`conj_repr`](#decl-conj-repr) · **Used by:** [`cabs_add_sq`](#decl-cabs-add-sq)</sub>
+
 <sub>[↑ contents](#contents)</sub>
 
 <a id="real-part-imaginary-part-absolute-value-pp-5-6"></a>
@@ -709,6 +764,8 @@ theorem add_conj (α : C) : α + conj α = 2 * (re α : C) := by
   -- ✓ goal closed
 ```
 
+<sub>**Uses:** [`exists_repr`](#decl-exists-repr), [`re_repr`](#decl-eq-of-repr), [`conj_repr`](#decl-conj-repr) · **Used by:** [`cabs_add_sq`](#decl-cabs-add-sq)</sub>
+
 <a id="decl-cabs"></a>
 
 The absolute value $`\lvert\alpha\rvert = \sqrt{a_1^2 + a_2^2}`$ (p. 6).
@@ -719,6 +776,8 @@ noncomputable def cabs (z : C) : ℝ := Real.sqrt (re z ^ 2 + im z ^ 2)
 theorem cabs_nonneg (z : C) : 0 ≤ cabs z := Real.sqrt_nonneg _
 ```
 
+<sub>`cabs` **Uses:** [`re`](#decl-re), [`im`](#decl-im)<br>`cabs_nonneg` **Used by:** [`cabs_mul`](#decl-cabs-mul), [`triangle`](#decl-triangle)</sub>
+
 <a id="decl-cabs-sq"></a>
 
 $`\lvert\alpha\rvert^2 = a_1^2 + a_2^2`$.
@@ -727,6 +786,8 @@ $`\lvert\alpha\rvert^2 = a_1^2 + a_2^2`$.
 theorem cabs_sq (z : C) : cabs z ^ 2 = re z ^ 2 + im z ^ 2 :=
   Real.sq_sqrt (by positivity)
 ```
+
+<sub>**Used by:** [`cabs_sq_eq_mul_conj`](#decl-cabs-sq-eq-mul-conj), [`inv_eq`](#decl-inv-eq)</sub>
 
 <a id="decl-cabs-sq-eq-mul-conj"></a>
 
@@ -745,6 +806,8 @@ theorem cabs_sq_eq_mul_conj (z : C) : ((cabs z ^ 2 : ℝ) : C) = z * conj z := b
   -- ✓ goal closed (`rw` finishes by trying `rfl`)
 ```
 
+<sub>**Uses:** [`mul_conj`](#decl-mul-conj), [`cabs_sq`](#decl-cabs-sq) · **Used by:** [`cabs_mul`](#decl-cabs-mul), [`cabs_add_sq`](#decl-cabs-add-sq)</sub>
+
 <a id="decl-inv-eq"></a>
 
 "In terms of the absolute value, we can write
@@ -762,6 +825,8 @@ theorem inv_eq (z : C) : inv z = (((cabs z ^ 2)⁻¹ : ℝ) : C) * conj z := by
   --   ⊢ ↑(re z ^ 2 + im z ^ 2)⁻¹ * conj z = ↑(re z ^ 2 + im z ^ 2)⁻¹ * conj z
   -- ✓ goal closed (`rw` finishes by trying `rfl`)
 ```
+
+<sub>**Uses:** [`cabs_sq`](#decl-cabs-sq)</sub>
 
 <a id="decl-cabs-conj"></a>
 
@@ -801,6 +866,8 @@ theorem cabs_conj (z : C) : cabs (conj z) = cabs z := by
   -- ✓ goal closed (`rw` finishes by trying `rfl`)
 ```
 
+<sub>**Uses:** [`exists_repr`](#decl-exists-repr), [`re_repr`](#decl-eq-of-repr), [`im_repr`](#decl-eq-of-repr), [`conj_repr`](#decl-conj-repr) · **Used by:** [`triangle`](#decl-triangle)</sub>
+
 <a id="decl-re-le-cabs"></a>
 
 The real part is at most the absolute value:
@@ -817,6 +884,8 @@ theorem re_le_cabs (z : C) : re z ≤ cabs z := by
     _ ≤ Real.sqrt (re z ^ 2 + im z ^ 2) := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (im z)])
   -- ✓ goal closed
 ```
+
+<sub>**Used by:** [`triangle`](#decl-triangle)</sub>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -872,6 +941,8 @@ theorem cabs_mul (α β : C) : cabs (α * β) = cabs α * cabs β := by
   -- ✓ goal closed
 ```
 
+<sub>**Uses:** [`ofReal_inj`](#decl-ofreal-inj), [`conj_mul`](#decl-conj-mul), [`cabs_nonneg`](#decl-cabs), [`cabs_sq_eq_mul_conj`](#decl-cabs-sq-eq-mul-conj) · **Used by:** [`triangle`](#decl-triangle)</sub>
+
 <a id="decl-cabs-add-sq"></a>
 
 The identity at the heart of the triangle inequality (p. 7):
@@ -924,6 +995,8 @@ theorem cabs_add_sq (α β : C) :
   -- ✓ goal closed
 ```
 
+<sub>**Uses:** [`ofReal_ofNat`](#decl-ofreal-ofnat), [`ofReal_inj`](#decl-ofreal-inj), [`conj_mul`](#decl-conj-mul), [`conj_add`](#decl-conj-add), [`conj_conj`](#decl-conj-conj), [`add_conj`](#decl-add-conj), [`cabs_sq_eq_mul_conj`](#decl-cabs-sq-eq-mul-conj) · **Used by:** [`triangle`](#decl-triangle)</sub>
+
 <a id="decl-triangle"></a>
 
 **Theorem 1.2, second part: the triangle inequality**
@@ -957,6 +1030,8 @@ theorem triangle (α β : C) : cabs (α + β) ≤ cabs α + cabs β := by
   exact (sq_le_sq₀ (cabs_nonneg _) (add_nonneg (cabs_nonneg _) (cabs_nonneg _))).mp squared
   -- ✓ goal closed
 ```
+
+<sub>**Uses:** [`cabs_nonneg`](#decl-cabs), [`cabs_conj`](#decl-cabs-conj), [`re_le_cabs`](#decl-re-le-cabs), [`cabs_mul`](#decl-cabs-mul), [`cabs_add_sq`](#decl-cabs-add-sq) · **Used by:** [`triangle_sum`](#decl-triangle-sum)</sub>
 
 <a id="decl-triangle-sum"></a>
 
@@ -997,6 +1072,8 @@ theorem triangle_sum {ι : Type*} (s : Finset ι) (z : ι → C) :
       _ ≤ cabs (z k) + ∑ j ∈ s, cabs (z j) := by linarith
   -- ✓ goal closed
 ```
+
+<sub>**Uses:** [`re_repr`](#decl-eq-of-repr), [`im_repr`](#decl-eq-of-repr), [`triangle`](#decl-triangle)</sub>
 
 <sub>[↑ contents](#contents)</sub>
 
@@ -1050,6 +1127,8 @@ theorem cabs_neg (z : C) : cabs (-z) = cabs z := by
   -- ✓ goal closed (`rw` finishes by trying `rfl`)
 ```
 
+<sub>**Uses:** [`exists_repr`](#decl-exists-repr), [`re_repr`](#decl-eq-of-repr), [`im_repr`](#decl-eq-of-repr)</sub>
+
 </details>
 
 ```lean
@@ -1099,6 +1178,8 @@ noncomputable instance mathlibModel : LangComplex ℂ where
 namespace LangComplex
 ```
 
+<sub>**Uses:** [`LangComplex`](#decl-langcomplex)</sub>
+
 **The bridge.** On `ℂ`, Lang's notions agree with Mathlib's. Each proof uses
 uniqueness of representation: both sides are "the $`a`$ of $`z = a + bi`$".
 
@@ -1109,6 +1190,8 @@ In the model, Lang's $`i`$ is Mathlib's `Complex.I`.
 ```lean
 theorem i_eq : (i : ℂ) = Complex.I := rfl
 ```
+
+<sub>**Used by:** [`repr_eq`](#decl-coe-eq), [`conj_eq`](#decl-coe-eq)</sub>
 
 <a id="decl-coe-eq"></a>
 
@@ -1172,6 +1255,8 @@ theorem cabs_eq (z : ℂ) : cabs z = ‖z‖ := by
   -- ✓ goal closed
 ```
 
+<sub>`coe_eq` **Used by:** [`repr_eq`](#decl-coe-eq), [`conj_eq`](#decl-coe-eq)<br>`repr_eq` **Uses:** [`i_eq`](#decl-i-eq), [`coe_eq`](#decl-coe-eq) · **Used by:** [`re_eq`](#decl-coe-eq), [`im_eq`](#decl-coe-eq)<br>`re_eq` **Uses:** [`eq_of_repr`](#decl-eq-of-repr), [`repr_eq`](#decl-coe-eq) · **Used by:** [`conj_eq`](#decl-coe-eq), [`cabs_eq`](#decl-coe-eq)<br>`im_eq` **Uses:** [`eq_of_repr`](#decl-eq-of-repr), [`repr_eq`](#decl-coe-eq) · **Used by:** [`conj_eq`](#decl-coe-eq), [`cabs_eq`](#decl-coe-eq)<br>`conj_eq` **Uses:** [`i_eq`](#decl-i-eq), [`coe_eq`](#decl-coe-eq), [`re_eq`](#decl-coe-eq), [`im_eq`](#decl-coe-eq)<br>`cabs_eq` **Uses:** [`re_eq`](#decl-coe-eq), [`im_eq`](#decl-coe-eq)</sub>
+
 So Lang's Theorem 1.2, proved above from his axioms alone, gives Mathlib's
 `norm_mul` and `norm_add_le` for `ℂ`.
 
@@ -1187,6 +1272,451 @@ example (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := by
   -- ⊢ ‖z + w‖ ≤ ‖z‖ + ‖w‖
   simpa only [cabs_eq] using triangle z w
   -- ✓ goal closed
+
+end LangComplex
+```
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="coda-there-is-only-one"></a>
+
+## Coda: there is only one ℂ
+
+This section is not in Lang. Lang's definition describes the complex numbers by
+properties, so we may ask: could two different structures both satisfy them? No. Any two
+models are isomorphic, and in exactly two ways. Logicians call an axiom system with this
+property *categorical*. ("Complete ordered field" is another: it describes ℝ alone.)
+
+The argument uses nothing but Lang's conditions:
+
+1. In any model, the only square roots of $`-1`$ are $`i`$ and $`-i`$.
+2. A map between models that respects $`+`$, $`\times`$ and the reals is determined by where
+   it sends $`i`$, because $`a + bi \mapsto a + b\,\varphi(i)`$. By step 1, there are two
+   choices: $`i \mapsto i`$ and $`i \mapsto -i`$.
+3. The first choice is the isomorphism $`a + bi \mapsto a + bi`$. The second is that
+   isomorphism followed by conjugation, and the two differ.
+
+So the axioms cannot tell $`i`$ from $`-i`$. That is why conjugation preserves $`+`$ and $`\times`$
+(Theorem 1.1). The two-element group $`\{\mathrm{id}, \text{conjugation}\}`$ is the Galois
+group of $`\mathbb C`$ over $`\mathbb R`$, the first example in Galois theory.
+
+```lean
+namespace LangComplex
+
+variable {C D : Type*} [CommRing C] [Algebra ℝ C] [LangComplex C] [CommRing D] [Algebra ℝ D]
+```
+
+<a id="decl-repr-inj"></a>
+
+Comparing coefficients: if $`a + bi = c + di`$ then $`a = c`$ and $`b = d`$. This is
+condition 3, uniqueness, in its most usable form.
+
+```lean
+theorem repr_inj {a b c d : ℝ} (h : (a : C) + (b : C) * i = (c : C) + (d : C) * i) :
+    a = c ∧ b = d :=
+  ⟨(re_repr a b).symm.trans (eq_of_repr h).1, (im_repr a b).symm.trans (eq_of_repr h).2⟩
+```
+
+<sub>**Uses:** [`eq_of_repr`](#decl-eq-of-repr), [`re_repr`](#decl-eq-of-repr), [`im_repr`](#decl-eq-of-repr) · **Used by:** [`sqrt_neg_one`](#decl-sqrt-neg-one)</sub>
+
+<a id="decl-sqrt-neg-one"></a>
+
+**Step 1.** The only square roots of $`-1`$ are $`i`$ and $`-i`$. Write $`w = a + bi`$. Then
+$`w^2 = (a^2 - b^2) + 2abi = -1 + 0i`$, so $`a^2 - b^2 = -1`$ and $`ab = 0`$. If $`b = 0`$ then
+$`a^2 = -1`$, which no real number satisfies. So $`a = 0`$ and $`b^2 = 1`$, so $`b = \pm 1`$.
+
+```lean
+theorem sqrt_neg_one {w : C} (h : w * w = -1) : w = i ∨ w = -i := by
+  -- C : Type u_1
+  -- w : C
+  -- h : w * w = -1
+  -- ⊢ w = i ∨ w = -i
+  obtain ⟨a, b, rfl⟩ := exists_repr w
+  -- a b : ℝ
+  -- h : (↑a + ↑b * i) * (↑a + ↑b * i) = -1
+  -- ⊢ ↑a + ↑b * i = i ∨ ↑a + ↑b * i = -i
+  have h' : ((a * a - b * b : ℝ) : C) + ((a * b + b * a : ℝ) : C) * i
+      = ((-1 : ℝ) : C) + ((0 : ℝ) : C) * i := by
+    rw [← mul_repr, h]
+    -- after rewriting with `← mul_repr`:
+    --   ⊢ (↑a + ↑b * i) * (↑a + ↑b * i) = ↑(-1) + ↑0 * i
+    -- after rewriting with `h`:
+    --   ⊢ -1 = ↑(-1) + ↑0 * i
+    push_cast
+    -- ⊢ -1 = -1 + 0 * i
+    ring
+  -- h' : ↑(a * a - b * b) + ↑(a * b + b * a) * i = ↑(-1) + ↑0 * i
+  -- ⊢ ↑a + ↑b * i = i ∨ ↑a + ↑b * i = -i
+  obtain ⟨h1, h2⟩ := repr_inj h'
+  -- h1 : a * a - b * b = -1
+  -- h2 : a * b + b * a = 0
+  -- ⊢ ↑a + ↑b * i = i ∨ ↑a + ↑b * i = -i
+  have ha : a = 0 := by
+    by_contra ha
+    -- ha : ¬a = 0
+    -- ⊢ False
+    have hb : b = 0 := by
+      have hab : a * b = 0 := by linarith only [h2]
+      -- hab : a * b = 0
+      -- ⊢ b = 0
+      exact (mul_eq_zero.mp hab).resolve_left ha
+    -- hb : b = 0
+    -- ⊢ False
+    exact no_real_sqrt_neg_one ⟨a, by rw [hb] at h1; linear_combination h1⟩
+  -- ha : a = 0
+  -- ⊢ ↑a + ↑b * i = i ∨ ↑a + ↑b * i = -i
+  subst ha
+  -- b : ℝ
+  -- h : (↑0 + ↑b * i) * (↑0 + ↑b * i) = -1
+  -- h' : ↑(0 * 0 - b * b) + ↑(0 * b + b * 0) * i = ↑(-1) + ↑0 * i
+  -- h1 : 0 * 0 - b * b = -1
+  -- h2 : 0 * b + b * 0 = 0
+  -- ⊢ ↑0 + ↑b * i = i ∨ ↑0 + ↑b * i = -i
+  have hb : (b - 1) * (b + 1) = 0 := by linear_combination -h1
+  -- hb : (b - 1) * (b + 1) = 0
+  -- ⊢ ↑0 + ↑b * i = i ∨ ↑0 + ↑b * i = -i
+  rcases mul_eq_zero.mp hb with hb | hb
+  -- case inl
+  -- hb✝ : (b - 1) * (b + 1) = 0
+  -- hb : b - 1 = 0
+  -- ⊢ ↑0 + ↑b * i = i ∨ ↑0 + ↑b * i = -i
+  --
+  -- case inr
+  -- hb✝ : (b - 1) * (b + 1) = 0
+  -- hb : b + 1 = 0
+  -- ⊢ ↑0 + ↑b * i = i ∨ ↑0 + ↑b * i = -i
+  · left
+    -- case inl
+    -- ⊢ ↑0 + ↑b * i = i
+    rw [show b = 1 by linarith only [hb]]
+    -- case inl
+    -- ⊢ ↑0 + ↑1 * i = i
+    push_cast
+    -- case inl
+    -- ⊢ 0 + 1 * i = i
+    ring
+    -- ✓ goal closed
+  · right
+    -- case inr
+    -- ⊢ ↑0 + ↑b * i = -i
+    rw [show b = -1 by linarith only [hb]]
+    -- case inr
+    -- ⊢ ↑0 + ↑(-1) * i = -i
+    push_cast
+    -- case inr
+    -- ⊢ 0 + -1 * i = -i
+    ring
+    -- ✓ goal closed
+```
+
+<sub>**Uses:** [`no_real_sqrt_neg_one`](#decl-no-real-sqrt-neg-one), [`exists_repr`](#decl-exists-repr), [`mul_repr`](#decl-mul-repr), [`repr_inj`](#decl-repr-inj) · **Used by:** [`algHom_cases`](#decl-alghom-cases)</sub>
+
+<a id="decl-alghom-apply"></a>
+
+**Step 2.** A homomorphism of models is determined by where it sends $`i`$:
+$`\varphi(a + bi) = \varphi(a) + \varphi(b)\,\varphi(i) = a + b\,\varphi(i)`$. Here
+`C →ₐ[ℝ] D` is Mathlib's type of maps respecting $`+`$, $`\times`$ and the reals
+("ℝ-algebra homomorphisms"); `map_add`, `map_mul` and `commutes` are those three
+properties. Only the source `C` needs to be a model here.
+
+```lean
+theorem algHom_apply (φ : C →ₐ[ℝ] D) (z : C) : φ z = (re z : D) + (im z : D) * φ i := by
+  -- C : Type u_1
+  -- D : Type u_2
+  -- φ : C →ₐ[ℝ] D
+  -- z : C
+  -- ⊢ φ z = ↑(re z) + ↑(im z) * φ i
+  conv_lhs => rw [re_add_im z]
+  -- ⊢ φ (↑(re z) + ↑(im z) * i) = ↑(re z) + ↑(im z) * φ i
+  rw [map_add, map_mul]
+  -- after rewriting with `map_add`:
+  --   ⊢ φ ↑(re z) + φ (↑(im z) * i) = ↑(re z) + ↑(im z) * φ i
+  -- after rewriting with `map_mul`:
+  --   ⊢ φ ↑(re z) + φ ↑(im z) * φ i = ↑(re z) + ↑(im z) * φ i
+  -- `erw`: the coercion `(a : C)` is `algebraMap ℝ C a` only after unfolding a definition
+  erw [φ.commutes, φ.commutes]
+  -- ✓ goal closed
+
+variable [LangComplex D]
+```
+
+<sub>**Uses:** [`re_add_im`](#decl-re-add-im) · **Used by:** [`algHom_cases`](#decl-alghom-cases)</sub>
+
+<a id="decl-iso"></a>
+
+**Step 3.** The isomorphism $`a + bi \mapsto a + bi`$ between any two models. Its
+inverse is the same recipe in the other direction, and it respects $`+`$ and $`\times`$
+because both models add and multiply by the same rules (`add_repr`, `mul_repr`).
+
+```lean
+noncomputable def iso : C ≃ₐ[ℝ] D where
+  toFun z := (re z : D) + (im z : D) * i
+  invFun w := (re w : C) + (im w : C) * i
+  left_inv z := by
+    -- C : Type u_1
+    -- D : Type u_2
+    -- z : C
+    -- ⊢ (fun w => ↑(re w) + ↑(im w) * i) ((fun z => ↑(re z) + ↑(im z) * i) z) = z
+    dsimp only
+    -- ⊢ ↑(re (↑(re z) + ↑(im z) * i)) + ↑(im (↑(re z) + ↑(im z) * i)) * i = z
+    rw [re_repr, im_repr, ← re_add_im z]
+    -- after rewriting with `re_repr`:
+    --   ⊢ ↑(re z) + ↑(im (↑(re z) + ↑(im z) * i)) * i = z
+    -- after rewriting with `im_repr`:
+    --   ⊢ ↑(re z) + ↑(im z) * i = z
+    -- after rewriting with `← re_add_im z`:
+    --   ⊢ z = z
+    -- ✓ goal closed (`rw` finishes by trying `rfl`)
+  right_inv w := by
+    -- C : Type u_1
+    -- D : Type u_2
+    -- w : D
+    -- ⊢ (fun z => ↑(re z) + ↑(im z) * i) ((fun w => ↑(re w) + ↑(im w) * i) w) = w
+    dsimp only
+    -- ⊢ ↑(re (↑(re w) + ↑(im w) * i)) + ↑(im (↑(re w) + ↑(im w) * i)) * i = w
+    rw [re_repr, im_repr, ← re_add_im w]
+    -- after rewriting with `re_repr`:
+    --   ⊢ ↑(re w) + ↑(im (↑(re w) + ↑(im w) * i)) * i = w
+    -- after rewriting with `im_repr`:
+    --   ⊢ ↑(re w) + ↑(im w) * i = w
+    -- after rewriting with `← re_add_im w`:
+    --   ⊢ w = w
+    -- ✓ goal closed (`rw` finishes by trying `rfl`)
+  map_mul' x y := by
+    -- C : Type u_1
+    -- D : Type u_2
+    -- x y : C
+    -- ⊢ ↑(re (x * y)) + ↑(im (x * y)) * i = (↑(re x) + ↑(im x) * i) * (↑(re y) + ↑(im y) * i)
+    obtain ⟨a, b, rfl⟩ := exists_repr x
+    -- y : C
+    -- a b : ℝ
+    -- ⊢ ↑(re ((↑a + ↑b * i) * y)) + ↑(im ((↑a + ↑b * i) * y)) * i =
+    --     (↑(re (↑a + ↑b * i)) + ↑(im (↑a + ↑b * i)) * i) * (↑(re y) + ↑(im y) * i)
+    obtain ⟨c, d, rfl⟩ := exists_repr y
+    -- a b c d : ℝ
+    -- ⊢ ↑(re ((↑a + ↑b * i) * (↑c + ↑d * i))) + ↑(im ((↑a + ↑b * i) * (↑c + ↑d * i))) * i =
+    --     (↑(re (↑a + ↑b * i)) + ↑(im (↑a + ↑b * i)) * i) *
+    --       (↑(re (↑c + ↑d * i)) + ↑(im (↑c + ↑d * i)) * i)
+    rw [mul_repr, re_repr, im_repr, re_repr, im_repr, re_repr, im_repr, mul_repr]
+    -- after rewriting with `mul_repr`:
+    --   ⊢ ↑(re (↑(a * c - b * d) + ↑(a * d + b * c) * i)) +
+    --         ↑(im (↑(a * c - b * d) + ↑(a * d + b * c) * i)) * i =
+    --       (↑(re (↑a + ↑b * i)) + ↑(im (↑a + ↑b * i)) * i) *
+    --         (↑(re (↑c + ↑d * i)) + ↑(im (↑c + ↑d * i)) * i)
+    -- after rewriting with `re_repr`:
+    --   ⊢ ↑(a * c - b * d) + ↑(im (↑(a * c - b * d) + ↑(a * d + b * c) * i)) * i =
+    --       (↑(re (↑a + ↑b * i)) + ↑(im (↑a + ↑b * i)) * i) *
+    --         (↑(re (↑c + ↑d * i)) + ↑(im (↑c + ↑d * i)) * i)
+    -- after rewriting with `im_repr`:
+    --   ⊢ ↑(a * c - b * d) + ↑(a * d + b * c) * i =
+    --       (↑(re (↑a + ↑b * i)) + ↑(im (↑a + ↑b * i)) * i) *
+    --         (↑(re (↑c + ↑d * i)) + ↑(im (↑c + ↑d * i)) * i)
+    -- after rewriting with `re_repr`:
+    --   ⊢ ↑(a * c - b * d) + ↑(a * d + b * c) * i =
+    --       (↑a + ↑(im (↑a + ↑b * i)) * i) * (↑(re (↑c + ↑d * i)) + ↑(im (↑c + ↑d * i)) * i)
+    -- after rewriting with `im_repr`:
+    --   ⊢ ↑(a * c - b * d) + ↑(a * d + b * c) * i =
+    --       (↑a + ↑b * i) * (↑(re (↑c + ↑d * i)) + ↑(im (↑c + ↑d * i)) * i)
+    -- after rewriting with `re_repr`:
+    --   ⊢ ↑(a * c - b * d) + ↑(a * d + b * c) * i = (↑a + ↑b * i) * (↑c + ↑(im (↑c + ↑d * i)) * i)
+    -- after rewriting with `im_repr`:
+    --   ⊢ ↑(a * c - b * d) + ↑(a * d + b * c) * i = (↑a + ↑b * i) * (↑c + ↑d * i)
+    -- after rewriting with `mul_repr`:
+    --   ⊢ ↑(a * c - b * d) + ↑(a * d + b * c) * i = ↑(a * c - b * d) + ↑(a * d + b * c) * i
+    -- ✓ goal closed (`rw` finishes by trying `rfl`)
+  map_add' x y := by
+    -- C : Type u_1
+    -- D : Type u_2
+    -- x y : C
+    -- ⊢ ↑(re (x + y)) + ↑(im (x + y)) * i = ↑(re x) + ↑(im x) * i + (↑(re y) + ↑(im y) * i)
+    obtain ⟨a, b, rfl⟩ := exists_repr x
+    -- y : C
+    -- a b : ℝ
+    -- ⊢ ↑(re (↑a + ↑b * i + y)) + ↑(im (↑a + ↑b * i + y)) * i =
+    --     ↑(re (↑a + ↑b * i)) + ↑(im (↑a + ↑b * i)) * i + (↑(re y) + ↑(im y) * i)
+    obtain ⟨c, d, rfl⟩ := exists_repr y
+    -- a b c d : ℝ
+    -- ⊢ ↑(re (↑a + ↑b * i + (↑c + ↑d * i))) + ↑(im (↑a + ↑b * i + (↑c + ↑d * i))) * i =
+    --     ↑(re (↑a + ↑b * i)) + ↑(im (↑a + ↑b * i)) * i +
+    --       (↑(re (↑c + ↑d * i)) + ↑(im (↑c + ↑d * i)) * i)
+    rw [add_repr, re_repr, im_repr, re_repr, im_repr, re_repr, im_repr, add_repr]
+    -- after rewriting with `add_repr`:
+    --   ⊢ ↑(re (↑(a + c) + ↑(b + d) * i)) + ↑(im (↑(a + c) + ↑(b + d) * i)) * i =
+    --       ↑(re (↑a + ↑b * i)) + ↑(im (↑a + ↑b * i)) * i +
+    --         (↑(re (↑c + ↑d * i)) + ↑(im (↑c + ↑d * i)) * i)
+    -- after rewriting with `re_repr`:
+    --   ⊢ ↑(a + c) + ↑(im (↑(a + c) + ↑(b + d) * i)) * i =
+    --       ↑(re (↑a + ↑b * i)) + ↑(im (↑a + ↑b * i)) * i +
+    --         (↑(re (↑c + ↑d * i)) + ↑(im (↑c + ↑d * i)) * i)
+    -- after rewriting with `im_repr`:
+    --   ⊢ ↑(a + c) + ↑(b + d) * i =
+    --       ↑(re (↑a + ↑b * i)) + ↑(im (↑a + ↑b * i)) * i +
+    --         (↑(re (↑c + ↑d * i)) + ↑(im (↑c + ↑d * i)) * i)
+    -- after rewriting with `re_repr`:
+    --   ⊢ ↑(a + c) + ↑(b + d) * i =
+    --       ↑a + ↑(im (↑a + ↑b * i)) * i + (↑(re (↑c + ↑d * i)) + ↑(im (↑c + ↑d * i)) * i)
+    -- after rewriting with `im_repr`:
+    --   ⊢ ↑(a + c) + ↑(b + d) * i = ↑a + ↑b * i + (↑(re (↑c + ↑d * i)) + ↑(im (↑c + ↑d * i)) * i)
+    -- after rewriting with `re_repr`:
+    --   ⊢ ↑(a + c) + ↑(b + d) * i = ↑a + ↑b * i + (↑c + ↑(im (↑c + ↑d * i)) * i)
+    -- after rewriting with `im_repr`:
+    --   ⊢ ↑(a + c) + ↑(b + d) * i = ↑a + ↑b * i + (↑c + ↑d * i)
+    -- after rewriting with `add_repr`:
+    --   ⊢ ↑(a + c) + ↑(b + d) * i = ↑(a + c) + ↑(b + d) * i
+    -- ✓ goal closed (`rw` finishes by trying `rfl`)
+  commutes' r := by
+    -- C : Type u_1
+    -- D : Type u_2
+    -- r : ℝ
+    -- ⊢ ↑(re ((algebraMap ℝ C) r)) + ↑(im ((algebraMap ℝ C) r)) * i = (algebraMap ℝ D) r
+    have h : ((r : ℝ) : C) = (r : C) + ((0 : ℝ) : C) * i := by push_cast; ring
+    -- h : ↑r = ↑r + ↑0 * i
+    -- ⊢ ↑(re ((algebraMap ℝ C) r)) + ↑(im ((algebraMap ℝ C) r)) * i = (algebraMap ℝ D) r
+    change ((re ((r : ℝ) : C) : ℝ) : D) + ((im ((r : ℝ) : C) : ℝ) : D) * i = ((r : ℝ) : D)
+    -- ⊢ ↑(re ↑r) + ↑(im ↑r) * i = ↑r
+    rw [h, re_repr, im_repr]
+    -- after rewriting with `h`:
+    --   ⊢ ↑(re (↑r + ↑0 * i)) + ↑(im (↑r + ↑0 * i)) * i = ↑r
+    -- after rewriting with `re_repr`:
+    --   ⊢ ↑r + ↑(im (↑r + ↑0 * i)) * i = ↑r
+    -- after rewriting with `im_repr`:
+    --   ⊢ ↑r + ↑0 * i = ↑r
+    push_cast
+    -- ⊢ ↑r + 0 * i = ↑r
+    ring
+    -- ✓ goal closed
+
+theorem iso_apply (z : C) : (iso z : D) = (re z : D) + (im z : D) * i := rfl
+```
+
+<sub>`iso` **Uses:** [`i`](#decl-langcomplex), [`re`](#decl-re), [`im`](#decl-im), [`re_add_im`](#decl-re-add-im), [`exists_repr`](#decl-exists-repr), [`re_repr`](#decl-eq-of-repr), [`im_repr`](#decl-eq-of-repr), [`add_repr`](#decl-add-repr), [`mul_repr`](#decl-mul-repr)<br>`iso_apply` **Used by:** [`algHom_cases`](#decl-alghom-cases), [`iso_ne_conj_iso`](#decl-iso-ne-conj-iso)</sub>
+
+<a id="decl-alghom-cases"></a>
+
+**The two isomorphisms.** Every homomorphism of models is `iso`, or `iso` followed by
+conjugation: $`\varphi(i)`$ is a square root of $`-1`$, so it is $`i`$ or $`-i`$ (step 1), and
+that decides everything (step 2).
+
+```lean
+theorem algHom_cases (φ : C →ₐ[ℝ] D) :
+    (∀ z, φ z = iso z) ∨ (∀ z, φ z = conj (iso z)) := by
+  -- C : Type u_1
+  -- D : Type u_2
+  -- φ : C →ₐ[ℝ] D
+  -- ⊢ (∀ (z : C), φ z = iso z) ∨ ∀ (z : C), φ z = conj (iso z)
+  have hsq : φ i * φ i = -1 := by rw [← map_mul, i_mul_i, map_neg, map_one]
+  -- hsq : φ i * φ i = -1
+  -- ⊢ (∀ (z : C), φ z = iso z) ∨ ∀ (z : C), φ z = conj (iso z)
+  rcases sqrt_neg_one hsq with h | h
+  -- case inl
+  -- h : φ i = i
+  -- ⊢ (∀ (z : C), φ z = iso z) ∨ ∀ (z : C), φ z = conj (iso z)
+  --
+  -- case inr
+  -- h : φ i = -i
+  -- ⊢ (∀ (z : C), φ z = iso z) ∨ ∀ (z : C), φ z = conj (iso z)
+  · left
+    -- case inl
+    -- ⊢ ∀ (z : C), φ z = iso z
+    intro z
+    -- case inl
+    -- z : C
+    -- ⊢ φ z = iso z
+    rw [algHom_apply, h, iso_apply]
+    -- after rewriting with `algHom_apply`:
+    --   case inl
+    --   ⊢ ↑(re z) + ↑(im z) * φ i = iso z
+    -- after rewriting with `h`:
+    --   case inl
+    --   ⊢ ↑(re z) + ↑(im z) * i = iso z
+    -- after rewriting with `iso_apply`:
+    --   case inl
+    --   ⊢ ↑(re z) + ↑(im z) * i = ↑(re z) + ↑(im z) * i
+    -- ✓ goal closed (`rw` finishes by trying `rfl`)
+  · right
+    -- case inr
+    -- ⊢ ∀ (z : C), φ z = conj (iso z)
+    intro z
+    -- case inr
+    -- z : C
+    -- ⊢ φ z = conj (iso z)
+    rw [algHom_apply, h, iso_apply, conj_repr]
+    -- after rewriting with `algHom_apply`:
+    --   case inr
+    --   ⊢ ↑(re z) + ↑(im z) * φ i = conj (iso z)
+    -- after rewriting with `h`:
+    --   case inr
+    --   ⊢ ↑(re z) + ↑(im z) * -i = conj (iso z)
+    -- after rewriting with `iso_apply`:
+    --   case inr
+    --   ⊢ ↑(re z) + ↑(im z) * -i = conj (↑(re z) + ↑(im z) * i)
+    -- after rewriting with `conj_repr`:
+    --   case inr
+    --   ⊢ ↑(re z) + ↑(im z) * -i = ↑(re z) - ↑(im z) * i
+    ring
+    -- ✓ goal closed
+```
+
+<sub>**Uses:** [`i_mul_i`](#decl-langcomplex), [`conj_repr`](#decl-conj-repr), [`sqrt_neg_one`](#decl-sqrt-neg-one), [`algHom_apply`](#decl-alghom-apply), [`iso_apply`](#decl-iso)</sub>
+
+<a id="decl-iso-ne-conj-iso"></a>
+
+…and they really are two: `iso` sends $`i`$ to $`i`$, the other sends it to $`-i`$, and
+$`i \ne -i`$ (otherwise $`2 = -2i^2 = 0`$).
+
+```lean
+theorem iso_ne_conj_iso : (iso (i : C) : D) ≠ conj (iso (i : C)) := by
+  -- C : Type u_1
+  -- D : Type u_2
+  -- ⊢ iso i ≠ conj (iso i)
+  have hi : (i : C) = ((0 : ℝ) : C) + ((1 : ℝ) : C) * i := by push_cast; ring
+  -- hi : i = ↑0 + ↑1 * i
+  -- ⊢ iso i ≠ conj (iso i)
+  rw [iso_apply, hi, re_repr, im_repr, conj_repr]
+  -- after rewriting with `iso_apply`:
+  --   ⊢ ↑(re i) + ↑(im i) * i ≠ conj (↑(re i) + ↑(im i) * i)
+  -- after rewriting with `hi`:
+  --   ⊢ ↑(re (↑0 + ↑1 * i)) + ↑(im (↑0 + ↑1 * i)) * i ≠
+  --       conj (↑(re (↑0 + ↑1 * i)) + ↑(im (↑0 + ↑1 * i)) * i)
+  -- after rewriting with `re_repr`:
+  --   ⊢ ↑0 + ↑(im (↑0 + ↑1 * i)) * i ≠ conj (↑0 + ↑(im (↑0 + ↑1 * i)) * i)
+  -- after rewriting with `im_repr`:
+  --   ⊢ ↑0 + ↑1 * i ≠ conj (↑0 + ↑1 * i)
+  -- after rewriting with `conj_repr`:
+  --   ⊢ ↑0 + ↑1 * i ≠ ↑0 - ↑1 * i
+  intro h
+  -- h : ↑0 + ↑1 * i = ↑0 - ↑1 * i
+  -- ⊢ False
+  have h2 : ((2 : ℝ) : D) = ((0 : ℝ) : D) := by
+    push_cast at h ⊢
+    -- h : 0 + 1 * i = 0 - 1 * i
+    -- ⊢ 2 = 0
+    linear_combination (-(i : D)) * h + 2 * i_mul_i (C := D)
+  -- h2 : ↑2 = ↑0
+  -- ⊢ False
+  exact two_ne_zero (ofReal_inj.mp h2)
+  -- ✓ goal closed
+```
+
+<sub>**Uses:** [`i_mul_i`](#decl-langcomplex), [`ofReal_ofNat`](#decl-ofreal-ofnat), [`re_repr`](#decl-eq-of-repr), [`im_repr`](#decl-eq-of-repr), [`ofReal_inj`](#decl-ofreal-inj), [`conj_repr`](#decl-conj-repr), [`iso_apply`](#decl-iso)</sub>
+
+In particular, every model of Lang's axioms is a copy of Mathlib's `ℂ`:
+
+```lean
+noncomputable example : C ≃ₐ[ℝ] ℂ := iso
+```
+
+**Mathlib's view.** Mathlib packages steps 2 and 3 as `Complex.lift`: in *any*
+ℝ-algebra $`A`$ (commutative or not, even infinite-dimensional), each element $`j`$ with
+$`j^2 = -1`$ gives exactly one homomorphism $`\mathbb C \to A`$ sending $`I \mapsto j`$. And it
+names conjugation `Complex.conjAe`, an element of `Gal(ℂ/ℝ)`.
+
+```lean
+example {A : Type*} [Ring A] [Algebra ℝ A] :
+    {j : A // j * j = -1} ≃ (ℂ →ₐ[ℝ] A) :=
+  Complex.lift
+
+example : Gal(ℂ/ℝ) := Complex.conjAe
 
 end LangComplex
 

@@ -30,8 +30,13 @@
   other characters (`"$A$"`, `($B$)`). In **hand-written** `.md` files, write ``$`x`$``
   directly. Keep each inline math expression on one line (the weaver won't convert one
   that wraps). Inside tables, write $|z|$ as `\lvert z\rvert`, because a bare `|` breaks the table.
+- Under each declaration the weaver adds **Uses / Used by** links, from
+  `lake env lean scripts/Deps.lean` (cached in `.lake/nancago/deps.json`; it runs
+  `lake build` first). A theorem "uses" the facts its proof cites; a definition "uses"
+  the definitions it is built from. Links go to the anchor of the code block holding the
+  declaration, so give each important declaration its own docstring (and block).
 - The weaver also inserts **goal states** under tactic lines. It gets them by running
-  `lake env lean --run scripts/GoalStates.lean <file>` (about 40 s per file) and caches
+  `lake env lean --run scripts/GoalStates.lean <file>` (about 10 s per file) and caches
   them in `.lake/nancago/goals/`, keyed on the file's contents and `lake-manifest.json`.
   Never hand-write `-- ⊢ …` comments; let the weaver produce them. The display rules are
   in `annotations()` in `weave.py`.

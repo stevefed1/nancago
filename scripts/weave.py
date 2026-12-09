@@ -7,6 +7,8 @@ and this script renders it for human readers as `book/**/*.md`.
   * `/-! ... -/` (module/section doc comments) become Markdown prose.
   * `/-- ... -/` (declaration docstrings) become prose placed just above their code.
   * Everything else becomes fenced ```lean blocks.
+  * Under each declaration, **Uses / Used by** links to the other declarations of the
+    book that it refers to and that refer to it, from Lean (`scripts/Deps.lean`).
   * Under each tactic line, the **goal state** Lean computed there is shown as a
     `--` comment, so readers see what an editor would show beside the proof. These
     come from Lean itself (`scripts/GoalStates.lean`), cached under `.lake/nancago/`.
@@ -33,6 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "Nancago"
 OUT = ROOT / "book"
 GOAL_CACHE = ROOT / ".lake" / "nancago" / "goals"
+DEPS_CACHE = ROOT / ".lake" / "nancago" / "deps.json"
 
 DOC_OPEN = re.compile(r"^[ \t]*/-[!-]", re.M)
 
@@ -203,6 +206,92 @@ def annotations(steps: list[dict], src_lines: list[str]) -> dict[int, list[str]]
     return {line: lines for line, (_, lines) in notes.items()}
 
 
+# ---------------------------------------------------------------- dependencies
+
+def dependencies() -> list[dict]:
+    """Every named declaration of the book, with its module, line, and the other
+    declarations of ours it refers to, from Lean (`scripts/Deps.lean`, cached)."""
+    h = hashlib.sha256((ROOT / "lake-manifest.json").read_bytes())
+    for f in [ROOT / "scripts" / "Deps.lean", *sorted(SRC.rglob("*.lean"))]:
+        h.update(str(f.relative_to(ROOT)).encode() + f.read_bytes())
+    key = h.hexdigest()
+    if DEPS_CACHE.exists():
+        cached = json.loads(DEPS_CACHE.read_text())
+        if cached["key"] == key:
+            return cached["decls"]
+    print("building the book, then extracting dependencies…", file=sys.stderr)
+    subprocess.run(["lake", "build"], cwd=ROOT, capture_output=True, check=True)
+    out = subprocess.run(
+        ["lake", "env", "lean", "scripts/Deps.lean"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout
+    decls = json.loads(out.strip().splitlines()[-1])
+    DEPS_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    DEPS_CACHE.write_text(json.dumps({"key": key, "decls": decls}))
+    return decls
+
+
+def code_anchors(text: str) -> list[tuple[int, int, str | None]]:
+    """(first line, last line, anchor) for each code chunk of a source file; the anchor
+    is that of the chunk's first declaration, the one linked from the contents."""
+    out = []
+    for kind, content, first in chunks(text):
+        if kind == "code":
+            decl = DECL.search(content)
+            last = first + content.count("\n")
+            out.append((first, last, "decl-" + slug(decl[1]) if decl else None))
+    return out
+
+
+class Graph:
+    """Who uses whom, with a link to where each declaration is explained."""
+
+    def __init__(self, decls: list[dict]):
+        self.where: dict[str, tuple[Path, int, str | None]] = {}
+        chunk_cache: dict[Path, list] = {}
+        for d in decls:
+            src = ROOT / (d["module"].replace(".", "/") + ".lean")
+            if src not in chunk_cache:
+                chunk_cache[src] = code_anchors(src.read_text())
+            anchor = next((a for lo, hi, a in chunk_cache[src] if lo <= d["line"] <= hi), None)
+            self.where[d["name"]] = (src, d["line"], anchor)
+        self.uses = {d["name"]: [u for u in d["uses"] if u in self.where] for d in decls}
+        self.used_by: dict[str, list[str]] = {n: [] for n in self.uses}
+        for n, us in self.uses.items():
+            for u in us:
+                self.used_by[u].append(n)
+
+    def order(self, names) -> list[str]:
+        return sorted(names, key=lambda n: (str(self.where[n][0]), self.where[n][1]))
+
+    def in_lines(self, src: Path, lo: int, hi: int) -> list[str]:
+        return self.order(n for n, (f, line, _) in self.where.items()
+                          if f == src and lo <= line <= hi)
+
+    def link(self, name: str, from_src: Path) -> str:
+        src, _, anchor = self.where[name]
+        label = f"`{name.rsplit('.', 1)[-1]}`"
+        if anchor is None:
+            return label
+        page = "" if src == from_src else os.path.relpath(
+            OUT / src.relative_to(SRC).with_suffix(".md"), (OUT / from_src.relative_to(SRC)).parent)
+        return f"[{label}]({page}#{anchor})"
+
+    def footer(self, src: Path, lo: int, hi: int) -> str | None:
+        """'Uses / Used by' lines for the declarations made in lines lo..hi of src."""
+        names = self.in_lines(src, lo, hi)
+        lines = []
+        for n in names:
+            parts = []
+            for title, rel in (("Uses", self.uses[n]), ("Used by", self.used_by[n])):
+                if rel:
+                    parts.append(f"**{title}:** " + ", ".join(self.link(r, src) for r in self.order(rel)))
+            if parts:
+                who = f"`{n.rsplit('.', 1)[-1]}` " if len(names) > 1 else ""
+                lines.append(who + " · ".join(parts))
+        return "<sub>" + "<br>".join(lines) + "</sub>" if lines else None
+
+
 # ---------------------------------------------------------------- weaving
 
 def code_block(content: str, first_line: int, notes: dict[int, list[str]]) -> str | None:
@@ -289,7 +378,7 @@ def check_rendering(md: str, src: Path) -> None:
         raise SystemExit(f"{src.relative_to(ROOT)}:\n  " + "\n  ".join(problems))
 
 
-def weave(src: Path) -> str:
+def weave(src: Path, graph: Graph) -> str:
     rel_src = src.relative_to(ROOT)
     out_dir = (OUT / src.relative_to(SRC)).parent
     link = os.path.relpath(src, out_dir)
@@ -300,6 +389,9 @@ def weave(src: Path) -> str:
         if kind == "code":
             rendered = code_block(content, first_line, notes)
             decl = DECL.search(content)
+            deps = graph.footer(src, first_line, first_line + content.count("\n"))
+            if rendered and deps:
+                rendered += "\n\n" + deps
             body.append(["code", rendered, decl[1] if decl else None])
         else:
             body.append([kind, content.strip("\n"), None])
@@ -352,8 +444,9 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="verify book/ is up to date")
     args = ap.parse_args()
 
+    graph = Graph(dependencies())
     expected = {
-        OUT / src.relative_to(SRC).with_suffix(".md"): weave(src)
+        OUT / src.relative_to(SRC).with_suffix(".md"): weave(src, graph)
         for src in sorted(SRC.rglob("*.lean"))
     }
     existing = set(OUT.rglob("*.md")) if OUT.exists() else set()
