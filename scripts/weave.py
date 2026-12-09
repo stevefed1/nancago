@@ -75,13 +75,15 @@ def github_math(prose: str) -> str:
 
 
 def chunks(text: str):
-    """Yield ("prose" | "code", content, first_line) in source order (lines 1-based)."""
+    """Yield ("prose" | "doc" | "code", content, first_line) in source order.
+    "prose" is a `/-! -/` comment, "doc" a `/-- -/` docstring; lines are 1-based."""
     pos = 0
     line = lambda i: text.count("\n", 0, i) + 1
     while (m := DOC_OPEN.search(text, pos)) is not None:
         yield "code", text[pos : m.start()], line(pos)
         end = find_comment_end(text, m.end())
-        yield "prose", github_math(clean_prose(text[m.end() : end - 2])), 0
+        kind = "doc" if m.group().endswith("-") else "prose"
+        yield kind, github_math(clean_prose(text[m.end() : end - 2])), 0
         pos = end
     yield "code", text[pos:], line(pos)
 
@@ -216,30 +218,130 @@ def code_block(content: str, first_line: int, notes: dict[int, list[str]]) -> st
     return "```lean\n" + "\n".join(out) + "\n```"
 
 
+DECL = re.compile(
+    r"^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable)\s+)*"
+    r"(?:theorem|lemma|def|abbrev|instance|structure|inductive|class)\s+([^\s:(\[{]+)",
+    re.M,
+)
+BACK_TO_TOP = "<sub>[↑ contents](#contents)</sub>"
+
+
+def slug(text: str) -> str:
+    text = re.sub(r"\$`.*?`\$|`", "", text).lower()
+    return re.sub(r"[^a-z0-9]+", "-", text).strip("-") or "section"
+
+
+def first_sentence(doc: str) -> str:
+    """The first sentence of a docstring, on one line, for the contents list."""
+    para = " ".join(doc.split("\n\n")[0].split("$$")[0].split())
+    for m in re.finditer(r"\.(\s|$)", para):
+        if para[: m.start()].count("$`") == para[: m.start()].count("`$"):  # not inside math
+            return para[: m.start() + 1]
+    return para
+
+
+def with_headings(text: str, toc: list, after_contents: bool) -> str:
+    """Give each `##`/`###` heading an anchor (and, after the contents, a back-link),
+    and record it in `toc`. Headings inside fenced code are left alone."""
+    out, fenced = [], False
+    for ln in text.split("\n"):
+        if ln.startswith("```"):
+            fenced = not fenced
+        m = None if fenced else re.match(r"^(##|###) (.*)", ln)
+        if m:
+            anchor = slug(m[2])
+            if m[1] == "##" and after_contents:
+                out += [BACK_TO_TOP, ""]
+            out += [f'<a id="{anchor}"></a>', ""]
+            toc.append((len(m[1]) - 2, m[2], anchor))
+        out.append(ln)
+    return "\n".join(out)
+
+
+def contents(toc: list) -> str:
+    lines = ['<a id="contents"></a>', "", "## Contents", ""]
+    level = 0
+    for depth, label, anchor in toc:
+        if depth is None:  # a declaration: nest under the current heading
+            name, label = label
+            sep = f": {label}" if label else ""
+            lines.append("  " * (level + 1) + f"- [`{name}`](#{anchor}){sep}")
+        else:
+            level = depth
+            lines.append("  " * depth + f"- [{label}](#{anchor})")
+    return "\n".join(lines)
+
+
+def check_rendering(md: str, src: Path) -> None:
+    """Fail on math GitHub cannot render: `\\operatorname`, and inline `$…$` left
+    unconverted (usually because it wraps onto a second line)."""
+    problems = []
+    if "\\operatorname" in md:
+        problems.append("uses \\operatorname (GitHub's MathJax rejects it; use \\mathrm)")
+    stripped = re.sub(r"```.*?```|\$\$.*?\$\$|\$`.*?`\$|`[^`\n]*`", "", md, flags=re.S)
+    for ln in stripped.split("\n"):
+        if "$" in ln:
+            problems.append(f"unconverted inline math (does it wrap lines?): {ln.strip()[:80]}")
+    if problems:
+        raise SystemExit(f"{src.relative_to(ROOT)}:\n  " + "\n  ".join(problems))
+
+
 def weave(src: Path) -> str:
     rel_src = src.relative_to(ROOT)
     out_dir = (OUT / src.relative_to(SRC)).parent
     link = os.path.relpath(src, out_dir)
     text = src.read_text()
     notes = annotations(goal_steps(src), text.split("\n"))
-    parts = [
-        f"<!-- Generated from {rel_src} by scripts/weave.py. Edit the .lean file, not this one. -->",
-    ]
-    body = []
+    body = []  # [kind, rendered, declared name or None]
     for kind, content, first_line in chunks(text):
-        rendered = content.strip("\n") if kind == "prose" else code_block(content, first_line, notes)
-        if rendered and rendered.strip():
-            body.append((kind, rendered))
+        if kind == "code":
+            rendered = code_block(content, first_line, notes)
+            decl = DECL.search(content)
+            body.append(["code", rendered, decl[1] if decl else None])
+        else:
+            body.append([kind, content.strip("\n"), None])
+    body = [b for b in body if b[1] and b[1].strip()]
     # The `import` header precedes the module docstring in Lean, but the chapter
     # title should come first when reading, so swap them.
     if len(body) >= 2 and body[0][0] == "code" and body[1][0] == "prose":
         body[0], body[1] = body[1], body[0]
-    parts += [content for _, content in body]
-    parts.append(
+
+    # Anchors for headings and named declarations, collected into a contents list
+    # that goes before the first `##` heading of the opening prose.
+    intro, _, rest = body[0][1].partition("\n## ")
+    body[0][1] = intro if not rest else intro
+    head_rest = ("## " + rest) if rest else ""
+    toc: list = []
+    rendered = []
+    if head_rest:
+        rendered.append(with_headings(head_rest, toc, after_contents=False))
+    for i, (kind, content, decl) in enumerate(body[1:], start=1):
+        if kind in ("prose", "doc"):
+            rendered.append(with_headings(content, toc, after_contents=True))
+        else:
+            if decl:
+                anchor = "decl-" + slug(decl)
+                prev = body[i - 1]
+                label = first_sentence(prev[1]) if prev[0] == "doc" else ""
+                toc.append((None, (decl, label), anchor))
+                # anchor the docstring, if any, so the link lands on the explanation
+                if prev[0] == "doc" and rendered:
+                    rendered[-1] = f'<a id="{anchor}"></a>\n\n' + rendered[-1]
+                else:
+                    content = f'<a id="{anchor}"></a>\n\n' + content
+            rendered.append(content)
+    parts = [
+        f"<!-- Generated from {rel_src} by scripts/weave.py. Edit the .lean file, not this one. -->",
+        body[0][1],
+        contents(toc),
+        *rendered,
+        BACK_TO_TOP,
         f"---\n*Source: [`{rel_src}`]({link}), checked by Lean. "
-        "Comments under tactic lines show the goal state Lean computed there.*"
-    )
-    return "\n\n".join(parts) + "\n"
+        "Comments under tactic lines show the goal state Lean computed there.*",
+    ]
+    md = "\n\n".join(parts) + "\n"
+    check_rendering(md, src)
+    return md
 
 
 def main() -> int:

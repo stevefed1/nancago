@@ -7,25 +7,28 @@ the rest of the book, this page is a Lean file, so every example below is checke
 an answer says "this does *not* work", the code uses `fail_if_success`, which makes Lean
 verify that a tactic fails.
 
-**Syntax**
-1. What do `:` and `:=` mean?
-2. What are `.inl` and `.inr`, and why does `.` mean so many things?
-3. What do `@`, `Sort u`, and the comma in `∀ {α : Sort u} {a : α}, a = a` mean?
-4. Is `∑ i ∈ Finset.range (n + 1), i` a tuple?
+<a id="contents"></a>
 
-**Proofs as programs**
-5. Propositions are types and proofs are values. How should I think about that?
-6. What is `rfl`, and when does it work?
-7. Why is a proof of `∃` written as a pair, `⟨7, rfl⟩`?
+## Contents
 
-**Tactics**
-8. Without an editor, how do I see what a tactic proof is doing?
-9. How can `rw` change the goal and still prove the original statement? What is the `[…]`?
-10. `ring` just says "ring". What does it actually prove, and why trust it?
-11. Is there sequencing sugar, like `do` or `;` in Haskell?
-12. Where do hypotheses like `hsq` and `hpos` get used? They are never mentioned.
-13. What does `·` do, and what if the cases came out in the other order?
-14. Is `grind` a tactic? Which automation should I reach for?
+- [Syntax](#syntax)
+  - [1. What do `:` and `:=` mean?](#1-what-do-and-mean)
+    - [`two_plus_two`](#decl-two-plus-two)
+  - [2. What are `.inl` and `.inr`, and why does `.` mean so many things?](#2-what-are-inl-and-inr-and-why-does-mean-so-many-things)
+  - [3. What do `@`, `Sort u`, and the comma in `∀ {α : Sort u} {a : α}, a = a` mean?](#3-what-do-sort-u-and-the-comma-in-sort-u-a-a-a-mean)
+  - [4. Is `∑ i ∈ Finset.range (n + 1), i` a tuple?](#4-is-i-finset-range-n-1-i-a-tuple)
+- [Proofs as programs](#proofs-as-programs)
+  - [5. Propositions are types and proofs are values. How should I think about that?](#5-propositions-are-types-and-proofs-are-values-how-should-i-think-about-that)
+  - [6. What is `rfl`, and when does it work?](#6-what-is-rfl-and-when-does-it-work)
+  - [7. Why is a proof of `∃` written as a pair, `⟨7, rfl⟩`?](#7-why-is-a-proof-of-written-as-a-pair-7-rfl)
+- [Tactics](#tactics)
+  - [8. Without an editor, how do I see what a tactic proof is doing?](#8-without-an-editor-how-do-i-see-what-a-tactic-proof-is-doing)
+  - [9. How can `rw` change the goal and still prove the original statement? What is the `[…]`?](#9-how-can-rw-change-the-goal-and-still-prove-the-original-statement-what-is-the)
+  - [10. `ring` just says "ring". What does it actually prove, and why trust it?](#10-ring-just-says-ring-what-does-it-actually-prove-and-why-trust-it)
+  - [11. Is there sequencing sugar, like `do` or `;` in Haskell?](#11-is-there-sequencing-sugar-like-do-or-in-haskell)
+  - [12. Where do hypotheses like `hsq` and `hpos` get used? They are never mentioned.](#12-where-do-hypotheses-like-hsq-and-hpos-get-used-they-are-never-mentioned)
+  - [13. What does `·` do, and what if the cases came out in the other order?](#13-what-does-do-and-what-if-the-cases-came-out-in-the-other-order)
+  - [14. Is `grind` a tactic? Which automation should I reach for?](#14-is-grind-a-tactic-which-automation-should-i-reach-for)
 
 ```lean
 import Mathlib
@@ -37,7 +40,13 @@ namespace Nancago.FAQ
 open Finset
 ```
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="syntax"></a>
+
 ## Syntax
+
+<a id="1-what-do-and-mean"></a>
 
 ### 1. What do `:` and `:=` mean?
 
@@ -46,9 +55,13 @@ open Finset
 and the proof is a value of that type. Lean writes a signature and its definition on one
 line. `example` is a nameless `theorem`.
 
+<a id="decl-two-plus-two"></a>
+
 ```lean
 theorem two_plus_two : 2 + 2 = 4 := rfl
 ```
+
+<a id="2-what-are-inl-and-inr-and-why-does-mean-so-many-things"></a>
 
 ### 2. What are `.inl` and `.inr`, and why does `.` mean so many things?
 
@@ -71,6 +84,8 @@ example (A B : Prop) (a : A) : A ∨ B := Or.inl a
 example : (fun x : ℕ => x + 1) = (· + 1) := rfl
 ```
 
+<a id="3-what-do-sort-u-and-the-comma-in-sort-u-a-a-a-mean"></a>
+
 ### 3. What do `@`, `Sort u`, and the comma in `∀ {α : Sort u} {a : α}, a = a` mean?
 
 That is the full type of `rfl`, printed by `#check @rfl`.
@@ -90,6 +105,8 @@ example : Prop = Sort 0 := rfl
 example : Type = Sort 1 := rfl
 ```
 
+<a id="4-is-i-finset-range-n-1-i-a-tuple"></a>
+
 ### 4. Is `∑ i ∈ Finset.range (n + 1), i` a tuple?
 
 No. It is *binder notation* for $`\sum_{i=0}^{n} i`$: "sum over `i` in `range (n + 1)`
@@ -103,7 +120,13 @@ example (n : ℕ) :
 example : range 4 = {0, 1, 2, 3} := by decide
 ```
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="proofs-as-programs"></a>
+
 ## Proofs as programs
+
+<a id="5-propositions-are-types-and-proofs-are-values-how-should-i-think-about-that"></a>
 
 ### 5. Propositions are types and proofs are values. How should I think about that?
 
@@ -123,6 +146,8 @@ type constructors you already know:
 Checking a proof is then just type checking. That is why a small kernel can check all of
 Mathlib, and why we can audit a claimed proof mechanically.
 
+<a id="6-what-is-rfl-and-when-does-it-work"></a>
+
 ### 6. What is `rfl`, and when does it work?
 
 `rfl : a = a`. Lean accepts it for `a = b` when `a` and `b` are *definitionally equal*:
@@ -140,6 +165,8 @@ example (n : ℕ) : 0 + n = n := by
   -- ✓ goal closed
 ```
 
+<a id="7-why-is-a-proof-of-written-as-a-pair-7-rfl"></a>
+
 ### 7. Why is a proof of `∃` written as a pair, `⟨7, rfl⟩`?
 
 `∃` is an inductive type with one constructor, `Exists.intro (w : α) (h : p w)`. A proof
@@ -152,7 +179,13 @@ example : ∃ n : ℕ, n * n = 49 := ⟨7, rfl⟩
 example : ∃ n : ℕ, n * n = 49 := Exists.intro 7 rfl
 ```
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="tactics"></a>
+
 ## Tactics
+
+<a id="8-without-an-editor-how-do-i-see-what-a-tactic-proof-is-doing"></a>
 
 ### 8. Without an editor, how do I see what a tactic proof is doing?
 
@@ -170,6 +203,8 @@ example (a b : ℕ) (h : a = b) : a + 1 = b + 1 := by
   rw [h]
   -- ✓ goal closed
 ```
+
+<a id="9-how-can-rw-change-the-goal-and-still-prove-the-original-statement-what-is-the"></a>
 
 ### 9. How can `rw` change the goal and still prove the original statement? What is the `[…]`?
 
@@ -198,6 +233,8 @@ example (a b c : ℕ) (h₁ : a = b) (h₂ : b = c) : a + 0 = c := by
   -- ✓ goal closed (`rw` finishes by trying `rfl`)
 ```
 
+<a id="10-ring-just-says-ring-what-does-it-actually-prove-and-why-trust-it"></a>
+
 ### 10. `ring` just says "ring". What does it actually prove, and why trust it?
 
 It proves whatever goal is in front of it, provided the goal is an identity in a
@@ -216,6 +253,8 @@ example (k : ℕ) : k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 2) := by
   -- ✓ goal closed
 ```
 
+<a id="11-is-there-sequencing-sugar-like-do-or-in-haskell"></a>
+
 ### 11. Is there sequencing sugar, like `do` or `;` in Haskell?
 
 Yes: a `by` block *is* the sugar. It behaves like a `do` block in a monad whose state is
@@ -231,6 +270,8 @@ example (p q : Prop) (hp : p) (hq : q) : p ∧ q := by
   constructor <;> assumption
   -- ✓ goal closed
 ```
+
+<a id="12-where-do-hypotheses-like-hsq-and-hpos-get-used-they-are-never-mentioned"></a>
 
 ### 12. Where do hypotheses like `hsq` and `hpos` get used? They are never mentioned.
 
@@ -257,6 +298,8 @@ example (x : ℝ) (h₁ : 1 < x) (h₂ : x < 3) (_unused : x ≠ 7) : 0 < x - 1 
   · linarith only [h₂]
     -- ✓ goal closed
 ```
+
+<a id="13-what-does-do-and-what-if-the-cases-came-out-in-the-other-order"></a>
 
 ### 13. What does `·` do, and what if the cases came out in the other order?
 
@@ -287,6 +330,8 @@ example (x : ℝ) (hsq : x ^ 2 = 4) (hpos : 0 < x) : x = 2 := by
   · linarith
     -- ✓ goal closed
 ```
+
+<a id="14-is-grind-a-tactic-which-automation-should-i-reach-for"></a>
 
 ### 14. Is `grind` a tactic? Which automation should I reach for?
 
@@ -319,6 +364,8 @@ example (x : ℝ) (hsq : x ^ 2 = 4) (hpos : 0 < x) : x = 2 := by
 
 end Nancago.FAQ
 ```
+
+<sub>[↑ contents](#contents)</sub>
 
 ---
 *Source: [`Nancago/FAQ.lean`](../Nancago/FAQ.lean), checked by Lean. Comments under tactic lines show the goal state Lean computed there.*

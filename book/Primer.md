@@ -15,18 +15,28 @@ It assumes you know a typed functional language (Haskell) and some undergraduate
 mathematics, and it aims to answer one question: **what does mathematics look like
 when it is a program?**
 
-1. Propositions are types, proofs are programs
-2. Dependent types: quantifiers as functions and pairs
-3. Tactics: writing proofs interactively
-4. Typeclasses and the algebraic hierarchy
-5. Coercions: $`\mathbb N \subset \mathbb Z \subset \mathbb Q \subset \mathbb R \subset \mathbb C`$
-6. Total functions and junk values
-7. Sets, subtypes and structures
-8. Filters: how Mathlib says "limit"
-9. Classical logic, `noncomputable`, and axioms
-10. Reading real Mathlib: the Fundamental Theorem of Algebra
-11. Finding your way around Mathlib
-12. What "all of mathematics" looks like as a codebase
+<a id="contents"></a>
+
+## Contents
+
+- [1. Propositions are types, proofs are programs](#1-propositions-are-types-proofs-are-programs)
+  - [Anatomy of a declaration](#anatomy-of-a-declaration)
+    - [`const_proof`](#decl-const-proof): "$`A \Rightarrow (B \Rightarrow A)`$", proved by Haskell's `const`.
+- [2. Dependent types: quantifiers as functions and pairs](#2-dependent-types-quantifiers-as-functions-and-pairs)
+  - [`add_zero'`](#decl-add-zero)
+  - [`gauss`](#decl-gauss)
+- [3. Tactics: writing proofs interactively](#3-tactics-writing-proofs-interactively)
+- [4. Typeclasses and the algebraic hierarchy](#4-typeclasses-and-the-algebraic-hierarchy)
+  - [`diff_of_squares`](#decl-diff-of-squares): Stated once, for every commutative ring.
+- [5. Coercions: $`\mathbb N \subset \mathbb Z \subset \mathbb Q \subset \mathbb R \subset \mathbb C`$](#5-coercions)
+- [6. Total functions and junk values](#6-total-functions-and-junk-values)
+- [7. Sets, subtypes and structures](#7-sets-subtypes-and-structures)
+- [8. Filters: how Mathlib says "limit"](#8-filters-how-mathlib-says-limit)
+- [9. Classical logic, `noncomputable`, and axioms](#9-classical-logic-noncomputable-and-axioms)
+- [10. Reading real Mathlib: the Fundamental Theorem of Algebra](#10-reading-real-mathlib-the-fundamental-theorem-of-algebra)
+  - [`fta`](#decl-fta): **Fundamental Theorem of Algebra.** A non-constant complex polynomial has a root.
+- [11. Finding your way around Mathlib](#11-finding-your-way-around-mathlib)
+- [12. What "all of mathematics" looks like as a codebase](#12-what-all-of-mathematics-looks-like-as-a-codebase)
 
 ```lean
 import Mathlib
@@ -38,6 +48,10 @@ namespace Nancago.Primer
 open Filter Topology Polynomial
 ```
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="1-propositions-are-types-proofs-are-programs"></a>
+
 ## 1. Propositions are types, proofs are programs
 
 In Haskell, `const :: a -> b -> a` is a program. Under the Curry–Howard
@@ -47,6 +61,8 @@ correspondence, the *type* `a -> b -> a` can be read as the proposition
 Haskell only lets you squint at this. Lean builds it in. There is a type `Prop` of
 propositions; each `p : Prop` is itself a type, and a *proof* of `p` is a term `h : p`.
 A `theorem` is a definition whose type happens to be a proposition.
+
+<a id="anatomy-of-a-declaration"></a>
 
 ### Anatomy of a declaration
 
@@ -74,6 +90,8 @@ constProof = \a _ -> a
 
 `example` is a `theorem` with no name: Lean checks it and then discards it. `def` is used
 for definitions that are data rather than proofs.
+
+<a id="decl-const-proof"></a>
 
 "$`A \Rightarrow (B \Rightarrow A)`$", proved by Haskell's `const`.
 
@@ -149,6 +167,10 @@ example (p : Prop) (h₁ h₂ : p) : h₁ = h₂ := rfl
 * **`h₁`, `h₂`** are ordinary identifiers; subscripts are just Unicode characters (type
   `h\1` in the editor). By convention, `h` names a hypothesis.
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="2-dependent-types-quantifiers-as-functions-and-pairs"></a>
+
 ## 2. Dependent types: quantifiers as functions and pairs
 
 Haskell's types can mention other types; Lean's types can mention *values*. That
@@ -160,6 +182,8 @@ one extra freedom is what lets types express mathematics.
 * A proof of $`\exists x, P(x)`$ is a **pair**: a witness and a proof about it.
 * Equality `a = b` is itself a type. `rfl` inhabits `a = a`, and Lean accepts `rfl` for
   `a = b` whenever `a` and `b` compute to the same thing.
+
+<a id="decl-add-zero"></a>
 
 ```lean
 theorem add_zero' : ∀ n : ℕ, n + 0 = n := fun _ => rfl
@@ -194,6 +218,8 @@ example : ∃ n : ℕ, n * n = 49 := Exists.intro 7 rfl
 
 Induction is structural recursion: a proof of `P (n + 1)` may call the proof of `P n`.
 Here is $`2 \sum_{i=0}^{n} i = n(n+1)`$, written as a recursive function:
+
+<a id="decl-gauss"></a>
 
 ```lean
 theorem gauss : ∀ n : ℕ, 2 * (∑ i ∈ Finset.range (n + 1), i) = n * (n + 1)
@@ -249,6 +275,10 @@ theorem gauss : ∀ n : ℕ, 2 * (∑ i ∈ Finset.range (n + 1), i) = n * (n + 
   polynomial and compares them. It is not trusted, though. Like every tactic, it *builds
   a proof term* from the ring axioms, and Lean's small kernel checks that term. A tactic
   can fail, but it cannot get a false proof past the kernel.
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="3-tactics-writing-proofs-interactively"></a>
 
 ## 3. Tactics: writing proofs interactively
 
@@ -356,6 +386,10 @@ example (x : ℝ) (hsq : x ^ 2 = 4) (hpos : 0 < x) : x = 2 := by
   arithmetic. Part of learning Lean is learning which tool fits which goal.
 * **`--`** starts a line comment.
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="4-typeclasses-and-the-algebraic-hierarchy"></a>
+
 ## 4. Typeclasses and the algebraic hierarchy
 
 Lean's typeclasses work like Haskell's, but Mathlib uses them to encode Bourbaki's
@@ -363,6 +397,8 @@ Lean's typeclasses work like Haskell's, but Mathlib uses them to encode Bourbaki
 `Field`, `TopologicalSpace`, `MetricSpace`, `NormedField`, `NormedSpace`,
 `CompleteSpace`, … linked by `extends`. A theorem asks for exactly the structure it
 needs, in square brackets, and then applies to every instance.
+
+<a id="decl-diff-of-squares"></a>
 
 Stated once, for every commutative ring.
 
@@ -392,6 +428,10 @@ generality.** Liouville's theorem is not about `ℂ → ℂ`. It is about
 version is the special case `E = F = ℂ`, which is why so many of our "bridge" files
 start by specialising a Mathlib statement.
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="5-coercions"></a>
+
 ## 5. Coercions: $`\mathbb N \subset \mathbb Z \subset \mathbb Q \subset \mathbb R \subset \mathbb C`$
 
 On paper, $`\mathbb N \subset \mathbb R`$. In Lean, `ℕ` and `ℝ` are different types, and
@@ -416,6 +456,10 @@ example (a b : ℕ) : ((a + b : ℕ) : ℂ) = (a : ℂ) + (b : ℂ) := by push_c
   first and then adds. `push_cast` pushes casts inward,
   turning $`\uparrow(a+b)`$ into $`\uparrow a + \uparrow b`$, after which the two sides are
   identical and `rfl` closes the goal.
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="6-total-functions-and-junk-values"></a>
 
 ## 6. Total functions and junk values
 
@@ -464,6 +508,10 @@ example : deriv (fun x : ℝ => |x|) 0 = 0 := by
 **Reading the code.** `apply` uses the lemma "not differentiable ⇒ `deriv` is `0`" and
 leaves its hypothesis as the new goal, `¬ DifferentiableAt ℝ (fun x => |x|) 0`. `exact`
 closes that goal with a Mathlib lemma.
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="7-sets-subtypes-and-structures"></a>
 
 ## 7. Sets, subtypes and structures
 
@@ -517,6 +565,10 @@ example (f : ℂ → ℂ) (U : Set ℂ) (hf : DifferentiableOn ℂ f U) (hU : Is
 `hf : DifferentiableOn ℂ f U`, it means `DifferentiableOn.analyticOnNhd hf hU`, a Mathlib
 lemma applied to our two hypotheses. §10 says more.
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="8-filters-how-mathlib-says-limit"></a>
+
 ## 8. Filters: how Mathlib says "limit"
 
 This is the idea that most surprises newcomers. Lang has many notions of limit:
@@ -566,6 +618,10 @@ $`\{x \mid P(x)\}`$ is $`l`$-large. "For all $`z`$ sufficiently close to $`z_0`$
 
 (For Haskell readers: `Filter` is a monad, and `Tendsto` is monotonicity of `map`.)
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="9-classical-logic-noncomputable-and-axioms"></a>
+
 ## 9. Classical logic, `noncomputable`, and axioms
 
 Lean's core logic is constructive, but Mathlib freely uses the law of excluded middle
@@ -579,6 +635,10 @@ Every theorem rests on exactly three axioms beyond Lean's type theory:
 `Classical.choice`. The command `#print axioms T` lists what `T` depends on. That is our
 first audit check on any claimed proof: anything beyond those three (a `sorryAx`, or a
 custom `axiom`) means the proof is incomplete or rests on assumptions.
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="10-reading-real-mathlib-the-fundamental-theorem-of-algebra"></a>
 
 ## 10. Reading real Mathlib: the Fundamental Theorem of Algebra
 
@@ -599,6 +659,8 @@ theorem exists_root {f : ℂ[X]} (hf : 0 < degree f) : ∃ z : ℂ, IsRoot f z :
 It is dense, because Mathlib optimises for brevity and robustness, not for reading.
 Here is the same argument unrolled into Lang's steps, one `have` per sentence of the
 textbook proof:
+
+<a id="decl-fta"></a>
 
 **Fundamental Theorem of Algebra.** A non-constant complex polynomial has a root.
 
@@ -667,6 +729,10 @@ Some things to notice:
   (growth of polynomials) and Liouville. This is the "commonalities" theme: a big theorem
   that reduces to a few reusable facts.
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="11-finding-your-way-around-mathlib"></a>
+
 ## 11. Finding your way around Mathlib
 
 * **Names are predictable.** A name spells out the statement: `mul_comm` is $`ab = ba`$,
@@ -683,6 +749,10 @@ Some things to notice:
   docstring, with source links.
 * **Commands:** `#check t` shows a type, `#print t` a definition, `#print axioms t` the
   axioms used.
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="12-what-all-of-mathematics-looks-like-as-a-codebase"></a>
 
 ## 12. What "all of mathematics" looks like as a codebase
 
@@ -705,6 +775,8 @@ point at the library at each step, and write proofs a person can follow.
 ```lean
 end Nancago.Primer
 ```
+
+<sub>[↑ contents](#contents)</sub>
 
 ---
 *Source: [`Nancago/Primer.lean`](../Nancago/Primer.lean), checked by Lean. Comments under tactic lines show the goal state Lean computed there.*

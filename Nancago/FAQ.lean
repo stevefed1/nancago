@@ -7,26 +7,6 @@ Questions that came up while reading the [Primer](Primer.md), with short answers
 the rest of the book, this page is a Lean file, so every example below is checked. Where
 an answer says "this does *not* work", the code uses `fail_if_success`, which makes Lean
 verify that a tactic fails.
-
-**Syntax**
-1. What do `:` and `:=` mean?
-2. What are `.inl` and `.inr`, and why does `.` mean so many things?
-3. What do `@`, `Sort u`, and the comma in `∀ {α : Sort u} {a : α}, a = a` mean?
-4. Is `∑ i ∈ Finset.range (n + 1), i` a tuple?
-
-**Proofs as programs**
-5. Propositions are types and proofs are values. How should I think about that?
-6. What is `rfl`, and when does it work?
-7. Why is a proof of `∃` written as a pair, `⟨7, rfl⟩`?
-
-**Tactics**
-8. Without an editor, how do I see what a tactic proof is doing?
-9. How can `rw` change the goal and still prove the original statement? What is the `[…]`?
-10. `ring` just says "ring". What does it actually prove, and why trust it?
-11. Is there sequencing sugar, like `do` or `;` in Haskell?
-12. Where do hypotheses like `hsq` and `hpos` get used? They are never mentioned.
-13. What does `·` do, and what if the cases came out in the other order?
-14. Is `grind` a tactic? Which automation should I reach for?
 -/
 
 namespace Nancago.FAQ

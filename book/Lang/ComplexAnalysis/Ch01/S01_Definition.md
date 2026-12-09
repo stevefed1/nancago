@@ -14,6 +14,45 @@ This section sets up the arithmetic of complex numbers. Lang's path is:
 
 Throughout, $`z = a + bi`$ and $`w = c + di`$ with $`a, b, c, d`$ real.
 
+
+<a id="contents"></a>
+
+## Contents
+
+- [Ground rules: proofs from the definitions](#ground-rules-proofs-from-the-definitions)
+- [The recipe](#the-recipe)
+- [Notation bridge (Lang → Mathlib)](#notation-bridge-lang-mathlib)
+- [1. Complex numbers as pairs of reals](#1-complex-numbers-as-pairs-of-reals)
+  - [`add_def`](#decl-add-def): Addition is componentwise: $`(a, b) + (c, d) = (a + c, b + d)`$.
+  - [`mul_def`](#decl-mul-def): Lang's multiplication: $`(a, b)(c, d) = (ac - bd, ad + bc)`$.
+  - [`I_def`](#decl-i-def): $`i`$ is the pair $`(0, 1)`$.
+  - [`I_mul_I`](#decl-i-mul-i): $`i^2 = -1`$.
+  - [`pair_eq`](#decl-pair-eq): Every pair $`(a, b)`$ can be written $`a + bi`$, where the real number $`a`$ is identified with $`(a, 0)`$.
+- [2. The conjugate](#2-the-conjugate)
+  - [`conj_def`](#decl-conj-def): $`\overline{(a, b)} = (a, -b)`$.
+  - [`mul_conj_eq`](#decl-mul-conj-eq): $`z \bar z = a^2 + b^2`$.
+- [3. Example: the inverse of $`1 + i`$](#3-example-the-inverse-of)
+  - [`inv_one_add_I`](#decl-inv-one-add-i): $`(1 + i)^{-1} = (\tfrac12, -\tfrac12)`$, computed the way Lang does.
+- [4. Real part, imaginary part, absolute value](#4-real-part-imaginary-part-absolute-value)
+  - [`norm_def'`](#decl-norm-def): $`\lvert a + bi\rvert = \sqrt{a^2 + b^2}`$, by definition.
+  - [`sum_sq_nonneg`](#decl-sum-sq-nonneg): $`a^2 + b^2 \ge 0`$, so the square root makes sense.
+  - [`norm_nonneg'`](#decl-norm-nonneg): $`\lvert z\rvert \ge 0`$: square roots are nonnegative.
+- [5. Theorem 1.1: properties of the conjugate](#5-theorem-1-1-properties-of-the-conjugate)
+  - [`conj_add'`](#decl-conj-add): $`\overline{z + w} = \bar z + \bar w`$.
+  - [`conj_mul'`](#decl-conj-mul): $`\overline{zw} = \bar z\,\bar w`$.
+  - [`conj_conj'`](#decl-conj-conj): $`\bar{\bar z} = z`$: negating the imaginary part twice gives it back.
+- [6. Theorem 1.2: absolute value, products and sums](#6-theorem-1-2-absolute-value-products-and-sums)
+  - [`re_le_norm'`](#decl-re-le-norm): $`\mathrm{Re} z \le \lvert z\rvert`$, because $`a \le \lvert a\rvert = \sqrt{a^2} \le \sqrt{a^2 + b^2}`$.
+  - [`norm_conj'`](#decl-norm-conj): $`\lvert \bar z\rvert = \lvert z\rvert`$: $`a^2 + (-b)^2 = a^2 + b^2`$.
+  - [`norm_mul'`](#decl-norm-mul): **Theorem 1.2, first part:** $`\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert`$.
+  - [`norm_add_sq`](#decl-norm-add-sq): The key identity for the triangle inequality:
+  - [`triangle`](#decl-triangle): **Theorem 1.2, second part: the triangle inequality** $`\lvert z + w\rvert \le \lvert z\rvert + \lvert w\rvert`$.
+- [7. Exercise: $`\lvert -z\rvert = \lvert z\rvert`$](#7-exercise)
+  - [`norm_neg'`](#decl-norm-neg)
+- [A preview of where we are heading](#a-preview-of-where-we-are-heading)
+
+<a id="ground-rules-proofs-from-the-definitions"></a>
+
 ## Ground rules: proofs from the definitions
 
 Lang says these results "follow immediately from the definitions", and leaves them to the
@@ -27,6 +66,8 @@ reader. Our main proofs take him at his word. They use only:
 Mathlib's own theorems about $`\mathbb C`$ appear only in asides headed **Mathlib's view**.
 Those usually derive the result from a general structure, such as ring homomorphisms or
 normed fields. That is good to know, but it is not what Lang's reader is asked to do.
+
+<a id="the-recipe"></a>
 
 ## The recipe
 
@@ -48,13 +89,15 @@ numbers.
 In the goal comments, Lean prints the pair `⟨a, b⟩` in record notation, as
 `{ re := a, im := b }`. The two mean the same thing.
 
+<a id="notation-bridge-lang-mathlib"></a>
+
 ## Notation bridge (Lang → Mathlib)
 
 | Lang | Mathlib | Notes |
 |---|---|---|
 | $`i`$ | `I` (full name `Complex.I`) | engineers' $`j`$, Python's `1j` |
 | $`(a, b)`$, or $`a + bi`$ | `⟨a, b⟩ : ℂ`, or `a + b * I` | |
-| $`\operatorname{Re} z`$, $`\operatorname{Im} z`$ | `z.re`, `z.im` | |
+| $`\mathrm{Re} z`$, $`\mathrm{Im} z`$ | `z.re`, `z.im` | |
 | $`\bar z`$ | `conj z` | displays as `(starRingEnd ℂ) z`, see §2 below |
 | $`a^2 + b^2`$ | `normSq z` | "norm squared": no square root |
 | $`\lvert z\rvert`$ | `‖z‖` | Mathlib uses the general *norm* notation |
@@ -68,6 +111,10 @@ namespace Nancago.Lang.ComplexAnalysis.Ch01
 
 open Complex ComplexConjugate
 ```
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="1-complex-numbers-as-pairs-of-reals"></a>
 
 ## 1. Complex numbers as pairs of reals
 
@@ -84,11 +131,15 @@ so `⟨a, b⟩ : ℂ` is Lang's $`(a, b)`$. Addition, multiplication and $`i`$ a
 Lang's formulas, so the next three facts are proved by `rfl`: Lean only has to unfold
 the definitions and compare.
 
+<a id="decl-add-def"></a>
+
 Addition is componentwise: $`(a, b) + (c, d) = (a + c, b + d)`$.
 
 ```lean
 theorem add_def (a b c d : ℝ) : (⟨a, b⟩ + ⟨c, d⟩ : ℂ) = ⟨a + c, b + d⟩ := rfl
 ```
+
+<a id="decl-mul-def"></a>
 
 Lang's multiplication: $`(a, b)(c, d) = (ac - bd, ad + bc)`$.
 
@@ -96,11 +147,15 @@ Lang's multiplication: $`(a, b)(c, d) = (ac - bd, ad + bc)`$.
 theorem mul_def (a b c d : ℝ) : (⟨a, b⟩ * ⟨c, d⟩ : ℂ) = ⟨a * c - b * d, a * d + b * c⟩ := rfl
 ```
 
+<a id="decl-i-def"></a>
+
 $`i`$ is the pair $`(0, 1)`$.
 
 ```lean
 theorem I_def : I = ⟨0, 1⟩ := rfl
 ```
+
+<a id="decl-i-mul-i"></a>
 
 $`i^2 = -1`$. By the multiplication rule,
 $`(0,1)(0,1) = (0 \cdot 0 - 1 \cdot 1,\ 0 \cdot 1 + 1 \cdot 0)`$, which is $`(-1, 0)`$.
@@ -113,6 +168,8 @@ theorem I_mul_I : I * I = -1 := by
   congr 1 <;> ring
   -- ✓ goal closed
 ```
+
+<a id="decl-pair-eq"></a>
 
 Every pair $`(a, b)`$ can be written $`a + bi`$, where the real number $`a`$ is identified
 with $`(a, 0)`$. From here on Lang writes complex numbers this way.
@@ -127,15 +184,23 @@ theorem pair_eq (a b : ℝ) : (⟨a, b⟩ : ℂ) = a + b * I := by
   -- ✓ goal closed
 ```
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="2-the-conjugate"></a>
+
 ## 2. The conjugate
 
 For $`z = a + bi`$, Lang defines $`\bar z = a - bi`$. This is again Mathlib's definition.
+
+<a id="decl-conj-def"></a>
 
 $`\overline{(a, b)} = (a, -b)`$.
 
 ```lean
 theorem conj_def (a b : ℝ) : conj (⟨a, b⟩ : ℂ) = ⟨a, -b⟩ := rfl
 ```
+
+<a id="decl-mul-conj-eq"></a>
 
 $`z \bar z = a^2 + b^2`$. In particular $`z\bar z`$ is a real number.
 
@@ -168,6 +233,10 @@ example (a b : ℝ) : normSq ⟨a, b⟩ = a * a + b * b := rfl
 example (z : ℂ) : z * conj z = normSq z := mul_conj z
 ```
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="3-example-the-inverse-of"></a>
+
 ## 3. Example: the inverse of $`1 + i`$
 
 If $`z \ne 0`$ then $`z\bar z = a^2 + b^2`$ is a nonzero real number. Then
@@ -181,6 +250,8 @@ We state the answer as a pair. Writing it as $`(1 - i)/2`$ also requires knowing
 real number $`\tfrac12`$, viewed as the complex number $`(\tfrac12, 0)`$, is the complex
 inverse of $`2`$. Lang uses that silently, but it is a theorem, not a definition (see
 Mathlib's view below).
+
+<a id="decl-inv-one-add-i"></a>
 
 $`(1 + i)^{-1} = (\tfrac12, -\tfrac12)`$, computed the way Lang does.
 
@@ -241,9 +312,13 @@ example : (1 + I)⁻¹ = (1 - I) / 2 := by
   -- ✓ goal closed
 ```
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="4-real-part-imaginary-part-absolute-value"></a>
+
 ## 4. Real part, imaginary part, absolute value
 
-For $`z = a + bi`$: $`\operatorname{Re} z = a`$, $`\operatorname{Im} z = b`$, and
+For $`z = a + bi`$: $`\mathrm{Re} z = a`$, $`\mathrm{Im} z = b`$, and
 $$\lvert z\rvert = \sqrt{a^2 + b^2} = \sqrt{z \bar z}.$$
 Geometrically, $`\lvert z\rvert`$ is the length of the vector $`(a, b)`$. In Mathlib all three
 are again the definitions.
@@ -253,11 +328,15 @@ example (a b : ℝ) : (⟨a, b⟩ : ℂ).re = a := rfl
 example (a b : ℝ) : (⟨a, b⟩ : ℂ).im = b := rfl
 ```
 
+<a id="decl-norm-def"></a>
+
 $`\lvert a + bi\rvert = \sqrt{a^2 + b^2}`$, by definition.
 
 ```lean
 theorem norm_def' (a b : ℝ) : ‖(⟨a, b⟩ : ℂ)‖ = Real.sqrt (a * a + b * b) := rfl
 ```
+
+<a id="decl-sum-sq-nonneg"></a>
 
 $`a^2 + b^2 \ge 0`$, so the square root makes sense.
 
@@ -266,11 +345,17 @@ theorem sum_sq_nonneg (a b : ℝ) : 0 ≤ a * a + b * b :=
   add_nonneg (mul_self_nonneg a) (mul_self_nonneg b)
 ```
 
+<a id="decl-norm-nonneg"></a>
+
 $`\lvert z\rvert \ge 0`$: square roots are nonnegative.
 
 ```lean
 theorem norm_nonneg' (z : ℂ) : 0 ≤ ‖z‖ := Real.sqrt_nonneg _
 ```
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="5-theorem-1-1-properties-of-the-conjugate"></a>
 
 ## 5. Theorem 1.1: properties of the conjugate
 
@@ -279,6 +364,8 @@ theorem norm_nonneg' (z : ℂ) : 0 ≤ ‖z‖ := Real.sqrt_nonneg _
 
 Lang: "the proofs follow immediately from the definitions". Here they are, by the recipe.
 The `change` lines display the unfolded definitions, and the rest is real algebra.
+
+<a id="decl-conj-add"></a>
 
 $`\overline{z + w} = \bar z + \bar w`$.
 
@@ -307,6 +394,8 @@ theorem conj_add' (z w : ℂ) : conj (z + w) = conj z + conj w := by
   -- ✓ goal closed
 ```
 
+<a id="decl-conj-mul"></a>
+
 $`\overline{zw} = \bar z\,\bar w`$.
 
 Unfolded: the left side is $`\overline{(ac - bd, ad + bc)} = (ac - bd, -(ad + bc))`$, and the
@@ -331,6 +420,8 @@ theorem conj_mul' (z w : ℂ) : conj (z * w) = conj z * conj w := by
   congr 1 <;> ring
   -- ✓ goal closed
 ```
+
+<a id="decl-conj-conj"></a>
 
 $`\bar{\bar z} = z`$: negating the imaginary part twice gives it back.
 
@@ -366,8 +457,12 @@ example (z : ℂ) : conj (conj z) = z := conj_conj z
 
 **Looking ahead.** Together these say that *conjugation is a field automorphism of
 $`\mathbb C`$ of order 2 that fixes $`\mathbb R`$*. In the language of Lang's *Algebra*, it is
-the non-trivial element of the Galois group $`\operatorname{Gal}(\mathbb C/\mathbb R)`$. We
+the non-trivial element of the Galois group $`\mathrm{Gal}(\mathbb C/\mathbb R)`$. We
 will meet it again there.
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="6-theorem-1-2-absolute-value-products-and-sums"></a>
 
 ## 6. Theorem 1.2: absolute value, products and sums
 
@@ -379,7 +474,9 @@ will meet it again there.
 
 We need two small facts first, both straight from the definitions.
 
-$`\operatorname{Re} z \le \lvert z\rvert`$, because
+<a id="decl-re-le-norm"></a>
+
+$`\mathrm{Re} z \le \lvert z\rvert`$, because
 $`a \le \lvert a\rvert = \sqrt{a^2} \le \sqrt{a^2 + b^2}`$.
 
 ```lean
@@ -397,6 +494,8 @@ theorem re_le_norm' (z : ℂ) : z.re ≤ ‖z‖ := by
   -- ✓ goal closed
 ```
 
+<a id="decl-norm-conj"></a>
+
 $`\lvert \bar z\rvert = \lvert z\rvert`$: $`a^2 + (-b)^2 = a^2 + b^2`$.
 
 ```lean
@@ -413,6 +512,8 @@ theorem norm_conj' (z : ℂ) : ‖conj z‖ = ‖z‖ := by
   ring
   -- ✓ goal closed
 ```
+
+<a id="decl-norm-mul"></a>
 
 **Theorem 1.2, first part:** $`\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert`$.
 
@@ -449,8 +550,10 @@ theorem norm_mul' (z w : ℂ) : ‖z * w‖ = ‖z‖ * ‖w‖ := by
   -- ✓ goal closed
 ```
 
+<a id="decl-norm-add-sq"></a>
+
 The key identity for the triangle inequality:
-$$\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\operatorname{Re}(z\bar w) + \lvert w\rvert^2.$$
+$$\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\mathrm{Re}(z\bar w) + \lvert w\rvert^2.$$
 Unfolded, after squaring the square roots, it is the polynomial identity
 $`(a+c)^2 + (b+d)^2 = (a^2 + b^2) + 2(ac + bd) + (c^2 + d^2)`$.
 
@@ -483,15 +586,18 @@ theorem norm_add_sq (z w : ℂ) :
   -- ✓ goal closed
 ```
 
+<a id="decl-triangle"></a>
+
 **Theorem 1.2, second part: the triangle inequality**
 $`\lvert z + w\rvert \le \lvert z\rvert + \lvert w\rvert`$.
 
-1. $`\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\operatorname{Re}(z\bar w) + \lvert w\rvert^2`$
+1. $`\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\mathrm{Re}(z\bar w) + \lvert w\rvert^2`$
    (`norm_add_sq`).
-2. $\operatorname{Re}(z\bar w) \le \lvert z\bar w\rvert = \lvert z\rvert\,\lvert \bar w\rvert
-   = \lvert z\rvert\,\lvert w\rvert$, using the first part and `norm_conj'`.
-3. Hence $\lvert z + w\rvert^2 \le \lvert z\rvert^2 + 2\lvert z\rvert\lvert w\rvert
-   + \lvert w\rvert^2 = (\lvert z\rvert + \lvert w\rvert)^2$.
+2. $`\mathrm{Re}(z\bar w) \le \lvert z\bar w\rvert = \lvert z\rvert\,\lvert w\rvert`$, using the
+   first part and `norm_conj'`.
+3. Hence
+   $$\lvert z + w\rvert^2 \le \lvert z\rvert^2 + 2\lvert z\rvert\lvert w\rvert + \lvert w\rvert^2
+   = (\lvert z\rvert + \lvert w\rvert)^2.$$
 4. Both sides are $`\ge 0`$, so we can take square roots.
 
 ```lean
@@ -529,6 +635,10 @@ example (z w : ℂ) : ‖z * w‖ = ‖z‖ * ‖w‖ := Complex.norm_mul z w
 example (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := norm_add_le z w
 ```
 
+<sub>[↑ contents](#contents)</sub>
+
+<a id="7-exercise"></a>
+
 ## 7. Exercise: $`\lvert -z\rvert = \lvert z\rvert`$
 
 Lang states this and writes only "Proof?". Try it before opening the solution. Write
@@ -538,6 +648,8 @@ saving it in a scratch file that starts with `import Mathlib` and running
 
 <details>
 <summary>Solution</summary>
+
+<a id="decl-norm-neg"></a>
 
 ```lean
 theorem norm_neg' (z : ℂ) : ‖-z‖ = ‖z‖ := by
@@ -555,6 +667,10 @@ theorem norm_neg' (z : ℂ) : ‖-z‖ = ‖z‖ := by
 ```
 
 </details>
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="a-preview-of-where-we-are-heading"></a>
 
 ## A preview of where we are heading
 
@@ -580,6 +696,8 @@ example (p : Polynomial ℂ) (hp : 0 < p.degree) : ∃ z, p.IsRoot z :=
 
 end Nancago.Lang.ComplexAnalysis.Ch01
 ```
+
+<sub>[↑ contents](#contents)</sub>
 
 ---
 *Source: [`Nancago/Lang/ComplexAnalysis/Ch01/S01_Definition.lean`](../../../../Nancago/Lang/ComplexAnalysis/Ch01/S01_Definition.lean), checked by Lean. Comments under tactic lines show the goal state Lean computed there.*

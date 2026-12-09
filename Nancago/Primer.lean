@@ -15,19 +15,6 @@ when the book was built: what an editor would show beside the proof. §3 explain
 It assumes you know a typed functional language (Haskell) and some undergraduate
 mathematics, and it aims to answer one question: **what does mathematics look like
 when it is a program?**
-
-1. Propositions are types, proofs are programs
-2. Dependent types: quantifiers as functions and pairs
-3. Tactics: writing proofs interactively
-4. Typeclasses and the algebraic hierarchy
-5. Coercions: $\mathbb N \subset \mathbb Z \subset \mathbb Q \subset \mathbb R \subset \mathbb C$
-6. Total functions and junk values
-7. Sets, subtypes and structures
-8. Filters: how Mathlib says "limit"
-9. Classical logic, `noncomputable`, and axioms
-10. Reading real Mathlib: the Fundamental Theorem of Algebra
-11. Finding your way around Mathlib
-12. What "all of mathematics" looks like as a codebase
 -/
 
 namespace Nancago.Primer

@@ -55,7 +55,7 @@ In the goal comments, Lean prints the pair `⟨a, b⟩` in record notation, as
 |---|---|---|
 | $i$ | `I` (full name `Complex.I`) | engineers' $j$, Python's `1j` |
 | $(a, b)$, or $a + bi$ | `⟨a, b⟩ : ℂ`, or `a + b * I` | |
-| $\operatorname{Re} z$, $\operatorname{Im} z$ | `z.re`, `z.im` | |
+| $\mathrm{Re} z$, $\mathrm{Im} z$ | `z.re`, `z.im` | |
 | $\bar z$ | `conj z` | displays as `(starRingEnd ℂ) z`, see §2 below |
 | $a^2 + b^2$ | `normSq z` | "norm squared": no square root |
 | $\lvert z\rvert$ | `‖z‖` | Mathlib uses the general *norm* notation |
@@ -172,7 +172,7 @@ example : (1 + I)⁻¹ = (1 - I) / 2 := by
 
 /-! ## 4. Real part, imaginary part, absolute value
 
-For $z = a + bi$: $\operatorname{Re} z = a$, $\operatorname{Im} z = b$, and
+For $z = a + bi$: $\mathrm{Re} z = a$, $\mathrm{Im} z = b$, and
 $$\lvert z\rvert = \sqrt{a^2 + b^2} = \sqrt{z \bar z}.$$
 Geometrically, $\lvert z\rvert$ is the length of the vector $(a, b)$. In Mathlib all three
 are again the definitions. -/
@@ -240,7 +240,7 @@ example (z : ℂ) : conj (conj z) = z := conj_conj z
 
 /-! **Looking ahead.** Together these say that *conjugation is a field automorphism of
 $\mathbb C$ of order 2 that fixes $\mathbb R$*. In the language of Lang's *Algebra*, it is
-the non-trivial element of the Galois group $\operatorname{Gal}(\mathbb C/\mathbb R)$. We
+the non-trivial element of the Galois group $\mathrm{Gal}(\mathbb C/\mathbb R)$. We
 will meet it again there. -/
 
 /-! ## 6. Theorem 1.2: absolute value, products and sums
@@ -253,7 +253,7 @@ will meet it again there. -/
 
 We need two small facts first, both straight from the definitions. -/
 
-/-- $\operatorname{Re} z \le \lvert z\rvert$, because
+/-- $\mathrm{Re} z \le \lvert z\rvert$, because
 $a \le \lvert a\rvert = \sqrt{a^2} \le \sqrt{a^2 + b^2}$. -/
 theorem re_le_norm' (z : ℂ) : z.re ≤ ‖z‖ := by
   obtain ⟨a, b⟩ := z
@@ -287,7 +287,7 @@ theorem norm_mul' (z w : ℂ) : ‖z * w‖ = ‖z‖ * ‖w‖ := by
   ring
 
 /-- The key identity for the triangle inequality:
-$$\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\operatorname{Re}(z\bar w) + \lvert w\rvert^2.$$
+$$\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\mathrm{Re}(z\bar w) + \lvert w\rvert^2.$$
 Unfolded, after squaring the square roots, it is the polynomial identity
 $(a+c)^2 + (b+d)^2 = (a^2 + b^2) + 2(ac + bd) + (c^2 + d^2)$. -/
 theorem norm_add_sq (z w : ℂ) :
@@ -303,12 +303,13 @@ theorem norm_add_sq (z w : ℂ) :
 /-- **Theorem 1.2, second part: the triangle inequality**
 $\lvert z + w\rvert \le \lvert z\rvert + \lvert w\rvert$.
 
-1. $\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\operatorname{Re}(z\bar w) + \lvert w\rvert^2$
+1. $\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\mathrm{Re}(z\bar w) + \lvert w\rvert^2$
    (`norm_add_sq`).
-2. $\operatorname{Re}(z\bar w) \le \lvert z\bar w\rvert = \lvert z\rvert\,\lvert \bar w\rvert
-   = \lvert z\rvert\,\lvert w\rvert$, using the first part and `norm_conj'`.
-3. Hence $\lvert z + w\rvert^2 \le \lvert z\rvert^2 + 2\lvert z\rvert\lvert w\rvert
-   + \lvert w\rvert^2 = (\lvert z\rvert + \lvert w\rvert)^2$.
+2. $\mathrm{Re}(z\bar w) \le \lvert z\bar w\rvert = \lvert z\rvert\,\lvert w\rvert$, using the
+   first part and `norm_conj'`.
+3. Hence
+   $$\lvert z + w\rvert^2 \le \lvert z\rvert^2 + 2\lvert z\rvert\lvert w\rvert + \lvert w\rvert^2
+   = (\lvert z\rvert + \lvert w\rvert)^2.$$
 4. Both sides are $\ge 0$, so we can take square roots. -/
 theorem triangle (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := by
   have step1 := norm_add_sq z w
