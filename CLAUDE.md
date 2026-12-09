@@ -46,4 +46,17 @@
   equivalent, and give a proof whose structure mirrors the textbook (`calc`, named `have`
   steps) with a short prose explanation. Prefer readable proofs over golfed ones.
 - When restating a Mathlib result under our own name, add a `'` suffix or use `example`.
+- **Ground rules for textbook proofs.** When the author says a result follows "from the
+  definitions", the main proof must use only: the definitions (unfolded with `change`,
+  following the `obtain ⟨a, b⟩ := z` / `change` / `congr 1` / `ring` recipe), facts about ℝ,
+  and earlier results of ours. `simp` on ℂ goals usually cites Mathlib's general lemmas
+  (e.g. `map_add`), so avoid it there. Mathlib's formulation goes in a separate
+  **Mathlib's view** aside as an `example`. Check with
+  `lake env lean scripts/CitedTheorems.lean`, adding a `#cited_theorems` line for each new
+  chapter namespace.
+- Exercises the author leaves to the reader ("Proof?") get a hint plus a solution
+  wrapped in `<details>` (a `/-! <details><summary>Solution</summary> -/` comment before
+  the code, `/-! </details> -/` after).
+- Do not commit long verbatim passages of copyrighted textbooks; paraphrase, and quote
+  only theorem statements.
 - No `sorry` on `main`.

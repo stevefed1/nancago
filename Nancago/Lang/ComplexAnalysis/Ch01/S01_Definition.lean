@@ -9,9 +9,45 @@ This section sets up the arithmetic of complex numbers. Lang's path is:
 2. the conjugate $\bar z$, and $z\bar z = a^2 + b^2$;
 3. a worked example: the inverse of $1 + i$;
 4. real part, imaginary part, absolute value;
-5. **Theorem 1.1**: conjugation respects sums and products, and $\bar{\bar z} = z$.
+5. **Theorem 1.1**: conjugation respects sums and products, and $\bar{\bar z} = z$;
+6. **Theorem 1.2**: the absolute value is multiplicative and satisfies the triangle inequality;
+7. an exercise: $\lvert -z\rvert = \lvert z\rvert$.
 
-We follow that order. Throughout, $z = a + bi$ and $w = c + di$ with $a, b, c, d$ real.
+Throughout, $z = a + bi$ and $w = c + di$ with $a, b, c, d$ real.
+
+## Ground rules: proofs from the definitions
+
+Lang says these results "follow immediately from the definitions", and leaves them to the
+reader. Our main proofs take him at his word. They use only:
+
+1. **the definitions** of the operations on $\mathbb C$, unfolded with `change` (below);
+2. **algebra and inequalities of real numbers**, which Lang takes as known: `ring`,
+   `nlinarith`, and basic facts about $\sqrt{\ }$;
+3. **earlier results** in this book.
+
+Mathlib's own theorems about $\mathbb C$ appear only in asides headed **Mathlib's view**.
+Those usually derive the result from a general structure, such as ring homomorphisms or
+normed fields. That is good to know, but it is not what Lang's reader is asked to do.
+
+## The recipe
+
+Nearly every proof in this section has the same four moves:
+
+```lean
+  obtain ⟨a, b⟩ := z      -- "write z = a + bi": take z apart into its two real components
+  change ⟨…, …⟩ = ⟨…, …⟩  -- unfold the definitions: restate the goal as explicit pairs
+  congr 1                 -- two pairs are equal if their components are
+  ring                    -- what is left is algebra of real numbers
+```
+
+The **`change`** line is the key. It replaces the goal with the same goal, every
+definition unfolded, and Lean accepts it only if the new statement is *the same by
+definition*, checked by computation. So the `change` line is Lang's phrase "by the
+definitions", made precise and checked by Lean. Everything after it is about real
+numbers.
+
+In the goal comments, Lean prints the pair `⟨a, b⟩` in record notation, as
+`{ re := a, im := b }`. The two mean the same thing.
 
 ## Notation bridge (Lang → Mathlib)
 
@@ -21,7 +57,7 @@ We follow that order. Throughout, $z = a + bi$ and $w = c + di$ with $a, b, c, d
 | $(a, b)$, or $a + bi$ | `⟨a, b⟩ : ℂ`, or `a + b * I` | |
 | $\operatorname{Re} z$, $\operatorname{Im} z$ | `z.re`, `z.im` | |
 | $\bar z$ | `conj z` | displays as `(starRingEnd ℂ) z`, see §2 below |
-| $a^2 + b^2 = z\bar z$ | `normSq z` | "norm squared": no square root |
+| $a^2 + b^2$ | `normSq z` | "norm squared": no square root |
 | $\lvert z\rvert$ | `‖z‖` | Mathlib uses the general *norm* notation |
 -/
 
@@ -41,8 +77,8 @@ structure Complex : Type where
 ```
 
 so `⟨a, b⟩ : ℂ` is Lang's $(a, b)$. Addition, multiplication and $i$ are defined by
-Lang's formulas, and the proofs below are all `rfl`: the two sides are *the same by
-definition*, so Lean only has to unfold and compare. -/
+Lang's formulas, so the next three facts are proved by `rfl`: Lean only has to unfold
+the definitions and compare. -/
 
 /-- Addition is componentwise: $(a, b) + (c, d) = (a + c, b + d)$. -/
 theorem add_def (a b c d : ℝ) : (⟨a, b⟩ + ⟨c, d⟩ : ℂ) = ⟨a + c, b + d⟩ := rfl
@@ -53,18 +89,17 @@ theorem mul_def (a b c d : ℝ) : (⟨a, b⟩ * ⟨c, d⟩ : ℂ) = ⟨a * c - b
 /-- $i$ is the pair $(0, 1)$. -/
 theorem I_def : I = ⟨0, 1⟩ := rfl
 
-/-- $i^2 = -1$. By `mul_def`, $(0,1)(0,1) = (0 \cdot 0 - 1 \cdot 1, 0 \cdot 1 + 1 \cdot 0)
-= (-1, 0)$. -/
-example : I * I = -1 := by
-  apply Complex.ext <;> simp
+/-- $i^2 = -1$. By the multiplication rule,
+$(0,1)(0,1) = (0 \cdot 0 - 1 \cdot 1,\ 0 \cdot 1 + 1 \cdot 0)$, which is $(-1, 0)$. -/
+theorem I_mul_I : I * I = -1 := by
+  change (⟨0 * 0 - 1 * 1, 0 * 1 + 1 * 0⟩ : ℂ) = ⟨-1, -0⟩
+  congr 1 <;> ring
 
 /-- Every pair $(a, b)$ can be written $a + bi$, where the real number $a$ is identified
-with $(a, 0)$. From here on Lang writes complex numbers this way.
-
-`Complex.ext` reduces an equation between complex numbers to two real equations, one
-for the real parts and one for the imaginary parts. `simp` then evaluates both. -/
+with $(a, 0)$. From here on Lang writes complex numbers this way. -/
 theorem pair_eq (a b : ℝ) : (⟨a, b⟩ : ℂ) = a + b * I := by
-  apply Complex.ext <;> simp
+  change (⟨a, b⟩ : ℂ) = ⟨a + (b * 0 - 0 * 1), 0 + (b * 1 + 0 * 0)⟩
+  congr 1 <;> ring
 
 /-! ## 2. The conjugate
 
@@ -73,161 +108,248 @@ For $z = a + bi$, Lang defines $\bar z = a - bi$. This is again Mathlib's defini
 /-- $\overline{(a, b)} = (a, -b)$. -/
 theorem conj_def (a b : ℝ) : conj (⟨a, b⟩ : ℂ) = ⟨a, -b⟩ := rfl
 
-/-- $z \bar z = a^2 + b^2$. In particular $z\bar z$ is real and $\ge 0$.
+/-- $z \bar z = a^2 + b^2$. In particular $z\bar z$ is a real number.
 
-*Proof (Lang).* $(a + bi)(a - bi) = a^2 - (bi)^2 = a^2 + b^2$.
+*Proof.* $(a, b)(a, -b) = (a \cdot a - b \cdot (-b),\ a \cdot (-b) + b \cdot a)$,
+and the components simplify to $a^2 + b^2$ and $0$. -/
+theorem mul_conj_eq (a b : ℝ) : (⟨a, b⟩ : ℂ) * conj ⟨a, b⟩ = ⟨a * a + b * b, 0⟩ := by
+  change (⟨a * a - b * -b, a * -b + b * a⟩ : ℂ) = ⟨a * a + b * b, 0⟩
+  congr 1 <;> ring
 
-*In Lean:* compare real and imaginary parts. The real part is
-$a \cdot a - b \cdot (-b) = a^2 + b^2$, and the imaginary part is
-$a \cdot (-b) + b \cdot a = 0$. -/
-theorem mul_conj_eq (a b : ℝ) : (⟨a, b⟩ : ℂ) * conj ⟨a, b⟩ = ⟨a ^ 2 + b ^ 2, 0⟩ := by
-  apply Complex.ext
-  · simp; ring
-  · simp; ring
+/-! **Mathlib's view.** Mathlib calls $a^2 + b^2$ `normSq z` ("norm squared"), and
+states the fact above for arbitrary `z` as `Complex.mul_conj : z * conj z = normSq z`.
 
-/-! Mathlib names $a^2 + b^2$ `normSq z` ("norm squared"), and states the same fact for an
-arbitrary `z` as `Complex.mul_conj : z * conj z = normSq z`. -/
+**Why does Lean print `starRingEnd ℂ`?** When Lean prints `conj z`, it shows
+`(starRingEnd ℂ) z`. Conjugation is one instance of a general structure. A *star ring* is
+a ring with an involution $x \mapsto x^*$ that reverses products: complex conjugation, the
+transpose of a real matrix, the adjoint of an operator. `starRingEnd ℂ` is "the star
+operation of ℂ, packaged as a ring homomorphism". You can ignore this for now and read it
+as $\bar z$. -/
 
 example (a b : ℝ) : normSq ⟨a, b⟩ = a * a + b * b := rfl
-
-/-! **Why `starRingEnd ℂ`?** When Lean prints `conj z`, it shows `(starRingEnd ℂ) z`.
-Conjugation is one instance of a general structure. A *star ring* is a ring with an
-involution $x \mapsto x^*$ that reverses products: complex conjugation, the transpose of
-a real matrix, the adjoint of an operator. `starRingEnd ℂ` is "the star operation of ℂ,
-packaged as a ring homomorphism". This is the first appearance of a recurring theme:
-Mathlib states a fact once for the general structure, and Lang's fact is an instance. -/
+example (z : ℂ) : z * conj z = normSq z := mul_conj z
 
 /-! ## 3. Example: the inverse of $1 + i$
 
 If $z \ne 0$ then $z\bar z = a^2 + b^2$ is a nonzero real number. Then
 $z \cdot \bar z/(a^2+b^2) = 1$, so
-$$z^{-1} = \frac{\bar z}{a^2 + b^2}.$$
-Mathlib defines the inverse by exactly this formula (`Complex.inv_def`). Lang's example
-applies it to $z = 1 + i$: the conjugate is $1 - i$ and $a^2 + b^2 = 2$, so
-$(1+i)^{-1} = (1-i)/2$. -/
+$$z^{-1} = \bar z \cdot \frac{1}{a^2 + b^2}.$$
+Mathlib *defines* the inverse by exactly this formula. Lang's example: for $z = 1 + i$ the
+conjugate is $1 - i$ and $a^2 + b^2 = 2$, so $(1+i)^{-1} = (1-i)/2$, which is
+the pair $(\tfrac12, -\tfrac12)$.
 
-/-- $(1 + i)^{-1} = \dfrac{1 - i}{2}$, computed the way Lang does. -/
-theorem inv_one_add_I : (1 + I)⁻¹ = (1 - I) / 2 := by
-  have conj_eq : conj (1 + I) = 1 - I := by
-    simp [sub_eq_add_neg]
+We state the answer as a pair. Writing it as $(1 - i)/2$ also requires knowing that the
+real number $\tfrac12$, viewed as the complex number $(\tfrac12, 0)$, is the complex
+inverse of $2$. Lang uses that silently, but it is a theorem, not a definition (see
+Mathlib's view below). -/
+
+/-- $(1 + i)^{-1} = (\tfrac12, -\tfrac12)$, computed the way Lang does. -/
+theorem inv_one_add_I : (1 + I)⁻¹ = ⟨1 / 2, -1 / 2⟩ := by
+  -- The definition of the inverse: z⁻¹ = z̄ · (a² + b²)⁻¹, with (a² + b²)⁻¹ as a pair (r, 0).
+  change conj (1 + I) * ⟨(normSq (1 + I))⁻¹, 0⟩ = ⟨1 / 2, -1 / 2⟩
+  -- The conjugate of 1 + i is 1 - i, the pair (1, -1).
+  have conj_eq : conj (1 + I) = ⟨1, -1⟩ := by
+    change (⟨1 + 0, -(0 + 1)⟩ : ℂ) = ⟨1, -1⟩
+    congr 1 <;> ring
+  -- a² + b² = 1 + 1 = 2.
   have normSq_eq : normSq (1 + I) = 2 := by
-    simp [normSq_apply]
+    change (1 + 0) * (1 + 0) + (0 + 1) * (0 + 1) = (2 : ℝ)
     norm_num
-  rw [inv_def, conj_eq, normSq_eq]
-  push_cast
-  ring
+  rw [conj_eq, normSq_eq]
+  -- Multiply out (1, -1) · (1/2, 0) with Lang's multiplication rule.
+  change (⟨1 * 2⁻¹ - -1 * 0, 1 * 0 + -1 * 2⁻¹⟩ : ℂ) = ⟨1 / 2, -1 / 2⟩
+  congr 1 <;> norm_num
 
-/-- A check in the other direction: $(1 + i) \cdot \dfrac{1 - i}{2} = 1$. -/
-example : (1 + I) * ((1 - I) / 2) = 1 := by
-  ring_nf
-  simp
+/-! **Mathlib's view.** Mathlib's form, $(1 + i)^{-1} = (1 - i)/2$, comes from the
+formula `Complex.inv_def` together with the cast lemma `Complex.ofReal_inv`
+("the real $r^{-1}$, viewed in $\mathbb C$, is the complex $r^{-1}$"). -/
+
+example : (1 + I)⁻¹ = (1 - I) / 2 := by
+  rw [inv_def, normSq_apply]
+  simp [sub_eq_add_neg]
   norm_num
+  ring
 
 /-! ## 4. Real part, imaginary part, absolute value
 
 For $z = a + bi$: $\operatorname{Re} z = a$, $\operatorname{Im} z = b$, and
 $$\lvert z\rvert = \sqrt{a^2 + b^2} = \sqrt{z \bar z}.$$
-Geometrically, $\lvert z\rvert$ is the length of the vector $(a, b)$. -/
+Geometrically, $\lvert z\rvert$ is the length of the vector $(a, b)$. In Mathlib all three
+are again the definitions. -/
 
 example (a b : ℝ) : (⟨a, b⟩ : ℂ).re = a := rfl
 example (a b : ℝ) : (⟨a, b⟩ : ℂ).im = b := rfl
 
-/-- $\lvert a + bi\rvert = \sqrt{a^2 + b^2}$. Mathlib defines `‖z‖` as `√(normSq z)`
-(`Complex.norm_def`), and `normSq ⟨a, b⟩` is `a * a + b * b` by definition. -/
-theorem norm_eq (a b : ℝ) : ‖(⟨a, b⟩ : ℂ)‖ = Real.sqrt (a ^ 2 + b ^ 2) := by
-  rw [Complex.norm_def, normSq_mk]
-  ring_nf
+/-- $\lvert a + bi\rvert = \sqrt{a^2 + b^2}$, by definition. -/
+theorem norm_def' (a b : ℝ) : ‖(⟨a, b⟩ : ℂ)‖ = Real.sqrt (a * a + b * b) := rfl
 
-/-- $z\bar z = \lvert z\rvert^2$. Mathlib states it with `normSq`, which is
-`‖z‖ ^ 2` by `Complex.normSq_eq_norm_sq`. The cast `((… : ℝ) : ℂ)`, displayed `↑`, is the
-inclusion $\mathbb R \subset \mathbb C$ (Primer §5). -/
-theorem mul_conj_eq_norm_sq (z : ℂ) : z * conj z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
-  rw [mul_conj, normSq_eq_norm_sq]
+/-- $a^2 + b^2 \ge 0$, so the square root makes sense. -/
+theorem sum_sq_nonneg (a b : ℝ) : 0 ≤ a * a + b * b :=
+  add_nonneg (mul_self_nonneg a) (mul_self_nonneg b)
+
+/-- $\lvert z\rvert \ge 0$: square roots are nonnegative. -/
+theorem norm_nonneg' (z : ℂ) : 0 ≤ ‖z‖ := Real.sqrt_nonneg _
 
 /-! ## 5. Theorem 1.1: properties of the conjugate
 
 > **Theorem 1.1.** For complex numbers $z, w$:
 > $\overline{z + w} = \bar z + \bar w$, $\overline{zw} = \bar z\,\bar w$, and $\bar{\bar z} = z$.
 
-*Proof (Lang).* Write $z = a + bi$ and $w = c + di$, and compute both sides.
+Lang: "the proofs follow immediately from the definitions". Here they are, by the recipe.
+The `change` lines display the unfolded definitions, and the rest is real algebra. -/
 
-In Lean we do the same: name the components, reduce to real and imaginary parts with
-`Complex.ext`, and let `simp` and `ring` do the arithmetic. -/
+/-- $\overline{z + w} = \bar z + \bar w$.
 
-/-- $\overline{z + w} = \bar z + \bar w$. -/
+Unfolded: the left side is $\overline{(a + c, b + d)} = (a + c, -(b + d))$, and the right
+side is $(a, -b) + (c, -d) = (a + c, -b + -d)$. -/
 theorem conj_add' (z w : ℂ) : conj (z + w) = conj z + conj w := by
-  apply Complex.ext
-  · simp            -- real parts:      a + c = a + c
-  · simp            -- imaginary parts: -(b + d) = -b + -d
+  obtain ⟨a, b⟩ := z
+  obtain ⟨c, d⟩ := w
+  change (⟨a + c, -(b + d)⟩ : ℂ) = ⟨a + c, -b + -d⟩
+  congr 1
+  ring
 
-/-- $\overline{zw} = \bar z\,\bar w$. The real parts are $ac - bd$ on both sides. The
-imaginary parts are $-(ad + bc)$ and $a(-d) + (-b)c$. -/
+/-- $\overline{zw} = \bar z\,\bar w$.
+
+Unfolded: the left side is $\overline{(ac - bd, ad + bc)} = (ac - bd, -(ad + bc))$, and the
+right side is $(a, -b)(c, -d) = (ac - (-b)(-d),\ a(-d) + (-b)c)$. -/
 theorem conj_mul' (z w : ℂ) : conj (z * w) = conj z * conj w := by
-  apply Complex.ext
-  · simp
-  · simp
+  obtain ⟨a, b⟩ := z
+  obtain ⟨c, d⟩ := w
+  change (⟨a * c - b * d, -(a * d + b * c)⟩ : ℂ) = ⟨a * c - -b * -d, a * -d + -b * c⟩
+  congr 1 <;> ring
 
 /-- $\bar{\bar z} = z$: negating the imaginary part twice gives it back. -/
 theorem conj_conj' (z : ℂ) : conj (conj z) = z := by
-  apply Complex.ext <;> simp
+  obtain ⟨a, b⟩ := z
+  change (⟨a, - -b⟩ : ℂ) = ⟨a, b⟩
+  congr 1
+  ring
 
-/-! **How Mathlib says it.** Mathlib has no separate Theorem 1.1. The first two identities
-say that conjugation is a **ring homomorphism** $\mathbb C \to \mathbb C$, which is
-built into its type, so they are instances of the general lemmas `map_add` and `map_mul`
-for any ring homomorphism. The third says it is an **involution**, `conj_conj`, which
-holds in any star ring. -/
+/-! **Mathlib's view.** Mathlib has no separate Theorem 1.1. Conjugation has the type of a
+**ring homomorphism** $\mathbb C \to \mathbb C$, so the first two identities are instances
+of the general lemmas `map_add` and `map_mul`. The third says it is an **involution**,
+`conj_conj`, which holds in any star ring.
+
+So be careful: if you prove Theorem 1.1 with `simp`, `simp` uses `map_add` and `map_mul`.
+That is the general fact, not a proof from the definitions. -/
 
 example (z w : ℂ) : conj (z + w) = conj z + conj w := map_add conj z w
 example (z w : ℂ) : conj (z * w) = conj z * conj w := map_mul conj z w
 example (z : ℂ) : conj (conj z) = z := conj_conj z
 
-/-! **The commonality.** Together these say: *conjugation is a field automorphism of
-$\mathbb C$ of order 2 that fixes $\mathbb R$.* In the language of Lang's *Algebra*, it
-is the nontrivial element of the Galois group $\operatorname{Gal}(\mathbb C/\mathbb R)$,
-which has order 2 because $[\mathbb C : \mathbb R] = 2$. Theorem 1.1 is the first glimpse
-of Galois theory, and we will meet it again there. -/
+/-! **Looking ahead.** Together these say that *conjugation is a field automorphism of
+$\mathbb C$ of order 2 that fixes $\mathbb R$*. In the language of Lang's *Algebra*, it is
+the non-trivial element of the Galois group $\operatorname{Gal}(\mathbb C/\mathbb R)$. We
+will meet it again there. -/
 
-/-! ## Further properties of the absolute value
+/-! ## 6. Theorem 1.2: absolute value, products and sums
 
-*Provisional: not yet aligned with Lang's text.* The results below are from §1, but
-their numbering and order are still to be checked against the book. -/
+> **Theorem 1.2.** For complex numbers $z, w$:
+> $\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert$ and
+> $\lvert z + w\rvert \le \lvert z\rvert + \lvert w\rvert$.
 
-/-- $\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert$. Mathlib: `Complex.norm_mul`. -/
-example (z w : ℂ) : ‖z * w‖ = ‖z‖ * ‖w‖ := Complex.norm_mul z w
+*Provisional: this statement is to be checked against Lang's exact wording.*
 
-/-- The key identity behind the triangle inequality:
-$$\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\operatorname{Re}(z\bar w) + \lvert w\rvert^2.$$
+We need two small facts first, both straight from the definitions. -/
 
-*Proof idea.* Expand $(z + w)(\bar z + \bar w)$ and note that
-$z\bar w + \bar z w = z\bar w + \overline{z\bar w} = 2\operatorname{Re}(z\bar w)$.
+/-- $\operatorname{Re} z \le \lvert z\rvert$, because
+$a \le \lvert a\rvert = \sqrt{a^2} \le \sqrt{a^2 + b^2}$. -/
+theorem re_le_norm' (z : ℂ) : z.re ≤ ‖z‖ := by
+  obtain ⟨a, b⟩ := z
+  change a ≤ Real.sqrt (a * a + b * b)
+  calc a ≤ |a| := le_abs_self a
+    _ = Real.sqrt (a * a) := (Real.sqrt_mul_self_eq_abs a).symm
+    _ ≤ Real.sqrt (a * a + b * b) := Real.sqrt_le_sqrt (by nlinarith)
 
-*In Lean:* `normSq` is the polynomial $\operatorname{re}^2 + \operatorname{im}^2$, so once
-every complex number is split into real and imaginary parts the identity is a polynomial
-identity over $\mathbb R$, which `ring` proves. -/
-theorem normSq_add' (z w : ℂ) :
-    normSq (z + w) = normSq z + 2 * (z * conj w).re + normSq w := by
-  simp only [normSq_apply, add_re, add_im, mul_re, conj_re, conj_im]
+/-- $\lvert \bar z\rvert = \lvert z\rvert$: $a^2 + (-b)^2 = a^2 + b^2$. -/
+theorem norm_conj' (z : ℂ) : ‖conj z‖ = ‖z‖ := by
+  obtain ⟨a, b⟩ := z
+  change Real.sqrt (a * a + -b * -b) = Real.sqrt (a * a + b * b)
+  congr 1
   ring
 
-/-- $\operatorname{Re} z \le \lvert z\rvert$. -/
-theorem re_le_norm' (z : ℂ) : z.re ≤ ‖z‖ := Complex.re_le_norm z
+/-- **Theorem 1.2, first part:** $\lvert zw\rvert = \lvert z\rvert\,\lvert w\rvert$.
 
-/-- **The triangle inequality** $\lvert z + w\rvert \le \lvert z\rvert + \lvert w\rvert$,
-proved by squaring rather than by citing Mathlib's `norm_add_le`.
+*Proof.* Unfolding, we need
+$$\sqrt{(ac - bd)^2 + (ad + bc)^2} = \sqrt{a^2 + b^2}\,\sqrt{c^2 + d^2}.$$
+Since $\sqrt{x}\sqrt{y} = \sqrt{xy}$ for $x \ge 0$, it suffices that
+$(ac - bd)^2 + (ad + bc)^2 = (a^2 + b^2)(c^2 + d^2)$. That is a polynomial identity,
+the *Brahmagupta–Fibonacci identity*: a product of two sums of two squares is again a sum
+of two squares. Complex multiplication is what makes it true. -/
+theorem norm_mul' (z w : ℂ) : ‖z * w‖ = ‖z‖ * ‖w‖ := by
+  obtain ⟨a, b⟩ := z
+  obtain ⟨c, d⟩ := w
+  change Real.sqrt ((a * c - b * d) * (a * c - b * d) + (a * d + b * c) * (a * d + b * c))
+    = Real.sqrt (a * a + b * b) * Real.sqrt (c * c + d * d)
+  rw [← Real.sqrt_mul (sum_sq_nonneg a b)]
+  congr 1
+  ring
 
-1. By `normSq_add'`,
-   $\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\operatorname{Re}(z\bar w) + \lvert w\rvert^2$.
-2. $\operatorname{Re}(z\bar w) \le \lvert z\bar w\rvert = \lvert z\rvert\,\lvert w\rvert$.
-3. Hence $\lvert z + w\rvert^2 \le (\lvert z\rvert + \lvert w\rvert)^2$. Both sides are
-   nonnegative, so take square roots. -/
+/-- The key identity for the triangle inequality:
+$$\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\operatorname{Re}(z\bar w) + \lvert w\rvert^2.$$
+Unfolded, after squaring the square roots, it is the polynomial identity
+$(a+c)^2 + (b+d)^2 = (a^2 + b^2) + 2(ac + bd) + (c^2 + d^2)$. -/
+theorem norm_add_sq (z w : ℂ) :
+    ‖z + w‖ ^ 2 = ‖z‖ ^ 2 + 2 * (z * conj w).re + ‖w‖ ^ 2 := by
+  obtain ⟨a, b⟩ := z
+  obtain ⟨c, d⟩ := w
+  change Real.sqrt ((a + c) * (a + c) + (b + d) * (b + d)) ^ 2
+    = Real.sqrt (a * a + b * b) ^ 2 + 2 * (a * c - b * -d) + Real.sqrt (c * c + d * d) ^ 2
+  rw [Real.sq_sqrt (sum_sq_nonneg _ _), Real.sq_sqrt (sum_sq_nonneg a b),
+    Real.sq_sqrt (sum_sq_nonneg c d)]
+  ring
+
+/-- **Theorem 1.2, second part: the triangle inequality**
+$\lvert z + w\rvert \le \lvert z\rvert + \lvert w\rvert$.
+
+1. $\lvert z + w\rvert^2 = \lvert z\rvert^2 + 2\operatorname{Re}(z\bar w) + \lvert w\rvert^2$
+   (`norm_add_sq`).
+2. $\operatorname{Re}(z\bar w) \le \lvert z\bar w\rvert = \lvert z\rvert\,\lvert \bar w\rvert
+   = \lvert z\rvert\,\lvert w\rvert$, using the first part and `norm_conj'`.
+3. Hence $\lvert z + w\rvert^2 \le \lvert z\rvert^2 + 2\lvert z\rvert\lvert w\rvert
+   + \lvert w\rvert^2 = (\lvert z\rvert + \lvert w\rvert)^2$.
+4. Both sides are $\ge 0$, so we can take square roots. -/
 theorem triangle (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := by
+  have step1 := norm_add_sq z w
   have step2 : (z * conj w).re ≤ ‖z‖ * ‖w‖ := by
     calc (z * conj w).re ≤ ‖z * conj w‖ := re_le_norm' _
-      _ = ‖z‖ * ‖w‖ := by rw [Complex.norm_mul, Complex.norm_conj]
+      _ = ‖z‖ * ‖conj w‖ := norm_mul' z (conj w)
+      _ = ‖z‖ * ‖w‖ := by rw [norm_conj']
   have step3 : ‖z + w‖ ^ 2 ≤ (‖z‖ + ‖w‖) ^ 2 := by
-    rw [← normSq_eq_norm_sq, normSq_add', normSq_eq_norm_sq, normSq_eq_norm_sq]
-    nlinarith
-  exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp step3
+    nlinarith only [step1, step2]
+  have rhs_nonneg : 0 ≤ ‖z‖ + ‖w‖ := add_nonneg (norm_nonneg' z) (norm_nonneg' w)
+  exact (sq_le_sq₀ (norm_nonneg' _) rhs_nonneg).mp step3
+
+/-! **Mathlib's view.** These are `Complex.norm_mul` and `norm_add_le`. The second holds
+in every normed group, and the axioms of a normed group *include* the triangle
+inequality. So for Mathlib, Theorem 1.2 is exactly the statement that $\mathbb C$, with
+$\lvert\cdot\rvert$, is a **normed field**. Proving that is the real work, and the proofs
+above do that work. -/
+
+example (z w : ℂ) : ‖z * w‖ = ‖z‖ * ‖w‖ := Complex.norm_mul z w
+example (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := norm_add_le z w
+
+/-! ## 7. Exercise: $\lvert -z\rvert = \lvert z\rvert$
+
+Lang states this and writes only "Proof?". Try it before opening the solution. Write
+$z = (a, b)$, so $-z = (-a, -b)$; the recipe does the rest. You can check an attempt by
+saving it in a scratch file that starts with `import Mathlib` and running
+`lake env lean <file>`.
+
+<details>
+<summary>Solution</summary>
+-/
+
+theorem norm_neg' (z : ℂ) : ‖-z‖ = ‖z‖ := by
+  obtain ⟨a, b⟩ := z
+  change Real.sqrt (-a * -a + -b * -b) = Real.sqrt (a * a + b * b)
+  congr 1
+  ring
+
+/-!
+</details>
+-/
 
 /-! ## A preview of where we are heading
 
