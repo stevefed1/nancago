@@ -39,10 +39,14 @@ when it is a program?**
 - [12. What "all of mathematics" looks like as a codebase](#12-what-all-of-mathematics-looks-like-as-a-codebase)
 
 ```lean
-import Mathlib
+module
+
+public import Mathlib
 ```
 
 ```lean
+@[expose] public section
+
 namespace Nancago.Primer
 
 open Filter Topology Polynomial
@@ -774,6 +778,8 @@ point at the library at each step, and write proofs a person can follow.
 
 ```lean
 end Nancago.Primer
+
+end
 ```
 
 <sub>[↑ contents](#contents)</sub>

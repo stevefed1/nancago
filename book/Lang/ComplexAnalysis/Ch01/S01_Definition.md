@@ -109,10 +109,14 @@ by accident. What remains is exactly what Lang assumes:
 | $`\alpha^{-1}`$ | `inv α` | a plain function, so it cannot clash with Mathlib's `⁻¹` on `ℂ` |
 
 ```lean
-import Mathlib
+module
+
+public import Mathlib
 ```
 
 ```lean
+@[expose] public section
+
 open scoped algebraMap
 
 namespace Nancago.Lang.ComplexAnalysis.Ch01
@@ -1187,6 +1191,8 @@ example (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := by
 end LangComplex
 
 end Nancago.Lang.ComplexAnalysis.Ch01
+
+end
 ```
 
 <sub>[↑ contents](#contents)</sub>

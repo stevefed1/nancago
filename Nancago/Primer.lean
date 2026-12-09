@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # A Lean primer for mathematicians who know Haskell
@@ -16,6 +18,8 @@ It assumes you know a typed functional language (Haskell) and some undergraduate
 mathematics, and it aims to answer one question: **what does mathematics look like
 when it is a program?**
 -/
+
+@[expose] public section
 
 namespace Nancago.Primer
 
@@ -681,3 +685,5 @@ point at the library at each step, and write proofs a person can follow.
 -/
 
 end Nancago.Primer
+
+end

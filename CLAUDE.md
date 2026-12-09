@@ -51,6 +51,11 @@
 ## Conventions
 - Files: `Nancago/<Source>/<Book>/Ch<NN>/S<NN>_<Title>.lean`. Namespace mirrors the path
   (`Nancago.Lang.ComplexAnalysis.Ch01`).
+- Files use Lean's module system: `module`, then `public import …`, the module docstring,
+  `@[expose] public section` (everything public, definition bodies unfoldable by later
+  chapters, as `change` needs), and a final `end`. Importers then skip proof bodies,
+  which roughly halves memory. `scripts/` files stay non-module so the audit can see
+  proofs.
 - Each file opens with a module docstring: which section of the source, and a
   Lang→Mathlib notation table where relevant.
 - For each result: cite Lang (chapter/section; page only if verified), name the Mathlib

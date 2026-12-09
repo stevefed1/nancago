@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Questions and answers
@@ -8,6 +10,8 @@ the rest of the book, this page is a Lean file, so every example below is checke
 an answer says "this does *not* work", the code uses `fail_if_success`, which makes Lean
 verify that a tactic fails.
 -/
+
+@[expose] public section
 
 namespace Nancago.FAQ
 
@@ -237,3 +241,5 @@ example (x : ℝ) (hsq : x ^ 2 = 4) (hpos : 0 < x) : x = 2 := by
   nlinarith              -- … `nlinarith` proves it
 
 end Nancago.FAQ
+
+end

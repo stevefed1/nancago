@@ -31,10 +31,14 @@ verify that a tactic fails.
   - [14. Is `grind` a tactic? Which automation should I reach for?](#14-is-grind-a-tactic-which-automation-should-i-reach-for)
 
 ```lean
-import Mathlib
+module
+
+public import Mathlib
 ```
 
 ```lean
+@[expose] public section
+
 namespace Nancago.FAQ
 
 open Finset
@@ -363,6 +367,8 @@ example (x : ℝ) (hsq : x ^ 2 = 4) (hpos : 0 < x) : x = 2 := by
   -- ✓ goal closed
 
 end Nancago.FAQ
+
+end
 ```
 
 <sub>[↑ contents](#contents)</sub>

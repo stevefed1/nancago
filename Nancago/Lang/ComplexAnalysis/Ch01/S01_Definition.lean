@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Lang, *Complex Analysis*, Chapter I, §1: Definition
@@ -48,6 +50,8 @@ by accident. What remains is exactly what Lang assumes:
 | $\lvert\alpha\rvert$ | `cabs α` | "complex absolute value" |
 | $\alpha^{-1}$ | `inv α` | a plain function, so it cannot clash with Mathlib's `⁻¹` on `ℂ` |
 -/
+
+@[expose] public section
 
 open scoped algebraMap
 
@@ -489,3 +493,5 @@ example (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := by
 end LangComplex
 
 end Nancago.Lang.ComplexAnalysis.Ch01
+
+end
