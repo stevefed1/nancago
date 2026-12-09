@@ -1,6 +1,6 @@
 <!-- Generated from Nancago/Lang/ComplexAnalysis/Prerequisites.lean by scripts/weave.py. Edit the .lean file, not this one. -->
 
-# What Lang assumes from calculus
+# What Lang assumes from calculus and real analysis
 
 *Complex Analysis* is written for readers who know calculus. From I §2 onwards Lang uses
 the real functions $`\cos`$, $`\sin`$ and $`e^x`$, the number $`\pi`$, and polar coordinates
@@ -41,6 +41,12 @@ So `pi_pos` is listed separately.
   - [`exists_int_angle_mem_Ico`](#decl-exists-int-angle-mem-ico): Every angle can be moved into $`[0, 2\pi)`$ by adding a whole number of turns: take $`k = -\lfloor \theta / 2\pi \rfloor`$.
 - [Today's implementation: Mathlib](#today-s-implementation-mathlib)
   - [`mathlibCalculus`](#decl-mathlibcalculus): Mathlib's real analysis implements the interface.
+- [The real numbers: completeness](#the-real-numbers-completeness)
+  - [`SeqTendsto`](#decl-seqtendsto): $`x_n \to a`$: given $`\varepsilon > 0`$ there is $`N`$ with $`\lvert x_n - a\rvert < \varepsilon`$ for all $`n \ge N`$.
+  - [`IsCauchy`](#decl-iscauchy): $`(x_n)`$ is a Cauchy sequence: given $`\varepsilon > 0`$ there is $`N`$ with $`\lvert x_m - x_n\rvert < \varepsilon`$ for all $`m, n \ge N`$.
+  - [`cauchy_tendsto`](#decl-cauchy-tendsto): **Completeness 1.** Real Cauchy sequences converge.
+  - [`bolzano_weierstrass`](#decl-bolzano-weierstrass): **Completeness 2 (Bolzano–Weierstrass).** A bounded sequence of reals has a convergent subsequence $`x_{\varphi(0)}, x_{\varphi(1)}, \dots`$, where $`\varphi(0) < \varphi(1) < \cdots`$.
+  - [`exists_lub`](#decl-exists-lub): **Completeness 3 (least upper bounds).** A nonempty set of reals that is bounded above has a least upper bound $`b`$: an upper bound such that elements of the set come within any $`\varepsilon`$ of it.
 
 <pre>
 <b>module</b>
@@ -561,13 +567,145 @@ Mathlib's real analysis implements the interface.
       <i>--   case refine_2</i>
       <i>--   ⊢ y = { re := x, im := y }.im</i>
       <i>-- ✓ goal closed (`rw` finishes by trying `rfl`)</i>
+</pre>
+
+<sub>**Built from:** [`Calculus`](#decl-calculus "Calculus : Type")<br>**Unfolded by:** [`cexp_eq`](Ch01/S02_PolarForm.md#decl-expi-eq "LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z") · **Results about it:** [`expi_eq`](Ch01/S02_PolarForm.md#decl-expi-eq "LangComplex.expi_eq (θ : ℝ) : expi θ = Complex.exp (↑θ * Complex.I)"), [`cexp_eq`](Ch01/S02_PolarForm.md#decl-expi-eq "LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z")</sub>
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="the-real-numbers-completeness"></a>
+
+## The real numbers: completeness
+
+From I §4 on, Lang also uses facts about the real numbers that go beyond algebra and
+inequalities. There are exactly three, and each is a form of the **completeness** of
+$`\mathbb R`$, the property that distinguishes it from $`\mathbb Q`$:
+
+1. a Cauchy sequence of reals converges (used for complex Cauchy sequences, I §4);
+2. **Bolzano–Weierstrass**: a bounded sequence of reals has a convergent subsequence
+   (used for Theorem 4.1, compact ⇔ closed and bounded);
+3. **least upper bounds**: a nonempty set of reals that is bounded above has a least upper
+   bound (used for Theorem 4.4, a continuous function on a compact set has a maximum).
+
+Unlike calculus, we do not make $`\mathbb R`$ an interface. "A complete ordered field" is
+categorical: like Lang's axioms for $`\mathbb C`$ (see the coda of I §1), it describes one
+structure up to isomorphism. So we use Mathlib's `ℝ` directly. But we state the three
+facts here in Lang's own $`\varepsilon`$–$`N`$ language, so that the book's proofs cite them by
+name and the **Uses** links show where completeness enters.
+
+Mathlib states these facts with *filters*, its general language for limits
+(`Tendsto u atTop (𝓝 a)`). The proofs below translate; the chapters never see filters.
+
+<pre>
+<b>namespace</b> Reals
+</pre>
+
+<a id="decl-seqtendsto"></a>
+
+$`x_n \to a`$: given $`\varepsilon > 0`$ there is $`N`$ with $`\lvert x_n - a\rvert < \varepsilon`$
+for all $`n \ge N`$.
+
+<pre>
+<b>def</b> <a href="#decl-seqtendsto" title="Reals.SeqTendsto (x : ℕ → ℝ) (a : ℝ) : Prop">SeqTendsto</a> (<span title="x : ℕ → ℝ">x</span> : ℕ → ℝ) (<span title="a : ℝ">a</span> : ℝ) : Prop := ∀ <span title="ε : ℝ">ε</span> &gt; 0, ∃ <span title="N : ℕ">N</span>, ∀ <span title="n : ℕ">n</span> ≥ <span title="N : ℕ">N</span>, |<span title="x : ℕ → ℝ">x</span> <span title="n : ℕ">n</span> - <span title="a : ℝ">a</span>| &lt; <span title="ε : ℝ">ε</span>
+</pre>
+
+<sub>**Results about it:** [`comp_strictMono`](Ch01/S04_LimitsAndCompactSets.md#decl-reals-seqtendsto-comp-strictmono "LangComplex.Reals.SeqTendsto.comp_strictMono {x : ℕ → ℝ} {a : ℝ} (h : Reals.SeqTendsto x a) {φ : ℕ → ℕ} (hφ : StrictMono φ) : Reals.SeqTendsto (x ∘ φ) a"), [`seqLim_of_re_im`](Ch01/S04_LimitsAndCompactSets.md#decl-seqlim-of-re-im "LangComplex.seqLim_of_re_im {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {z : ℕ → C} {a b : ℝ} (ha : Reals.SeqTendsto (fun n => re (z n)) a) (hb : Reals.SeqTendsto (fun n => im (z n)) b) : SeqLim z (↑a + ↑b * i)"), [`cauchy_tendsto`](#decl-cauchy-tendsto "Reals.cauchy_tendsto {x : ℕ → ℝ} (hx : Reals.IsCauchy x) : ∃ a, Reals.SeqTendsto x a"), [`bolzano_weierstrass`](#decl-bolzano-weierstrass "Reals.bolzano_weierstrass {x : ℕ → ℝ} {B : ℝ} (hB : ∀ (n : ℕ), |x n| ≤ B) : ∃ a φ, StrictMono φ ∧ Reals.SeqTendsto (x ∘ φ) a")</sub>
+
+<a id="decl-iscauchy"></a>
+
+$`(x_n)`$ is a Cauchy sequence: given $`\varepsilon > 0`$ there is $`N`$ with
+$`\lvert x_m - x_n\rvert < \varepsilon`$ for all $`m, n \ge N`$.
+
+<pre>
+<b>def</b> <a href="#decl-iscauchy" title="Reals.IsCauchy (x : ℕ → ℝ) : Prop">IsCauchy</a> (<span title="x : ℕ → ℝ">x</span> : ℕ → ℝ) : Prop := ∀ <span title="ε : ℝ">ε</span> &gt; 0, ∃ <span title="N : ℕ">N</span>, ∀ <span title="m : ℕ">m</span> ≥ <span title="N : ℕ">N</span>, ∀ <span title="n : ℕ">n</span> ≥ <span title="N : ℕ">N</span>, |<span title="x : ℕ → ℝ">x</span> <span title="m : ℕ">m</span> - <span title="x : ℕ → ℝ">x</span> <span title="n : ℕ">n</span>| &lt; <span title="ε : ℝ">ε</span>
+</pre>
+
+<sub>**Results about it:** [`isCauchySeq_iff`](Ch01/S04_LimitsAndCompactSets.md#decl-iscauchyseq-iff "LangComplex.isCauchySeq_iff {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : ℕ → C) : IsCauchySeq z ↔ (Reals.IsCauchy fun n => re (z n)) ∧ Reals.IsCauchy fun n => im (z n)"), [`cauchy_tendsto`](#decl-cauchy-tendsto "Reals.cauchy_tendsto {x : ℕ → ℝ} (hx : Reals.IsCauchy x) : ∃ a, Reals.SeqTendsto x a")</sub>
+
+<a id="decl-cauchy-tendsto"></a>
+
+**Completeness 1.** Real Cauchy sequences converge.
+
+<pre>
+<b>theorem</b> <a href="#decl-cauchy-tendsto" title="Reals.cauchy_tendsto {x : ℕ → ℝ} (hx : IsCauchy x) : ∃ a, SeqTendsto x a">cauchy_tendsto</a> {<span title="x : ℕ → ℝ">x</span> : ℕ → ℝ} (<span title="hx : IsCauchy x">hx</span> : <a href="#decl-iscauchy" title="Reals.IsCauchy (x : ℕ → ℝ) : Prop">IsCauchy</a> <span title="x : ℕ → ℝ">x</span>) : ∃ <span title="a : ℝ">a</span>, <a href="#decl-seqtendsto" title="Reals.SeqTendsto (x : ℕ → ℝ) (a : ℝ) : Prop">SeqTendsto</a> <span title="x : ℕ → ℝ">x</span> <span title="a : ℝ">a</span> := <b>by</b>
+  <i>-- x : ℕ → ℝ</i>
+  <i>-- hx : IsCauchy x</i>
+  <i>-- ⊢ ∃ a, SeqTendsto x a</i>
+  <b>have</b> <span title="hc : CauchySeq x">hc</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/Cauchy.lean#L185" title="CauchySeq {α : Type u} {β : Type v} [uniformSpace : UniformSpace α] [Preorder β] (u : β → α) : Prop">CauchySeq</a> <span title="x : ℕ → ℝ">x</span> :=
+    <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Cauchy.lean#L59" title="Metric.cauchySeq_iff {α : Type u} {β : Type v} [PseudoMetricSpace α] [Nonempty β] [SemilatticeSup β] {u : β → α} : CauchySeq u ↔ ∀ ε &gt; 0, ∃ N, ∀ m ≥ N, ∀ n ≥ N, dist (u m) (u n) &lt; ε">Metric.cauchySeq_iff</a>.mpr (<b>by</b> simpa only [<a href="#decl-iscauchy" title="Reals.IsCauchy (x : ℕ → ℝ) : Prop">IsCauchy</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L1126" title="Real.dist_eq (x y : ℝ) : dist x y = |x - y|">Real.dist_eq</a>] using <span title="hx : IsCauchy x">hx</span>)
+  <i>-- hc : CauchySeq x</i>
+  <i>-- ⊢ ∃ a, SeqTendsto x a</i>
+  obtain ⟨<span title="a : ℝ">a</span>, <span title="ha : Filter.Tendsto x Filter.atTop (nhds a)">ha</span>⟩ := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/Cauchy.lean#L430" title="cauchySeq_tendsto_of_complete {α : Type u} {β : Type v} [uniformSpace : UniformSpace α] [Preorder β] [CompleteSpace α] {u : β → α} (H : CauchySeq u) : ∃ x, Filter.Tendsto u Filter.atTop (nhds x)">cauchySeq_tendsto_of_complete</a> <span title="hc : CauchySeq x">hc</span>
+  <i>-- a : ℝ</i>
+  <i>-- ha : Filter.Tendsto x Filter.atTop (nhds a)</i>
+  <i>-- ⊢ ∃ a, SeqTendsto x a</i>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨a, by simpa only [SeqTendsto, Real.dist_eq] using Metric.tendsto_atTop.mp ha⟩</a>
+  <i>-- ✓ goal closed</i>
+</pre>
+
+<sub>**About:** [`SeqTendsto`](#decl-seqtendsto "Reals.SeqTendsto (x : ℕ → ℝ) (a : ℝ) : Prop"), [`IsCauchy`](#decl-iscauchy "Reals.IsCauchy (x : ℕ → ℝ) : Prop")<br>**Used by:** [`exists_seqLim`](Ch01/S04_LimitsAndCompactSets.md#decl-iscauchyseq-exists-seqlim "LangComplex.IsCauchySeq.exists_seqLim {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {z : ℕ → C} (h : IsCauchySeq z) : ∃ w, SeqLim z w")</sub>
+
+<a id="decl-bolzano-weierstrass"></a>
+
+**Completeness 2 (Bolzano–Weierstrass).** A bounded sequence of reals has a
+convergent subsequence $`x_{\varphi(0)}, x_{\varphi(1)}, \dots`$, where
+$`\varphi(0) < \varphi(1) < \cdots`$.
+
+<pre>
+<b>theorem</b> <a href="#decl-bolzano-weierstrass" title="Reals.bolzano_weierstrass {x : ℕ → ℝ} {B : ℝ} (hB : ∀ (n : ℕ), |x n| ≤ B) : ∃ a φ, StrictMono φ ∧ SeqTendsto (x ∘ φ) a">bolzano_weierstrass</a> {<span title="x : ℕ → ℝ">x</span> : ℕ → ℝ} {<span title="B : ℝ">B</span> : ℝ} (<span title="hB : ∀ (n : ℕ), |x n| ≤ B">hB</span> : ∀ <span title="n : ℕ">n</span>, |<span title="x : ℕ → ℝ">x</span> <span title="n : ℕ">n</span>| ≤ <span title="B : ℝ">B</span>) :
+    ∃ <span title="a : ℝ">a</span>, ∃ <span title="φ : ℕ → ℕ">φ</span> : ℕ → ℕ, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Monotone/Defs.lean#L86" title="StrictMono {α : Type u} {β : Type v} [Preorder α] [Preorder β] (f : α → β) : Prop">StrictMono</a> <span title="φ : ℕ → ℕ">φ</span> ∧ <a href="#decl-seqtendsto" title="Reals.SeqTendsto (x : ℕ → ℝ) (a : ℝ) : Prop">SeqTendsto</a> (<span title="x : ℕ → ℝ">x</span> ∘ <span title="φ : ℕ → ℕ">φ</span>) <span title="a : ℝ">a</span> := <b>by</b>
+  <i>-- x : ℕ → ℝ</i>
+  <i>-- B : ℝ</i>
+  <i>-- hB : ∀ (n : ℕ), |x n| ≤ B</i>
+  <i>-- ⊢ ∃ a φ, StrictMono φ ∧ SeqTendsto (x ∘ φ) a</i>
+  obtain ⟨<span title="a : ℝ">a</span>, -, <span title="φ : ℕ → ℕ">φ</span>, <span title="hφ : StrictMono φ">hφ</span>, <span title="h : Filter.Tendsto (x ∘ φ) Filter.atTop (nhds a)">h</span>⟩ := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Sequences.lean#L39" title="tendsto_subseq_of_bounded {X : Type u_1} [PseudoMetricSpace X] [ProperSpace X] {s : Set X} (hs : Bornology.IsBounded s) {x : ℕ → X} (hx : ∀ (n : ℕ), x n ∈ s) : ∃ a ∈ closure s, ∃ φ, StrictMono φ ∧ Filter.Tendsto (x ∘ φ) Filter.atTop (nhds a)">tendsto_subseq_of_bounded</a> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Bounded.lean#L357" title="Metric.isBounded_Icc {α : Type u} [PseudoMetricSpace α] [Preorder α] [CompactIccSpace α] (a b : α) : Bornology.IsBounded (Set.Icc a b)">Metric.isBounded_Icc</a> (-<span title="B : ℝ">B</span>) <span title="B : ℝ">B</span>)
+    (<b>fun</b> <span title="n : ℕ">n</span> =&gt; <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/Defs.lean#L84" title="Set.mem_Icc {α : Type u_1} [Preorder α] {a b x : α} : x ∈ Set.Icc a b ↔ a ≤ x ∧ x ≤ b">Set.mem_Icc</a>.mpr (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Group/Abs.lean#L61" title="abs_le {G : Type u_1} [AddCommGroup G] [LinearOrder G] [IsOrderedAddMonoid G] {a b : G} : |a| ≤ b ↔ -b ≤ a ∧ a ≤ b">abs_le</a>.mp (<span title="hB : ∀ (n : ℕ), |x n| ≤ B">hB</span> <span title="n : ℕ">n</span>)))
+  <i>-- a : ℝ</i>
+  <i>-- φ : ℕ → ℕ</i>
+  <i>-- hφ : StrictMono φ</i>
+  <i>-- h : Filter.Tendsto (x ∘ φ) Filter.atTop (nhds a)</i>
+  <i>-- ⊢ ∃ a φ, StrictMono φ ∧ SeqTendsto (x ∘ φ) a</i>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨a, φ, hφ, by simpa only [SeqTendsto, Real.dist_eq] using Metric.tendsto_atTop.mp h⟩</a>
+  <i>-- ✓ goal closed</i>
+</pre>
+
+<sub>**About:** [`SeqTendsto`](#decl-seqtendsto "Reals.SeqTendsto (x : ℕ → ℝ) (a : ℝ) : Prop")<br>**Used by:** [`isCompactSet_iff`](Ch01/S04_LimitsAndCompactSets.md#decl-iscompactset-iff "LangComplex.isCompactSet_iff {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (S : Set C) : IsCompactSet S ↔ IsClosedSet S ∧ IsBoundedSet S")</sub>
+
+<a id="decl-exists-lub"></a>
+
+**Completeness 3 (least upper bounds).** A nonempty set of reals that is bounded above
+has a least upper bound $`b`$: an upper bound such that elements of the set come within any
+$`\varepsilon`$ of it.
+
+<pre>
+<b>theorem</b> <a href="#decl-exists-lub" title="Reals.exists_lub {S : Set ℝ} (hne : S.Nonempty) (hB : ∃ B, ∀ x ∈ S, x ≤ B) : ∃ b, (∀ x ∈ S, x ≤ b) ∧ ∀ ε &gt; 0, ∃ x ∈ S, b - ε &lt; x">exists_lub</a> {<span title="S : Set ℝ">S</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Defs.lean#L47" title="Set (α : Type u) : Type u">Set</a> ℝ} (<span title="hne : S.Nonempty">hne</span> : <span title="S : Set ℝ">S</span>.Nonempty) (<span title="hB : ∃ B, ∀ x ∈ S, x ≤ B">hB</span> : ∃ <span title="B : ℝ">B</span>, ∀ <span title="x : ℝ">x</span> ∈ <span title="S : Set ℝ">S</span>, <span title="x : ℝ">x</span> ≤ <span title="B : ℝ">B</span>) :
+    ∃ <span title="b : ℝ">b</span>, (∀ <span title="x : ℝ">x</span> ∈ <span title="S : Set ℝ">S</span>, <span title="x : ℝ">x</span> ≤ <span title="b : ℝ">b</span>) ∧ ∀ <span title="ε : ℝ">ε</span> &gt; 0, ∃ <span title="x : ℝ">x</span> ∈ <span title="S : Set ℝ">S</span>, <span title="b : ℝ">b</span> - <span title="ε : ℝ">ε</span> &lt; <span title="x : ℝ">x</span> := <b>by</b>
+  <i>-- S : Set ℝ</i>
+  <i>-- hne : S.Nonempty</i>
+  <i>-- hB : ∃ B, ∀ x ∈ S, x ≤ B</i>
+  <i>-- ⊢ ∃ b, (∀ x ∈ S, x ≤ b) ∧ ∀ ε &gt; 0, ∃ x ∈ S, b - ε &lt; x</i>
+  obtain ⟨<span title="B : ℝ">B</span>, <span title="hB : ∀ x ∈ S, x ≤ B">hB</span>⟩ := <span title="hB : ∃ B, ∀ x ∈ S, x ≤ B">hB</span>
+  <i>-- B : ℝ</i>
+  <i>-- hB : ∀ x ∈ S, x ≤ B</i>
+  <i>-- ⊢ ∃ b, (∀ x ∈ S, x ≤ b) ∧ ∀ ε &gt; 0, ∃ x ∈ S, b - ε &lt; x</i>
+  <b>have</b> <span title="bdd : BddAbove S">bdd</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Bounds/Defs.lean#L42" title="BddAbove {α : Type u_1} [LE α] (s : Set α) : Prop">BddAbove</a> <span title="S : Set ℝ">S</span> := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨B, hB⟩</a>
+  <i>-- bdd : BddAbove S</i>
+  <i>-- ⊢ ∃ b, (∀ x ∈ S, x ≤ b) ∧ ∀ ε &gt; 0, ∃ x ∈ S, b - ε &lt; x</i>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨sSup S, fun x hx =&gt; le_csSup bdd hx, fun ε hε =&gt; ?_⟩</a>
+  <i>-- ε : ℝ</i>
+  <i>-- hε : ε &gt; 0</i>
+  <i>-- ⊢ ∃ x ∈ S, sSup S - ε &lt; x</i>
+  exact <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/ConditionallyCompleteLattice/Basic.lean#L265" title="exists_lt_of_lt_csSup {α : Type u_1} [ConditionallyCompleteLinearOrder α] {s : Set α} {b : α} (hs : s.Nonempty) (hb : b &lt; sSup s) : ∃ a ∈ s, b &lt; a">exists_lt_of_lt_csSup</a> <span title="hne : S.Nonempty">hne</span> (<b>by</b> linarith only [<span title="hε : ε &gt; 0">hε</span>])
+  <i>-- ✓ goal closed</i>
+
+<b>end</b> Reals
 
 <b>end</b> Nancago.Lang.ComplexAnalysis
 
 <b>end</b>
 </pre>
 
-<sub>**Built from:** [`Calculus`](#decl-calculus "Calculus : Type")<br>**Unfolded by:** [`cexp_eq`](Ch01/S02_PolarForm.md#decl-expi-eq "LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z") · **Results about it:** [`expi_eq`](Ch01/S02_PolarForm.md#decl-expi-eq "LangComplex.expi_eq (θ : ℝ) : expi θ = Complex.exp (↑θ * Complex.I)"), [`cexp_eq`](Ch01/S02_PolarForm.md#decl-expi-eq "LangComplex.cexp_eq (z : ℂ) : cexp z = Complex.exp z")</sub>
+<sub>**Used by:** [`exists_max`](Ch01/S04_LimitsAndCompactSets.md#decl-iscompactset-exists-max "LangComplex.IsCompactSet.exists_max {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {S : Set C} (hS : IsCompactSet S) (hne : S.Nonempty) {f : C → ℝ} (hf : ContinuousOn' (fun z => ↑(f z)) S) : ∃ v ∈ S, ∀ z ∈ S, f z ≤ f v")</sub>
 
 <sub>[↑ contents](#contents)</sub>
 

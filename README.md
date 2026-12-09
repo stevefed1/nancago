@@ -75,9 +75,14 @@ no record in the proof. We recover most of these from the goal states.
   - [§3 Complex Valued Functions](book/Lang/ComplexAnalysis/Ch01/S03_ComplexValuedFunctions.md):
     real and imaginary parts; the power function wraps a sector around the disc; the
     $`n`$-th roots of a complex number and the roots of unity.
-- [What Lang assumes from calculus](book/Lang/ComplexAnalysis/Prerequisites.md): the
-  facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
-  uses, as an interface. Mathlib implements it today; our own calculus could replace it.
+  - [§4 Limits and Compact Sets](book/Lang/ComplexAnalysis/Ch01/S04_LimitsAndCompactSets.md):
+    open and closed sets, limits, Cauchy sequences, Theorems 4.1–4.5, 4.8 and 4.9
+    (compact ⇔ closed and bounded, maxima, uniform continuity, Heine–Borel). Uses no
+    calculus, and from real analysis only the completeness of $`\mathbb R`$.
+- [What Lang assumes from calculus and real analysis](book/Lang/ComplexAnalysis/Prerequisites.md):
+  the facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
+  uses, as an interface (Mathlib implements it today; our own calculus could replace it),
+  and the three forms of the completeness of $`\mathbb R`$ it relies on.
 
 ### Serge Lang, *Algebra* (GTM 211)
 - *Not started.*

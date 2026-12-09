@@ -14,7 +14,8 @@
   a separate Docker volume on the VM's own disk. Keep it that way; if it is ever empty or
   missing, run `lake exe cache get && lake build`.
 - `lake build` builds everything; `lake env lean <file>` checks a single scratch file.
-- Use `exact?`, `apply?`, `simp?` in a scratch file to find Mathlib lemma names. Names
+- Use `exact?`, `apply?`, `simp?` in a scratch file to find Mathlib lemma names.
+  This Mathlib deprecates `push_neg`; write `push Not at h`. Names
   change often, so never trust memory: verify every name you write in prose too.
 - After bumping Mathlib in `lakefile.toml`, run `lake update` then `lake exe cache get`.
 
@@ -89,7 +90,9 @@
   and earlier results of ours. `simp` on ℂ goals usually cites Mathlib's general lemmas
   (e.g. `map_add`), so avoid it there. Mathlib's formulation goes in a separate
   **Mathlib's view** aside as an `example`. Check with
-  `lake env lean scripts/CitedTheorems.lean`, adding a `#cited_theorems … except …` line for
+  `lake env lean scripts/CitedTheorems.lean` (it looks inside Lean's auxiliary proofs too,
+  and also forbids Mathlib's topology/filter theorems: completeness of ℝ enters only via
+  `Reals.*` in `Prerequisites.lean`), adding a `#cited_theorems … except …` line for
   each new chapter namespace (with a comment justifying each exemption).
 - Exercises the author leaves to the reader ("Proof?") get a hint plus a solution
   wrapped in `<details>` (a `/-! <details><summary>Solution</summary> -/` comment before

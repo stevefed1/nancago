@@ -3,7 +3,7 @@ module
 public import Mathlib
 
 /-!
-# What Lang assumes from calculus
+# What Lang assumes from calculus and real analysis
 
 *Complex Analysis* is written for readers who know calculus. From I §2 onwards Lang uses
 the real functions $\cos$, $\sin$ and $e^x$, the number $\pi$, and polar coordinates
@@ -189,6 +189,65 @@ noncomputable instance mathlibCalculus : Calculus where
     refine ⟨Complex.arg ⟨x, y⟩, ?_, ?_⟩
     · rw [hr, Complex.norm_mul_cos_arg]
     · rw [hr, Complex.norm_mul_sin_arg]
+
+/-! ## The real numbers: completeness
+
+From I §4 on, Lang also uses facts about the real numbers that go beyond algebra and
+inequalities. There are exactly three, and each is a form of the **completeness** of
+$\mathbb R$, the property that distinguishes it from $\mathbb Q$:
+
+1. a Cauchy sequence of reals converges (used for complex Cauchy sequences, I §4);
+2. **Bolzano–Weierstrass**: a bounded sequence of reals has a convergent subsequence
+   (used for Theorem 4.1, compact ⇔ closed and bounded);
+3. **least upper bounds**: a nonempty set of reals that is bounded above has a least upper
+   bound (used for Theorem 4.4, a continuous function on a compact set has a maximum).
+
+Unlike calculus, we do not make $\mathbb R$ an interface. "A complete ordered field" is
+categorical: like Lang's axioms for $\mathbb C$ (see the coda of I §1), it describes one
+structure up to isomorphism. So we use Mathlib's `ℝ` directly. But we state the three
+facts here in Lang's own $\varepsilon$–$N$ language, so that the book's proofs cite them by
+name and the **Uses** links show where completeness enters.
+
+Mathlib states these facts with *filters*, its general language for limits
+(`Tendsto u atTop (𝓝 a)`). The proofs below translate; the chapters never see filters. -/
+
+namespace Reals
+
+/-- $x_n \to a$: given $\varepsilon > 0$ there is $N$ with $\lvert x_n - a\rvert < \varepsilon$
+for all $n \ge N$. -/
+def SeqTendsto (x : ℕ → ℝ) (a : ℝ) : Prop := ∀ ε > 0, ∃ N, ∀ n ≥ N, |x n - a| < ε
+
+/-- $(x_n)$ is a Cauchy sequence: given $\varepsilon > 0$ there is $N$ with
+$\lvert x_m - x_n\rvert < \varepsilon$ for all $m, n \ge N$. -/
+def IsCauchy (x : ℕ → ℝ) : Prop := ∀ ε > 0, ∃ N, ∀ m ≥ N, ∀ n ≥ N, |x m - x n| < ε
+
+/-- **Completeness 1.** Real Cauchy sequences converge. -/
+theorem cauchy_tendsto {x : ℕ → ℝ} (hx : IsCauchy x) : ∃ a, SeqTendsto x a := by
+  have hc : CauchySeq x :=
+    Metric.cauchySeq_iff.mpr (by simpa only [IsCauchy, Real.dist_eq] using hx)
+  obtain ⟨a, ha⟩ := cauchySeq_tendsto_of_complete hc
+  exact ⟨a, by simpa only [SeqTendsto, Real.dist_eq] using Metric.tendsto_atTop.mp ha⟩
+
+/-- **Completeness 2 (Bolzano–Weierstrass).** A bounded sequence of reals has a
+convergent subsequence $x_{\varphi(0)}, x_{\varphi(1)}, \dots$, where
+$\varphi(0) < \varphi(1) < \cdots$. -/
+theorem bolzano_weierstrass {x : ℕ → ℝ} {B : ℝ} (hB : ∀ n, |x n| ≤ B) :
+    ∃ a, ∃ φ : ℕ → ℕ, StrictMono φ ∧ SeqTendsto (x ∘ φ) a := by
+  obtain ⟨a, -, φ, hφ, h⟩ := tendsto_subseq_of_bounded (Metric.isBounded_Icc (-B) B)
+    (fun n => Set.mem_Icc.mpr (abs_le.mp (hB n)))
+  exact ⟨a, φ, hφ, by simpa only [SeqTendsto, Real.dist_eq] using Metric.tendsto_atTop.mp h⟩
+
+/-- **Completeness 3 (least upper bounds).** A nonempty set of reals that is bounded above
+has a least upper bound $b$: an upper bound such that elements of the set come within any
+$\varepsilon$ of it. -/
+theorem exists_lub {S : Set ℝ} (hne : S.Nonempty) (hB : ∃ B, ∀ x ∈ S, x ≤ B) :
+    ∃ b, (∀ x ∈ S, x ≤ b) ∧ ∀ ε > 0, ∃ x ∈ S, b - ε < x := by
+  obtain ⟨B, hB⟩ := hB
+  have bdd : BddAbove S := ⟨B, hB⟩
+  refine ⟨sSup S, fun x hx => le_csSup bdd hx, fun ε hε => ?_⟩
+  exact exists_lt_of_lt_csSup hne (by linarith only [hε])
+
+end Reals
 
 end Nancago.Lang.ComplexAnalysis
 
