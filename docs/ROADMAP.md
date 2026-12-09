@@ -4,6 +4,8 @@
 
 - [x] Lake project depending on Mathlib; first chapter file builds.
 - [x] Literate format: `.lean` sources woven to `book/*.md` by `scripts/weave.py`.
+- [x] Goal states extracted from Lean and printed under each tactic line in the book.
+- [x] FAQ ([`book/FAQ.md`](../book/FAQ.md)), grown from reader questions.
 - [x] **Lean primer** ([`book/Primer.md`](../book/Primer.md)): how types, `Prop`,
       typeclasses, coercions, and filters encode ordinary mathematics, written for a
       Haskell programmer.

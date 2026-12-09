@@ -7,6 +7,10 @@ inside `Nancago/Primer.lean`, and every code block was checked by Lean when the 
 was built. Nothing here is pseudocode. (The one excerpt quoted from Mathlib, in §10, is
 verbatim and checked by Mathlib's own build.)
 
+**How to read the code blocks.** The `--` comments directly under each tactic line are
+not written by hand. They are the *goal state* Lean computed at that point, extracted
+when the book was built: what an editor would show beside the proof. §3 explains them.
+
 It assumes you know a typed functional language (Haskell) and some undergraduate
 mathematics, and it aims to answer one question: **what does mathematics look like
 when it is a program?**
@@ -124,11 +128,20 @@ example (p : Prop) (h₁ h₂ : p) : h₁ = h₂ := rfl
 
 **Reading the code.**
 
-* **`rfl`** ("reflexivity") is the proof that `a = a`. Its type is
-  `@rfl : ∀ {α : Sort u} {a : α}, a = a`. In Haskell terms it is `Refl :: a :~: a` from
-  `Data.Type.Equality`.
-* **The curly braces** in that type mark *implicit* arguments, which Lean infers rather
-  than you passing them.
+* **`rfl`** ("reflexivity") is the proof that `a = a`. In Haskell terms it is
+  `Refl :: a :~: a` from `Data.Type.Equality`. Asking Lean for its full type
+  (`#check @rfl`) gives `∀ {α : Sort u} {a : α}, a = a`. Piece by piece:
+  * **`@rfl`** means "`rfl` with its implicit arguments made explicit". You normally
+    write plain `rfl` and Lean fills them in.
+  * **`∀ binders, body`**: the comma ends the binders, exactly as in "for all $`x`$,
+    $`P(x)`$". The same comma appears in `∃ x, …` and `∑ i ∈ s, …`.
+  * **Curly braces** mark *implicit* arguments, which Lean infers from context.
+  * **`Sort u`** is "the type of types, at level `u`". Lean has a hierarchy:
+    `Sort 0` is `Prop` (propositions), `Sort 1` is `Type` (data such as `ℕ`),
+    `Sort 2` is `Type 1` (the type of `Type`), and so on. `Prop : Type` and
+    `Type : Type 1`. The hierarchy exists because `Type : Type` would allow Russell's
+    paradox. `rfl` is stated for every `Sort u`, so it works for equalities between
+    numbers, functions, types, or proofs.
 * **When `rfl` works.** Lean accepts `rfl` as a proof of `a = b` whenever `a` and `b` are
   *definitionally equal*: unfolding definitions and computing turns them into the same
   term. Here the kernel's built-in proof-irrelevance rule makes `h₁` and `h₂`
@@ -152,6 +165,8 @@ one extra freedom is what lets types express mathematics.
 theorem add_zero' : ∀ n : ℕ, n + 0 = n := fun _ => rfl
 
 example : ∃ n : ℕ, n * n = 49 := ⟨7, rfl⟩
+
+example : ∃ n : ℕ, n * n = 49 := Exists.intro 7 rfl
 ```
 
 **Reading the code.**
@@ -163,8 +178,19 @@ example : ∃ n : ℕ, n * n = 49 := ⟨7, rfl⟩
   recursion is stuck, so Lean cannot compute. It needs a proof by induction (Mathlib's
   `zero_add`). The distinction between what holds by computation (*definitional*
   equality) and what needs an argument (*propositional* equality) comes up constantly.
-* **`⟨7, rfl⟩`.** A proof of an `∃` is a pair, so the anonymous constructor builds it
-  again: the witness `7`, and a proof that `7 * 7 = 49`, which holds by computation.
+* **Why `∃` is a pair.** `∃` is not built into Lean. It is an ordinary inductive type
+  with a single constructor:
+
+      inductive Exists {α : Sort u} (p : α → Prop) : Prop
+        | intro (w : α) (h : p w) : Exists p
+
+  To prove `∃ n, n * n = 49` you call `Exists.intro` with a witness `w := 7` and a proof
+  `h : 7 * 7 = 49`. That is the second example. `⟨7, rfl⟩` is the anonymous-constructor
+  shorthand for the same call. The *type* of the second component depends on the
+  *value* of the first, which makes this a **dependent pair**, not a Haskell tuple. The
+  nearest Haskell analogue is an existential type, `data Exists p = forall w. Intro (p w)`,
+  except that here the witness is a value, not a type. `rfl` works as the second
+  component because `7 * 7` computes to `49`.
 
 Induction is structural recursion: a proof of `P (n + 1)` may call the proof of `P n`.
 Here is $`2 \sum_{i=0}^{n} i = n(n+1)`$, written as a recursive function:
@@ -173,8 +199,17 @@ Here is $`2 \sum_{i=0}^{n} i = n(n+1)`$, written as a recursive function:
 theorem gauss : ∀ n : ℕ, 2 * (∑ i ∈ Finset.range (n + 1), i) = n * (n + 1)
   | 0 => rfl
   | k + 1 => by
+    -- k : ℕ
+    -- ⊢ 2 * ∑ i ∈ Finset.range (k + 1 + 1), i = (k + 1) * (k + 1 + 1)
     rw [Finset.sum_range_succ, mul_add, gauss k]  -- `gauss k` is the inductive hypothesis
+    -- after rewriting with `Finset.sum_range_succ`:
+    --   ⊢ 2 * (∑ x ∈ Finset.range (k + 1), x + (k + 1)) = (k + 1) * (k + 1 + 1)
+    -- after rewriting with `mul_add`:
+    --   ⊢ 2 * ∑ x ∈ Finset.range (k + 1), x + 2 * (k + 1) = (k + 1) * (k + 1 + 1)
+    -- after rewriting with `gauss k`:
+    --   ⊢ k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 1 + 1)
     ring
+    -- ✓ goal closed
 ```
 
 **Reading the code.**
@@ -196,22 +231,58 @@ theorem gauss : ∀ n : ℕ, 2 * (∑ i ∈ Finset.range (n + 1), i) = n * (n + 
   recursive Haskell function would. In the `0` case both sides compute to `0`, so `rfl`
   works.
 * **`by`** switches from writing a term to writing a tactic script (§3).
-* **`rw [e₁, e₂, e₃]`** rewrites the goal with each equation in turn:
+* **`rw [e₁, e₂, e₃]`** takes a list of equations: each `eᵢ` is a proof of some
+  `a = b`, and `gauss k` is one too. It rewrites the goal with each equation in turn,
+  as the goal comments show. `rw` does not prove the goal; it *replaces* it with an
+  equivalent one. Given `h : a = b`, a proof of `P[b]` yields a proof of `P[a]`, so
+  proving the new goal proves the old. You are reasoning backwards: "it suffices to
+  show…".
   * `Finset.sum_range_succ` splits off the last term:
     $`\sum_{i<m+1} f(i) = \sum_{i<m} f(i) + f(m)`$.
   * `mul_add` distributes the `2`.
   * `gauss k` replaces $`2\sum_{i \le k} i`$ with $`k(k+1)`$. This is a recursive call, so
     it *is* the inductive hypothesis. Lean checks that the recursion terminates
     (`k < k + 1`).
-* **`ring`** proves the polynomial identity that remains.
+* **`ring`** proves the identity left in the last comment:
+  $`k(k+1) + 2(k+1) = (k+1)(k+2)`$. Both sides expand to $`k^2 + 3k + 2`$. `ring` is a
+  decision procedure for commutative rings: it normalises both sides to a canonical
+  polynomial and compares them. It is not trusted, though. Like every tactic, it *builds
+  a proof term* from the ring axioms, and Lean's small kernel checks that term. A tactic
+  can fail, but it cannot get a false proof past the kernel.
 
 ## 3. Tactics: writing proofs interactively
 
 Writing proof terms by hand gets impractical fast. After `by`, you write a **tactic
-script** instead: a metaprogram that builds the term for you. In an editor
-(VS Code with the Lean 4 extension, or <https://live.lean-lang.org>) you see the current
-**goal state** after each line: the hypotheses you have, and the proposition still to
-prove. Proving is a dialogue with that state.
+script** instead: a metaprogram that builds the term for you.
+
+**The goal state.** At every point of a tactic proof, Lean holds:
+
+* a **context**: the named hypotheses and variables available, written `name : type`;
+* one or more **goals**: what is left to prove, written after `⊢`.
+
+```
+x : ℝ               ← context: named, typed facts
+hsq : x ^ 2 = 4
+hpos : 0 < x
+⊢ x = 2             ← goal
+```
+
+For a Haskell programmer: a tactic block is like a `do` block in a state monad whose
+state is the list of open goals. Each goal carries its context, which every tactic can
+read, like a `Reader` environment. Each tactic transforms the state:
+* `intro` and `have` add to the context;
+* `rw` and `simp` change the goal;
+* `rcases` splits one goal into several;
+* `linarith` and `ring` close goals.
+
+Newlines (or `;`) sequence tactics, as in `do`-notation. `t₁ <;> t₂` runs `t₂` on *every*
+goal that `t₁` produces. The proof is finished when no goals remain.
+
+This mirrors how a mathematician writes. "We must show $`x = 2`$. We know $`x^2 = 4`$
+and $`x > 0`$…" is a goal and a context. The catch is that the state is **invisible in the
+source text**. An editor shows it in a side panel (VS Code with the Lean 4 extension, or
+<https://live.lean-lang.org>), and this book prints it as comments under each tactic.
+Only *new* hypotheses are printed, so each comment shows what that step changed.
 
 The tactics you will meet most often:
 
@@ -223,6 +294,7 @@ The tactics you will meet most often:
 | `rw [h]` | rewrite with an equation `h : a = b` |
 | `simp` | simplify with Mathlib's library of simplification lemmas |
 | `ring`, `linarith`, `nlinarith`, `positivity` | decide algebra and inequality goals |
+| `grind` | general automation (congruence closure, case splits, arithmetic) |
 | `calc` | a chain of `=`/`≤`/`<` steps, as on paper |
 | `have h : P := …` | an intermediate lemma: Lang's "First we show…" |
 | `obtain ⟨x, hx⟩ := h` | unpack an `∃` or `∧` |
@@ -235,23 +307,53 @@ If $`x^2 = 4`$ and $`x > 0`$ then $`x = 2`$.
 
 ```lean
 example (x : ℝ) (hsq : x ^ 2 = 4) (hpos : 0 < x) : x = 2 := by
-  have factored : (x - 2) * (x + 2) = 0 := by ring_nf; linarith
+  -- x : ℝ
+  -- hsq : x ^ 2 = 4
+  -- hpos : 0 < x
+  -- ⊢ x = 2
+  have factored : (x - 2) * (x + 2) = 0 := by ring_nf; linarith only [hsq]
+  -- factored : (x - 2) * (x + 2) = 0
+  -- ⊢ x = 2
   rcases mul_eq_zero.mp factored with h | h
-  · linarith          -- case `x - 2 = 0`
-  · linarith          -- case `x + 2 = 0` contradicts `x > 0`
+  -- case inl
+  -- h : x - 2 = 0
+  -- ⊢ x = 2
+  --
+  -- case inr
+  -- h : x + 2 = 0
+  -- ⊢ x = 2
+  · linarith only [h]          -- x - 2 = 0 gives x = 2
+    -- ✓ goal closed
+  · linarith only [h, hpos]    -- x + 2 = 0 contradicts x > 0
+    -- ✓ goal closed
 ```
 
 **Reading the code.**
 
-* **`have factored : … := by ring_nf; linarith`** proves and names an intermediate fact.
-  `;` runs tactics in sequence. `ring_nf` puts the goal in polynomial normal form
-  ($`x^2 - 4 = 0`$), and `linarith` closes it using `hsq`.
+* **Where do `hsq` and `hpos` get used?** Nothing is passed on a stack. They sit in the
+  context, and tactics such as `linarith` search the *whole* context for useful
+  facts. Normally you would just write `linarith`. Here we write `linarith only […]` so
+  you can see exactly which hypotheses each step needs. `hpos` is needed only in the
+  second case, where $`x = -2`$ contradicts $`x > 0`$.
+* **`have factored : … := by ring_nf; linarith only [hsq]`** proves and names an
+  intermediate fact, which then appears in the context. `;` runs tactics in sequence.
+  `ring_nf` turns the goal into the normal form $`-4 + x^2 = 0`$, and `linarith` closes
+  it using `hsq`.
 * **`mul_eq_zero`** is the lemma `a * b = 0 ↔ a = 0 ∨ b = 0`. **`.mp`** ("modus ponens")
   takes the left-to-right direction of an `↔`, and `.mpr` takes the other. So
   `mul_eq_zero.mp factored : x - 2 = 0 ∨ x + 2 = 0`.
 * **`rcases … with h | h`** splits the `∨` into two goals, each with its own hypothesis
   `h`. This is the `.inl` / `.inr` match from §1, in tactic form.
-* **`·`** focuses on one goal at a time. Indentation is significant, as in Haskell.
+* **`·`** (a middle dot, typed `\.`; an ASCII `.` also works) focuses on the first
+  remaining goal. The tactics under it must close that goal completely. The two bullets
+  handle `case inl` and `case inr` in turn. Do not confuse it with `.inl`: a dot with
+  no space after it, as in `.inl`, is part of a *name*.
+* **If we had factored as $`(x+2)(x-2)`$,** the two cases would swap order: `h : x + 2 = 0`
+  first. With plain `linarith` the proof works unchanged. With the `only […]` lists you
+  would swap the lists.
+* **Automation.** The whole proof is one line, `by nlinarith`: `linarith` extended
+  with products of hypotheses. `grind` *fails* here, because it is weak on nonlinear real
+  arithmetic. Part of learning Lean is learning which tool fits which goal.
 * **`--`** starts a line comment.
 
 ## 4. Typeclasses and the algebraic hierarchy
@@ -301,6 +403,7 @@ casts automatically and displays them as `↑n`. The tactics `push_cast`, `norm_
 example (n : ℕ) (h : 3 ≤ n) : (3 : ℝ) ≤ n := by exact_mod_cast h
 
 example (a b : ℕ) : ((a + b : ℕ) : ℂ) = (a : ℂ) + (b : ℂ) := by push_cast; rfl
+                                                                -- ⊢ ↑a + ↑b = ↑a + ↑b
 ```
 
 **Reading the code.**
@@ -351,8 +454,11 @@ hypothesis. When you translate Lang, check that hypothesis is there.
 
 ```lean
 example : deriv (fun x : ℝ => |x|) 0 = 0 := by
+  -- ⊢ deriv (fun x => |x|) 0 = 0
   apply deriv_zero_of_not_differentiableAt
+  -- ⊢ ¬DifferentiableAt ℝ (fun x => |x|) 0
   exact not_differentiableAt_abs_zero
+  -- ✓ goal closed
 ```
 
 **Reading the code.** `apply` uses the lemma "not differentiable ⇒ `deriv` is `0`" and
@@ -502,23 +608,38 @@ Liouville's theorem constant, hence $`g \equiv 0`$. But $`g(z) = 1/f(z)`$ is nev
 
 ```lean
 theorem fta (f : ℂ[X]) (hf : 0 < f.degree) : ∃ z : ℂ, f.IsRoot z := by
+  -- f : ℂ[X]
+  -- hf : 0 < f.degree
+  -- ⊢ ∃ z, f.IsRoot z
   -- Suppose `f` has no root. (`by_contra!` also pushes the negation inside the `∃`.)
   by_contra! no_root
+  -- no_root : ∀ (z : ℂ), ¬f.IsRoot z
+  -- ⊢ False
   -- Then `g = 1/f` is entire.
   have g_entire : Differentiable ℂ (fun z => (f.eval z)⁻¹) :=
     f.differentiable.inv no_root
+  -- g_entire : Differentiable ℂ fun z => (eval z f)⁻¹
+  -- ⊢ False
   -- `|f(z)| → ∞` as `|z| → ∞` ("cobounded" = complements of bounded sets).
   have f_large : Tendsto (fun z => ‖f.eval z‖) (Bornology.cobounded ℂ) atTop :=
     f.tendsto_norm_atTop hf tendsto_norm_cobounded_atTop
+  -- f_large : Tendsto (fun z => ‖eval z f‖) (Bornology.cobounded ℂ) atTop
+  -- ⊢ False
   -- Hence `g(z) → 0` as `|z| → ∞`.
   have g_small : Tendsto (fun z => (f.eval z)⁻¹) (cocompact ℂ) (𝓝 0) := by
     rw [← Metric.cobounded_eq_cocompact]
+    -- ⊢ Tendsto (fun z => (eval z f)⁻¹) (Bornology.cobounded ℂ) (𝓝 0)
     exact tendsto_inv₀_cobounded.comp (tendsto_norm_atTop_iff_cobounded.mp f_large)
+  -- g_small : Tendsto (fun z => (eval z f)⁻¹) (cocompact ℂ) (𝓝 0)
+  -- ⊢ False
   -- Liouville: an entire function with a limit at ∞ is constant, equal to that limit.
   have g_zero : ∀ z, (f.eval z)⁻¹ = 0 := fun z =>
     g_entire.apply_eq_of_tendsto_cocompact z g_small
+  -- g_zero : ∀ (z : ℂ), (eval z f)⁻¹ = 0
+  -- ⊢ False
   -- But `1/f(0) = 0` forces `f(0) = 0`, contradicting `no_root`.
   exact no_root 0 (by simpa using g_zero 0)
+  -- ✓ goal closed
 ```
 
 **Reading the code.**
@@ -586,4 +707,4 @@ end Nancago.Primer
 ```
 
 ---
-*Source: [`Nancago/Primer.lean`](../Nancago/Primer.lean), checked by Lean.*
+*Source: [`Nancago/Primer.lean`](../Nancago/Primer.lean), checked by Lean. Comments under tactic lines show the goal state Lean computed there.*

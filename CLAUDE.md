@@ -26,6 +26,14 @@
   other characters (`"$A$"`, `($B$)`). In **hand-written** `.md` files, write ``$`x`$``
   directly. Keep each inline math expression on one line (the weaver won't convert one
   that wraps). Inside tables, write $|z|$ as `\lvert z\rvert`, because a bare `|` breaks the table.
+- The weaver also inserts **goal states** under tactic lines. It gets them by running
+  `lake env lean --run scripts/GoalStates.lean <file>` (about 40 s per file) and caches
+  them in `.lake/nancago/goals/`, keyed on the file's contents and `lake-manifest.json`.
+  Never hand-write `-- ⊢ …` comments; let the weaver produce them. The display rules are
+  in `annotations()` in `weave.py`.
+- Proofs meant for reading should make dependencies visible where it helps, e.g.
+  `linarith only [h₁, h₂]`. To demonstrate that something *fails*, use
+  `fail_if_success tac`, which Lean checks.
 - Links between chapters point at the woven `.md` files, relative to `book/`.
 - When adding a chapter, import it in `Nancago.lean` and link it from the README's "The book".
 

@@ -28,12 +28,20 @@ prose and mathematics in comments, interleaved with code that Lean checks. The s
 which GitHub displays with typeset math. **The pages under `book/` are the readable
 edition. The `.lean` files are the source, and they are what Lean verifies.**
 
+Tactic proofs are hard to read without seeing the *goal state*, meaning what is known and
+what remains to be proved at each step. An editor shows it in a side panel. The book
+prints it instead, as comments under each tactic line. Those comments are extracted from
+Lean when the book is built (`scripts/GoalStates.lean`), so they cannot drift from the
+code.
+
 ## The book
 
 ### Start here
 - [**A Lean primer for mathematicians who know Haskell**](book/Primer.md): propositions
   as types, tactics, typeclasses, coercions, junk values, filters, and a line-by-line
   reading of Mathlib's proof of the Fundamental Theorem of Algebra.
+- [**Questions and answers**](book/FAQ.md): syntax and concepts that trip up newcomers,
+  answered with checked examples.
 
 ### Serge Lang, *Complex Analysis* (GTM 103, 4th ed.)
 - **Chapter I. Complex Numbers and Functions**

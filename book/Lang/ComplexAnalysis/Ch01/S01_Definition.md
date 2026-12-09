@@ -47,9 +47,22 @@ real and imaginary parts; `simp` computes those parts, and `ring` finishes.
 ```lean
 theorem mul_def (a b a' b' : ℝ) :
     (⟨a, b⟩ : ℂ) * ⟨a', b'⟩ = ⟨a * a' - b * b', a * b' + a' * b⟩ := by
+  -- a b a' b' : ℝ
+  -- ⊢ { re := a, im := b } * { re := a', im := b' } =
+  --     { re := a * a' - b * b', im := a * b' + a' * b }
   apply Complex.ext
+  -- case a
+  -- ⊢ ({ re := a, im := b } * { re := a', im := b' }).re =
+  --     { re := a * a' - b * b', im := a * b' + a' * b }.re
+  --
+  -- case a
+  -- ⊢ ({ re := a, im := b } * { re := a', im := b' }).im =
+  --     { re := a * a' - b * b', im := a * b' + a' * b }.im
   all_goals simp
+  -- case a
+  -- ⊢ b * a' = a' * b
   ring
+  -- ✓ goal closed
 ```
 
 $`i^2 = -1`$.
@@ -71,7 +84,14 @@ coercion of `normSq z : ℝ` into `ℂ`.
 
 ```lean
 example (z : ℂ) : z * conj z = (‖z‖ ^ 2 : ℝ) := by
+  -- z : ℂ
+  -- ⊢ z * (starRingEnd ℂ) z = ↑(‖z‖ ^ 2)
   rw [mul_conj, normSq_eq_norm_sq]
+  -- after rewriting with `mul_conj`:
+  --   ⊢ ↑(normSq z) = ↑(‖z‖ ^ 2)
+  -- after rewriting with `normSq_eq_norm_sq`:
+  --   ⊢ ↑(‖z‖ ^ 2) = ↑(‖z‖ ^ 2)
+  -- ✓ goal closed (`rw` finishes by trying `rfl`)
 ```
 
 The key identity behind the triangle inequality:
@@ -87,8 +107,14 @@ identity over $`\mathbb R`$, which `ring` proves.
 ```lean
 theorem normSq_add' (z w : ℂ) :
     normSq (z + w) = normSq z + 2 * (z * conj w).re + normSq w := by
+  -- z w : ℂ
+  -- ⊢ normSq (z + w) = normSq z + 2 * (z * (starRingEnd ℂ) w).re + normSq w
   simp only [normSq_apply, add_re, add_im, mul_re, conj_re, conj_im]
+  -- ⊢ (z.re + w.re) * (z.re + w.re) + (z.im + w.im) * (z.im + w.im) =
+  --     z.re * z.re + z.im * z.im + 2 * (z.re * w.re - z.im * -w.im) +
+  --       (w.re * w.re + w.im * w.im)
   ring
+  -- ✓ goal closed
 ```
 
 $`\operatorname{Re} z \le \lvert z\rvert`$.
@@ -108,13 +134,28 @@ proved the way Lang does it rather than by citing Mathlib's `norm_add_le`.
 
 ```lean
 theorem triangle (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := by
+  -- z w : ℂ
+  -- ⊢ ‖z + w‖ ≤ ‖z‖ + ‖w‖
   have step2 : (z * conj w).re ≤ ‖z‖ * ‖w‖ := by
     calc (z * conj w).re ≤ ‖z * conj w‖ := re_le_norm' _
       _ = ‖z‖ * ‖w‖ := by rw [Complex.norm_mul, Complex.norm_conj]
+  -- step2 : (z * (starRingEnd ℂ) w).re ≤ ‖z‖ * ‖w‖
+  -- ⊢ ‖z + w‖ ≤ ‖z‖ + ‖w‖
   have step3 : ‖z + w‖ ^ 2 ≤ (‖z‖ + ‖w‖) ^ 2 := by
     rw [← normSq_eq_norm_sq, normSq_add', normSq_eq_norm_sq, normSq_eq_norm_sq]
+    -- after rewriting with `← normSq_eq_norm_sq`:
+    --   ⊢ normSq (z + w) ≤ (‖z‖ + ‖w‖) ^ 2
+    -- after rewriting with `normSq_add'`:
+    --   ⊢ normSq z + 2 * (z * (starRingEnd ℂ) w).re + normSq w ≤ (‖z‖ + ‖w‖) ^ 2
+    -- after rewriting with `normSq_eq_norm_sq`:
+    --   ⊢ ‖z‖ ^ 2 + 2 * (z * (starRingEnd ℂ) w).re + normSq w ≤ (‖z‖ + ‖w‖) ^ 2
+    -- after rewriting with `normSq_eq_norm_sq`:
+    --   ⊢ ‖z‖ ^ 2 + 2 * (z * (starRingEnd ℂ) w).re + ‖w‖ ^ 2 ≤ (‖z‖ + ‖w‖) ^ 2
     nlinarith
+  -- step3 : ‖z + w‖ ^ 2 ≤ (‖z‖ + ‖w‖) ^ 2
+  -- ⊢ ‖z + w‖ ≤ ‖z‖ + ‖w‖
   exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp step3
+  -- ✓ goal closed
 ```
 
 ## A preview of where we are heading
@@ -143,4 +184,4 @@ end Nancago.Lang.ComplexAnalysis.Ch01
 ```
 
 ---
-*Source: [`Nancago/Lang/ComplexAnalysis/Ch01/S01_Definition.lean`](../../../../Nancago/Lang/ComplexAnalysis/Ch01/S01_Definition.lean), checked by Lean.*
+*Source: [`Nancago/Lang/ComplexAnalysis/Ch01/S01_Definition.lean`](../../../../Nancago/Lang/ComplexAnalysis/Ch01/S01_Definition.lean), checked by Lean. Comments under tactic lines show the goal state Lean computed there.*
