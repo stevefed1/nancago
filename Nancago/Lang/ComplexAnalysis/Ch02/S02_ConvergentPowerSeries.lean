@@ -177,8 +177,8 @@ theorem SumsTo.add {α β : ℕ → C} {A B : C} (hA : SumsTo α A) (hB : SumsTo
   rw [h]
   exact SeqLim.add hA hB
 
-/-- A convergent sequence is bounded: beyond some $N$, $\lvert z_n\rvert < \lvert w\rvert
-+ 1$, and before $N$ there are finitely many terms. -/
+/-- A convergent sequence is bounded: beyond some $N$,
+$\lvert z_n\rvert < \lvert w\rvert + 1$, and before $N$ there are finitely many terms. -/
 theorem seqLim_bounded {z : ℕ → C} {w : C} (h : SeqLim z w) : ∃ B, ∀ n, cabs (z n) ≤ B := by
   obtain ⟨N, hN⟩ := h 1 one_pos
   refine ⟨cabs w + 1 + ∑ k ∈ range N, cabs (z k), fun n => ?_⟩
@@ -290,14 +290,14 @@ in this section; we state and prove them where they are first needed (§3). -/
 inequality $\lVert f\rVert_S \le c$, so this is the notion we define. -/
 def SupLe (S : Set C) (f : C → C) (c : ℝ) : Prop := ∀ z ∈ S, cabs (f z) ≤ c
 
-/-- **The sup norm is a norm**, first part: $\lVert f + g\rVert \le \lVert f\rVert +
-\lVert g\rVert$ (p. 50). -/
+/-- **The sup norm is a norm**, first part:
+$\lVert f + g\rVert \le \lVert f\rVert + \lVert g\rVert$ (p. 50). -/
 theorem SupLe.add {S : Set C} {f g : C → C} {a b : ℝ} (hf : SupLe S f a) (hg : SupLe S g b) :
     SupLe S (fun z => f z + g z) (a + b) := fun z hz =>
   (triangle _ _).trans (add_le_add (hf z hz) (hg z hz))
 
-/-- **The sup norm is a norm**, second part: $\lVert cf\rVert = \lvert c\rvert\lVert
-f\rVert$. -/
+/-- **The sup norm is a norm**, second part:
+$\lVert cf\rVert = \lvert c\rvert\lVert f\rVert$. -/
 theorem SupLe.const_mul {S : Set C} {f : C → C} {a : ℝ} (hf : SupLe S f a) (c : C) :
     SupLe S (fun z => c * f z) (cabs c * a) := fun z hz => by
   rw [cabs_mul]
@@ -393,8 +393,9 @@ def SeriesUnifConv (F : ℕ → C → C) (f : C → C) (S : Set C) : Prop :=
 convergent, and let $\{f_n\}$ be functions on $S$ with $\lVert f_n\rVert \le c_n$. Then
 $\sum f_n$ converges uniformly and absolutely on $S$.
 
-For $m \le n$, $\lVert s_n - s_m\rVert \le \sum_{k=m}^{n-1} \lVert f_k\rVert \le
-\sum_{k=m}^{n-1} c_k$, which is small for $m$ large: the partial sums are Cauchy for the
+For $m \le n$,
+$\lVert s_n - s_m\rVert \le \sum_{k=m}^{n-1} \lVert f_k\rVert \le \sum_{k=m}^{n-1} c_k$, which is
+small for $m$ large: the partial sums are Cauchy for the
 sup norm, so converge uniformly (Theorem 2.1). At each $z$, $\lvert f_n(z)\rvert \le c_n$,
 so the convergence is absolute (the usual test). -/
 theorem comparison_test {F : ℕ → C → C} {S : Set C} {c : ℕ → ℝ} (hc : ∀ n, 0 ≤ c n)
@@ -419,8 +420,8 @@ theorem comparison_test {F : ℕ → C → C} {S : Set C} {c : ℕ → ℝ} (hc 
 uniformly to $f$. Then $f$ is continuous.
 
 Let $\alpha \in S$. Choose $n$ with $\lVert f - f_n\rVert < \varepsilon$, then, by the
-continuity of $f_n$ at $\alpha$, a $\delta$ with $\lvert f_n(z) - f_n(\alpha)\rvert <
-\varepsilon$ for $\lvert z - \alpha\rvert < \delta$. Then
+continuity of $f_n$ at $\alpha$, a $\delta$ with
+$\lvert f_n(z) - f_n(\alpha)\rvert < \varepsilon$ for $\lvert z - \alpha\rvert < \delta$. Then
 $$\lvert f(z) - f(\alpha)\rvert \le \lvert f(z) - f_n(z)\rvert + \lvert f_n(z) -
 f_n(\alpha)\rvert + \lvert f_n(\alpha) - f(\alpha)\rvert < 3\varepsilon.$$ -/
 theorem UnifConv.continuousOn {F : ℕ → C → C} {f : C → C} {S : Set C} (h : UnifConv F f S)
@@ -1126,8 +1127,8 @@ theorem UnboundedAbove.frequently {t : ℕ → ℝ} (h : UnboundedAbove t) (B : 
 /-! "The case when $t = 0$ or $\infty$ will be left to the reader. The above arguments
 apply, even with some simplifications." If $t = 0$ the series converges absolutely for
 every $z$, and if the sequence $\lvert a_n\rvert^{1/n}$ is unbounded it converges
-absolutely only at $z = 0$. *Hint:* for a given $z \ne 0$, take $q$ with $q\lvert
-z\rvert < 1$, resp. $q = 1/\lvert z\rvert$, in the two lemmas above.
+absolutely only at $z = 0$. *Hint:* for a given $z \ne 0$, take $q$ with
+$q\lvert z\rvert < 1$, resp. $q = 1/\lvert z\rvert$, in the two lemmas above.
 
 <details><summary>Solution</summary> -/
 
@@ -1288,8 +1289,8 @@ theorem eventually_half_le_root_stirlingU : ∃ N, ∀ n ≥ N, 1 / 2 ≤ root n
   obtain ⟨N, hN⟩ := stirling'.2 (1 / 2) (by norm_num)
   exact ⟨N, fun n hn => by linarith only [(abs_lt.mp (hN n hn)).1]⟩
 
-/-- **Example: $\sum n!\,z^n$ has radius of convergence $0$** (p. 57): $n! \equiv
-n^ne^{-n}$, and $(n!)^{1/n} = (n/e)\,u_n^{1/n} \ge n/(2e)$ is unbounded. -/
+/-- **Example: $\sum n!\,z^n$ has radius of convergence $0$** (p. 57):
+$n! \equiv n^ne^{-n}$, and $(n!)^{1/n} = (n/e)\,u_n^{1/n} \ge n/(2e)$ is unbounded. -/
 theorem radius_factorial : HasRadius (fun n => ((n ! : ℝ) : C)) 0 := by
   apply radius_zero_of_unbounded
   intro B
@@ -1477,8 +1478,9 @@ for any complex number $\alpha$. -/
 noncomputable def binom (α : C) (n : ℕ) : C :=
   (∏ k ∈ range n, (α - ((k : ℝ) : C))) * (((n ! : ℝ)⁻¹ : ℝ) : C)
 
-/-- $\lvert\binom{\alpha}{n}\rvert = \lvert\alpha\rvert\,\lvert\alpha - 1\rvert \cdots
-\lvert\alpha - n + 1\rvert / n!$. -/
+/-- The absolute value of a binomial coefficient:
+$$\lvert\tbinom{\alpha}{n}\rvert = \lvert\alpha\rvert\,\lvert\alpha - 1\rvert \cdots
+\lvert\alpha - n + 1\rvert / n!.$$ -/
 theorem cabs_binom (α : C) (n : ℕ) :
     cabs (binom α n) = (∏ k ∈ range n, cabs (α - ((k : ℝ) : C))) / n ! := by
   rw [binom, cabs_mul, cabs_prod_range, cabs_ofReal_of_nonneg (by positivity), div_eq_mul_inv]

@@ -17,7 +17,7 @@
 <span class="tools"></span>
 </header>
 <div class="layout">
-<nav class="side" aria-label="Contents of the site"><ul><li><a href="Primer.html">A Lean primer for mathematicians who know Haskell</a></li><li><a href="FAQ.html">Questions and answers</a></li><li class="dir"><span>Lang</span><ul><li class="dir"><span>Complex Analysis</span><ul><li><a href="Lang/ComplexAnalysis/Prerequisites.html">What Lang assumes from calculus and real analysis</a></li><li class="dir"><span>Chapter 1</span><ul><li><a href="Lang/ComplexAnalysis/Ch01/Map.html">Map of the chapter</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S01_Definition.html">§1 Definition</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S02_PolarForm.html">§2 Polar Form</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S03_ComplexValuedFunctions.html">§3 Complex Valued Functions</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S04_LimitsAndCompactSets.html">§4 Limits and Compact Sets</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.html">§5 Complex Differentiability</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.html">§6 The Cauchy–Riemann Equations</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S07_AnglesUnderHolomorphicMaps.html">§7 Angles under Holomorphic Maps</a></li></ul></li><li class="dir"><span>Chapter 2</span><ul><li><a href="Lang/ComplexAnalysis/Ch02/Map.html">Map of the chapter</a></li><li><a href="Lang/ComplexAnalysis/Ch02/S01_FormalPowerSeries.html">§1 Formal Power Series</a></li><li><a href="Lang/ComplexAnalysis/Ch02/S02_ConvergentPowerSeries.html">§2 Convergent Power Series</a></li></ul></li></ul></li></ul></li></ul></nav>
+<nav class="side" aria-label="Contents of the site"><ul><li><a href="Primer.html">A Lean primer for mathematicians who know Haskell</a></li><li><a href="FAQ.html">Questions and answers</a></li><li class="dir"><span>Lang</span><ul><li class="dir"><span>Complex Analysis</span><ul><li><a href="Lang/ComplexAnalysis/Prerequisites.html">What Lang assumes from calculus and real analysis</a></li><li class="dir"><span>Chapter 1</span><ul><li><a href="Lang/ComplexAnalysis/Ch01/Map.html">Map of the chapter</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S01_Definition.html">§1 Definition</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S02_PolarForm.html">§2 Polar Form</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S03_ComplexValuedFunctions.html">§3 Complex Valued Functions</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S04_LimitsAndCompactSets.html">§4 Limits and Compact Sets</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.html">§5 Complex Differentiability</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.html">§6 The Cauchy–Riemann Equations</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S07_AnglesUnderHolomorphicMaps.html">§7 Angles under Holomorphic Maps</a></li></ul></li><li class="dir"><span>Chapter 2</span><ul><li><a href="Lang/ComplexAnalysis/Ch02/Map.html">Map of the chapter</a></li><li><a href="Lang/ComplexAnalysis/Ch02/S01_FormalPowerSeries.html">§1 Formal Power Series</a></li><li><a href="Lang/ComplexAnalysis/Ch02/S02_ConvergentPowerSeries.html">§2 Convergent Power Series</a></li><li><a href="Lang/ComplexAnalysis/Ch02/S03_FormalAndConvergent.html">§3 Relations Between Formal and Convergent Series</a></li></ul></li></ul></li></ul></li></ul></nav>
 <main>
 <h1>Nancago</h1>
 <p><em>A neo-Bourbaki approach to formalizing mathematics with Lean and automated theorem proving.</em></p>
@@ -163,12 +163,19 @@ series on discs (Theorem 2.4), <span class="math">e^z</span>, <span class="math"
 the radius of convergence (Theorem 2.5), the lim sup and
 <span class="math">1/r = \limsup \lvert a_n\rvert^{1/n}</span> (Theorem 2.6, Corollaries 2.7–2.8); three
 examples from Stirling's formula, the ratio test and the binomial series.</li>
+<li><a href="Lang/ComplexAnalysis/Ch02/S03_FormalAndConvergent.html">§3 Relations Between Formal and Convergent Series</a>:
+sums and products of convergent series converge to the sums and products of the
+values (Theorem 3.1, through Cauchy products); a convergent series is determined by its
+values near <span class="math">0</span> (Theorem 3.2); hence <span class="math">\exp(iz) = \cos z + i\sin z</span>,
+<span class="math">e^{z+w} = e^ze^w</span>, Chapter I's <span class="math">e^z</span> is the exponential series, and
+<span class="math">\sin^2 z + \cos^2 z = 1</span>; inverses (Theorem 3.3) and compositions (Theorem 3.4)
+of convergent series converge, by Lang's dominating series.</li>
 </ul>
 </li>
 <li><a href="Lang/ComplexAnalysis/Prerequisites.html">What Lang assumes from calculus and real analysis</a>:
 the facts about <span class="math">\cos</span>, <span class="math">\sin</span>, <span class="math">e^x</span>, <span class="math">\pi</span> and polar coordinates that the book
-uses (up to Stirling's formula, in II §2), as an interface (Mathlib implements it today;
-our own calculus could replace it),
+uses (up to Stirling's formula and Taylor series, in II §2–3), as an interface (Mathlib
+implements it today; our own calculus could replace it),
 and the facts about <span class="math">\mathbb R</span> it relies on: three forms of completeness and the
 mean value theorem.</li>
 </ul>

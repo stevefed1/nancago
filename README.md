@@ -121,10 +121,17 @@ no record in the proof. We recover most of these from the goal states.
     the radius of convergence (Theorem 2.5), the lim sup and
     $`1/r = \limsup \lvert a_n\rvert^{1/n}`$ (Theorem 2.6, Corollaries 2.7–2.8); three
     examples from Stirling's formula, the ratio test and the binomial series.
+  - [§3 Relations Between Formal and Convergent Series](site/Lang/ComplexAnalysis/Ch02/S03_FormalAndConvergent.html):
+    sums and products of convergent series converge to the sums and products of the
+    values (Theorem 3.1, through Cauchy products); a convergent series is determined by its
+    values near $`0`$ (Theorem 3.2); hence $`\exp(iz) = \cos z + i\sin z`$,
+    $`e^{z+w} = e^ze^w`$, Chapter I's $`e^z`$ is the exponential series, and
+    $`\sin^2 z + \cos^2 z = 1`$; inverses (Theorem 3.3) and compositions (Theorem 3.4)
+    of convergent series converge, by Lang's dominating series.
 - [What Lang assumes from calculus and real analysis](site/Lang/ComplexAnalysis/Prerequisites.html):
   the facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
-  uses (up to Stirling's formula, in II §2), as an interface (Mathlib implements it today;
-  our own calculus could replace it),
+  uses (up to Stirling's formula and Taylor series, in II §2–3), as an interface (Mathlib
+  implements it today; our own calculus could replace it),
   and the facts about $`\mathbb R`$ it relies on: three forms of completeness and the
   mean value theorem.
 

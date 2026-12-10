@@ -145,6 +145,9 @@ them one file.
   provide exactly the facts listed there (no `cos (-x) = cos x`, for instance). Derive what
   else you need from them, or add a field with a note saying where Lang uses it.
 - `(fun h => …) h` may need `dsimp only` before `rw` can see through it.
+- `open scoped Nat` (for `n !`) also makes `φ` notation (Euler's totient): don't name
+  variables `φ`. Dot notation `h.foo` looks in the namespace of `h`'s type, so a lemma
+  about Chapter I's `SeqLim` declared in `Ch02` must be called by its full name.
 
 ## Design decisions (each explained where it is made)
 - Axiomatic definitions are interfaces plus a model (`LangComplex`, §1; `Calculus`,

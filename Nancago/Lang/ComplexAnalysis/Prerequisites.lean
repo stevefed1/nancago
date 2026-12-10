@@ -27,6 +27,7 @@ assume it. The list grows as we read further into the book.
 | $e^x$ ($x$ real) | `exp x` | the real exponential |
 | $\pi$ | `pi` | half the period of $\cos$ and $\sin$ |
 | $n! = n^ne^{-n}u_n$, $u_n^{1/n} \to 1$ | `stirling` | Stirling's formula, weak form (II §2) |
+| $e^x = \sum x^k/k!$, and likewise $\cos x$, $\sin x$ | `exp_taylor`, … | Taylor series (II §3) |
 
 Interfaces must be pinned down carefully. For instance, $\pi > 0$ does not follow from
 the other facts: replacing $\sin$ by $-\sin$ and $\pi$ by $-\pi$ satisfies all of them.
@@ -71,6 +72,16 @@ class Calculus where
   -- Stirling's formula, weak form (II §2, p. 56): n! = nⁿ e⁻ⁿ uₙ with uₙ^(1/n) → 1
   stirling : ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N,
     |((Nat.factorial n : ℝ) / (n ^ n * exp (-n))) ^ ((n : ℝ)⁻¹) - 1| < ε
+  -- the Taylor series of e^x, cos x, sin x converge to them (II §3: so e^z, cos z, sin z
+  -- agree with the power series of II §2), with coefficients 1/k!, ±1/k! or 0
+  exp_taylor : ∀ x : ℝ, ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N,
+    |∑ k ∈ Finset.range n, ((Nat.factorial k : ℝ))⁻¹ * x ^ k - exp x| < ε
+  cos_taylor : ∀ x : ℝ, ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N,
+    |∑ k ∈ Finset.range n, (if Even k then (-1) ^ (k / 2) * ((Nat.factorial k : ℝ))⁻¹
+      else 0) * x ^ k - cos x| < ε
+  sin_taylor : ∀ x : ℝ, ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N,
+    |∑ k ∈ Finset.range n, (if Even k then 0
+      else (-1) ^ (k / 2) * ((Nat.factorial k : ℝ))⁻¹) * x ^ k - sin x| < ε
   -- polar coordinates: every point (x, y) is (r cos θ, r sin θ) for some angle θ,
   -- where r = √(x² + y²)
   polar : ∀ x y : ℝ, ∃ θ, x = √(x ^ 2 + y ^ 2) * cos θ ∧ y = √(x ^ 2 + y ^ 2) * sin θ
@@ -173,11 +184,13 @@ end Calculus
 
 Mathlib defines $\cos$, $\sin$ and $\exp$ by power series and $\pi$ as twice the first
 positive zero of $\cos$, and proves every fact above. The weak form of Stirling's formula
-follows from Mathlib's Stirling formula. For polar coordinates we take
+follows from Mathlib's Stirling formula, and the Taylor series from Mathlib's series for
+$\exp$, $\cos$ and $\sin$. For polar coordinates we take
 $\theta$ to be Mathlib's argument of the complex number $x + iy$. -/
 
-/-- Bounds for $n!$, from Mathlib's Stirling formula: $e\,n^n \le n!\,e^n \le e\,n\cdot
-n^n$ for $n \ge 1$. (These are what Lang's Riemann sums give, p. 56.) -/
+/-- Bounds for $n!$, from Mathlib's Stirling formula:
+$e\,n^n \le n!\,e^n \le e\,n\cdot n^n$ for $n \ge 1$. (These are what Lang's Riemann
+sums give, p. 56.) -/
 theorem factorial_bounds (n : ℕ) (hn : 1 ≤ n) :
     Real.exp 1 * (n : ℝ) ^ n ≤ n.factorial * Real.exp 1 ^ n ∧
       (n.factorial : ℝ) * Real.exp 1 ^ n ≤ Real.exp 1 * n * n ^ n := by
@@ -258,6 +271,51 @@ theorem stirling_weak (ε : ℝ) (hε : 0 < ε) : ∃ N : ℕ, ∀ n ≥ N,
   obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hv ε hε
   exact ⟨N, fun n hn => by simpa only [Real.dist_eq] using hN n hn⟩
 
+/-- The partial sums of a series with sum $a$ (in Mathlib's sense) tend to $a$. -/
+theorem taylor_of_hasSum {f : ℕ → ℝ} {a : ℝ} (h : HasSum f a) (ε : ℝ) (hε : 0 < ε) :
+    ∃ N : ℕ, ∀ n ≥ N, |∑ k ∈ Finset.range n, f k - a| < ε := by
+  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp h.tendsto_sum_nat ε hε
+  exact ⟨N, fun n hn => by simpa only [Real.dist_eq] using hN n hn⟩
+
+/-- The exponential series, from Mathlib's definition of $\exp$. -/
+theorem exp_hasSum (x : ℝ) :
+    HasSum (fun k => ((Nat.factorial k : ℝ))⁻¹ * x ^ k) (Real.exp x) := by
+  rw [Real.exp_eq_exp_ℝ]
+  convert NormedSpace.expSeries_div_hasSum_exp x using 1
+  funext k
+  rw [div_eq_inv_mul]
+
+/-- The cosine series with all powers $x^k$ (zero coefficients at odd $k$), from Mathlib's
+series over even powers. -/
+theorem cos_hasSum (x : ℝ) : HasSum (fun k => (if Even k then (-1) ^ (k / 2) *
+    ((Nat.factorial k : ℝ))⁻¹ else 0) * x ^ k) (Real.cos x) := by
+  have hinj : Function.Injective (fun k : ℕ => 2 * k) := fun a b h => by simpa using h
+  rw [← hinj.hasSum_iff]
+  · convert Real.hasSum_cos x using 1
+    funext k
+    simp only [Function.comp, even_two_mul, ↓reduceIte, Nat.mul_div_cancel_left k two_pos]
+    rw [div_eq_mul_inv]; ring
+  · rintro n hn
+    have : ¬ Even n := fun ⟨k, hk⟩ => hn ⟨k, by simp only; omega⟩
+    simp only [this, ↓reduceIte, zero_mul]
+
+/-- The sine series with all powers $x^k$ (zero coefficients at even $k$). -/
+theorem sin_hasSum (x : ℝ) : HasSum (fun k => (if Even k then 0 else (-1) ^ (k / 2) *
+    ((Nat.factorial k : ℝ))⁻¹) * x ^ k) (Real.sin x) := by
+  have hinj : Function.Injective (fun k : ℕ => 2 * k + 1) := fun a b h => by simp at h; omega
+  rw [← hinj.hasSum_iff]
+  · convert Real.hasSum_sin x using 1
+    funext k
+    have hodd : ¬ Even (2 * k + 1) := by simp [parity_simps]
+    simp only [Function.comp, hodd, ↓reduceIte, show (2 * k + 1) / 2 = k by omega]
+    rw [div_eq_mul_inv]; ring
+  · rintro n hn
+    have : Even n := by
+      rcases Nat.even_or_odd n with h | ⟨k, hk⟩
+      · exact h
+      · exact absurd ⟨k, by simp only; omega⟩ hn
+    simp only [this, ↓reduceIte, zero_mul]
+
 /-- Mathlib's real analysis implements the interface. -/
 noncomputable instance mathlibCalculus : Calculus where
   cos := Real.cos
@@ -276,6 +334,9 @@ noncomputable instance mathlibCalculus : Calculus where
   exp_add := Real.exp_add
   exp_pos := Real.exp_pos
   stirling := stirling_weak
+  exp_taylor x := taylor_of_hasSum (exp_hasSum x)
+  cos_taylor x := taylor_of_hasSum (cos_hasSum x)
+  sin_taylor x := taylor_of_hasSum (sin_hasSum x)
   polar x y := by
     have hr : √(x ^ 2 + y ^ 2) = ‖(⟨x, y⟩ : ℂ)‖ := by
       rw [Complex.norm_def, Complex.normSq_mk]
