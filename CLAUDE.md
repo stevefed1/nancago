@@ -90,7 +90,8 @@ them one file.
   plus a short `, qualifier` before a colon, becomes the label; "Theorem N.M" labels are
   shaded). So **give every result Lang numbers or names a bold lead**, and leave helper
   lemmas without one: they are folded into the results that call them. Interfaces
-  (structures with fields, like `LangComplex` and `Calculus`) and instances are left out.
+  (classes with fields, like `LangComplex` and `Calculus`), instances and notations are
+  left out.
   Graphviz lays out each band separately (`scripts/graph.mjs`); the weaver stacks them
   and draws the calls between bands itself, since Graphviz would route those around the
   bands and make the map very wide. "Shortcuts" (calls that a longer chain also makes)

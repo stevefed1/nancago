@@ -17,7 +17,7 @@
 <span class="tools"></span>
 </header>
 <div class="layout">
-<nav class="side" aria-label="Contents of the site"><ul><li><a href="Primer.html">A Lean primer for mathematicians who know Haskell</a></li><li><a href="FAQ.html">Questions and answers</a></li><li class="dir"><span>Lang</span><ul><li class="dir"><span>Complex Analysis</span><ul><li><a href="Lang/ComplexAnalysis/Prerequisites.html">What Lang assumes from calculus and real analysis</a></li><li class="dir"><span>Chapter 1</span><ul><li><a href="Lang/ComplexAnalysis/Ch01/Map.html">Map of the chapter</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S01_Definition.html">§1 Definition</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S02_PolarForm.html">§2 Polar Form</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S03_ComplexValuedFunctions.html">§3 Complex Valued Functions</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S04_LimitsAndCompactSets.html">§4 Limits and Compact Sets</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.html">§5 Complex Differentiability</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.html">§6 The Cauchy–Riemann Equations</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S07_AnglesUnderHolomorphicMaps.html">§7 Angles under Holomorphic Maps</a></li></ul></li></ul></li></ul></li></ul></nav>
+<nav class="side" aria-label="Contents of the site"><ul><li><a href="Primer.html">A Lean primer for mathematicians who know Haskell</a></li><li><a href="FAQ.html">Questions and answers</a></li><li class="dir"><span>Lang</span><ul><li class="dir"><span>Complex Analysis</span><ul><li><a href="Lang/ComplexAnalysis/Prerequisites.html">What Lang assumes from calculus and real analysis</a></li><li class="dir"><span>Chapter 1</span><ul><li><a href="Lang/ComplexAnalysis/Ch01/Map.html">Map of the chapter</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S01_Definition.html">§1 Definition</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S02_PolarForm.html">§2 Polar Form</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S03_ComplexValuedFunctions.html">§3 Complex Valued Functions</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S04_LimitsAndCompactSets.html">§4 Limits and Compact Sets</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.html">§5 Complex Differentiability</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.html">§6 The Cauchy–Riemann Equations</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S07_AnglesUnderHolomorphicMaps.html">§7 Angles under Holomorphic Maps</a></li></ul></li><li class="dir"><span>Chapter 2</span><ul><li><a href="Lang/ComplexAnalysis/Ch02/Map.html">Map of the chapter</a></li><li><a href="Lang/ComplexAnalysis/Ch02/S01_FormalPowerSeries.html">§1 Formal Power Series</a></li></ul></li></ul></li></ul></li></ul></nav>
 <main>
 <h1>Nancago</h1>
 <p><em>A neo-Bourbaki approach to formalizing mathematics with Lean and automated theorem proving.</em></p>
@@ -146,6 +146,17 @@ curves and the chain rule along them, the cosine and sine of an angle from the s
 product (checked against polar form), Theorem 7.1 (holomorphic maps with
 <span class="math">f'(z_0) \ne 0</span> preserve angles), conjugation reverses them, and <span class="math">z \mapsto z^2</span>:
 conformal but not invertible.</li>
+</ul>
+</li>
+<li><strong>Chapter II. Power Series</strong>
+<ul>
+<li><a href="Lang/ComplexAnalysis/Ch02/Map.html">Map of the chapter</a></li>
+<li><a href="Lang/ComplexAnalysis/Ch02/S01_FormalPowerSeries.html">§1 Formal Power Series</a>:
+power series as sequences of coefficients, over any commutative ring; order,
+the inverse of a series with nonzero constant term (from the geometric series),
+congruences mod <span class="math">T^N</span>, composition and its rules (Lang's reduction to
+polynomials), quotients; <span class="math">1/\cos T</span> and <span class="math">1/\sin T</span> to order 4. The laws of
+arithmetic, which Lang omits, are carried over from Mathlib.</li>
 </ul>
 </li>
 <li><a href="Lang/ComplexAnalysis/Prerequisites.html">What Lang assumes from calculus and real analysis</a>:

@@ -81,3 +81,10 @@ elab_rules : command
 #cited_theorems Nancago.Lang.ComplexAnalysis.Ch01 except
   mathlibModel repr_eq conj_eq cabs_eq ofReal_ofNat inv_one_add_I algHom_apply algHom_cases
   expi_eq cexp_eq inv_eq_inv hasDeriv_iff
+
+-- Lang II §1. Exempt: the appendix carrying the laws of arithmetic over from Mathlib's
+-- power series (`commRing`, `toPS_pow`: Lang omits this "elementary algebra"). The
+-- examples `inv_cosT`, `sinT_eq`, `inv_sinT_div_T` cite `map_zero`/`map_one` for the map
+-- ℝ → C, which is Lang's condition 1 (as for `ofReal_ofNat` in Ch. I).
+#cited_theorems Nancago.Lang.ComplexAnalysis.Ch02 except
+  commRing toPS_pow inv_cosT sinT_eq inv_sinT_div_T

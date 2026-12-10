@@ -324,6 +324,8 @@ class Graph:
             for kind, content, first in chunks(src.read_text()):
                 if kind == "code" and prev is not None:
                     names = self.in_lines(src, first, first + content.count("\n"))
+                    # the structure, not the lemmas Lean generates for it (`FPS.ext`)
+                    names = [n for n in names if not any(n.startswith(m + ".") for m in names)]
                     if names:
                         self.doc[names[0]] = prev
                 prev = content if kind == "doc" else None
@@ -362,7 +364,7 @@ class Graph:
         return name in self._facts
 
     def order(self, names) -> list[str]:
-        return sorted(set(names), key=lambda n: (str(self.where[n][0]), self.where[n][1]))
+        return sorted(set(names), key=lambda n: (str(self.where[n][0]), self.where[n][1], n))
 
     def in_lines(self, src: Path, lo: int, hi: int) -> list[str]:
         return self.order(n for n, (f, line, _) in self.where.items()
@@ -736,6 +738,8 @@ TEX_PLAIN = {
     "le": "≤", "ge": "≥", "leq": "≤", "geq": "≥", "to": "→", "mapsto": "↦", "infty": "∞",
     "cdot": "·", "cdots": "⋯", "ldots": "…", "in": "∈", "supset": "⊃", "subset": "⊂",
     "partial": "∂", "langle": "⟨", "rangle": "⟩", "sqrt": "√", "circ": "∘",
+    "cos": "cos ", "sin": "sin ", "exp": "exp ", "log": "log ", "operatorname": "",
+    "equiv": "≡", "dots": "…",
 }
 
 
@@ -744,6 +748,8 @@ def plain_math(text: str) -> str:
     text, which KaTeX does not typeset: `$\lvert z\rvert \le 1$` → `|z| ≤ 1`."""
     def tex(m: re.Match) -> str:
         s = re.sub(r"\\[,;! ]", " ", m[1])
+        s = re.sub(r"\\[td]?frac\{([^{}]*)\}\{([^{}]*)\}", r"\1/\2", s)
+        s = re.sub(r"\\pmod\{([^{}]*)\}", r"(mod \1)", s)
         s = re.sub(r"\\([A-Za-z]+)", lambda c: TEX_PLAIN.get(c[1], ""), s)
         s = re.sub(r"\\(.)", r"\1", s)
         return s.replace("{", "").replace("}", "").replace("  ", " ")
@@ -912,12 +918,15 @@ def chapter_map(chapter: Path, graph: Graph) -> tuple[Page, list[tuple[str, str]
     ch = roman(int(re.fullmatch(r"Ch(\d+)", chapter.name)[1]))
     src = chapter / "Map.lean"  # no such file: the page sits beside the chapter's
     page = Page(src, page_path(src))
-    interfaces = {d["fieldOf"] for d in graph.decl.values() if d["fieldOf"]}
+    interfaces = {d["fieldOf"] for d in graph.decl.values()
+                  if d["fieldOf"] and graph.decl[d["fieldOf"]]["class"]}
 
     def canon(n: str) -> str | None:
-        """A field stands for its structure; an interface, or an instance, for nothing."""
+        """A field stands for its structure; an interface (a class with fields), an
+        instance or a notation, for nothing."""
         n = graph.decl[n]["fieldOf"] or n
-        return None if n in interfaces or graph.decl[n]["instance"] else n
+        d = graph.decl[n]
+        return None if n in interfaces or d["instance"] or d["syntax"] else n
 
     def named(n: str) -> bool:
         return not graph.decl[n]["fact"] or graph.doc.get(n, "").startswith("**")
@@ -928,7 +937,7 @@ def chapter_map(chapter: Path, graph: Graph) -> tuple[Page, list[tuple[str, str]
             if f.parent == chapter and re.match(r"S\d+_", f.name) and canon(n) == n and named(n)]
     nodes, edges = list(graph.order(home)), set()
     for a in nodes[: len(home)]:  # foreign boxes are appended as found, not expanded
-        seen, todo = set(), list(calls(a))
+        seen, todo = set(), sorted(calls(a))
         while todo:
             c = todo.pop()
             if c in seen:
@@ -939,11 +948,11 @@ def chapter_map(chapter: Path, graph: Graph) -> tuple[Page, list[tuple[str, str]
                 if c not in nodes:
                     nodes.append(c)
             else:
-                todo.extend(calls(c))
+                todo.extend(sorted(calls(c)))
     # shortcuts: calls that a longer chain of calls also makes
     out = {n: {b for a, b in edges if a == n} for n in nodes}
     def reaches(a: str, b: str) -> bool:
-        todo, seen = [x for x in out[a] if x != b], set()
+        todo, seen = sorted(x for x in out[a] if x != b), set()
         while todo:
             x = todo.pop()
             if x == b:

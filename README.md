@@ -107,6 +107,14 @@ no record in the proof. We recover most of these from the goal states.
     product (checked against polar form), Theorem 7.1 (holomorphic maps with
     $`f'(z_0) \ne 0`$ preserve angles), conjugation reverses them, and $`z \mapsto z^2`$:
     conformal but not invertible.
+- **Chapter II. Power Series**
+  - [Map of the chapter](site/Lang/ComplexAnalysis/Ch02/Map.html)
+  - [§1 Formal Power Series](site/Lang/ComplexAnalysis/Ch02/S01_FormalPowerSeries.html):
+    power series as sequences of coefficients, over any commutative ring; order,
+    the inverse of a series with nonzero constant term (from the geometric series),
+    congruences mod $`T^N`$, composition and its rules (Lang's reduction to
+    polynomials), quotients; $`1/\cos T`$ and $`1/\sin T`$ to order 4. The laws of
+    arithmetic, which Lang omits, are carried over from Mathlib.
 - [What Lang assumes from calculus and real analysis](site/Lang/ComplexAnalysis/Prerequisites.html):
   the facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
   uses, as an interface (Mathlib implements it today; our own calculus could replace it),
