@@ -74,6 +74,8 @@ elab_rules : command
 -- between models: preserving these is what "homomorphism" means.
 -- Lang I §2: `expi_eq` and `cexp_eq` are bridge lemmas to Mathlib's `Complex.exp`.
 -- Lang I §3, §4: nothing exempt.
+-- Lang I §5: `inv_eq_inv` and `hasDeriv_iff` are bridge lemmas to Mathlib's `x⁻¹` and
+-- `HasDerivAt`.
 #cited_theorems Nancago.Lang.ComplexAnalysis.Ch01 except
   mathlibModel repr_eq conj_eq cabs_eq ofReal_ofNat inv_one_add_I algHom_apply algHom_cases
-  expi_eq cexp_eq
+  expi_eq cexp_eq inv_eq_inv hasDeriv_iff

@@ -7,3 +7,4 @@ public import Nancago.Lang.ComplexAnalysis.Ch01.S01_Definition
 public import Nancago.Lang.ComplexAnalysis.Ch01.S02_PolarForm
 public import Nancago.Lang.ComplexAnalysis.Ch01.S03_ComplexValuedFunctions
 public import Nancago.Lang.ComplexAnalysis.Ch01.S04_LimitsAndCompactSets
+public import Nancago.Lang.ComplexAnalysis.Ch01.S05_ComplexDifferentiability

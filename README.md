@@ -79,6 +79,11 @@ no record in the proof. We recover most of these from the goal states.
     open and closed sets, limits, Cauchy sequences, Theorems 4.1–4.5, 4.8 and 4.9
     (compact ⇔ closed and bounded, maxima, uniform continuity, Heine–Borel). Uses no
     calculus, and from real analysis only the completeness of $`\mathbb R`$.
+  - [§5 Complex Differentiability](book/Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.md):
+    the rules for limits (products, quotients, substitution), then the derivative and its
+    sum, product, quotient and chain rules; powers, polynomials and rational functions;
+    holomorphic isomorphisms. Uses neither calculus nor completeness; Mathlib's
+    `HasDerivAt` recovered.
 - [What Lang assumes from calculus and real analysis](book/Lang/ComplexAnalysis/Prerequisites.md):
   the facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
   uses, as an interface (Mathlib implements it today; our own calculus could replace it),
