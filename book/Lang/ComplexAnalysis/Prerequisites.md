@@ -474,7 +474,7 @@ take $`k = -\lfloor \theta / 2\pi \rfloor`$.
   <b>have</b> <span title="h2 : θ / (2 * pi) &lt; ↑⌊θ / (2 * pi)⌋ + 1">h2</span> := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Floor/Ring.lean#L127" title="Int.lt_floor_add_one {R : Type u_2} [Ring R] [LinearOrder R] [FloorRing R] (a : R) : a &lt; ↑⌊a⌋ + 1">Int.lt_floor_add_one</a> (<span title="θ : ℝ">θ</span> / (2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a>))
   <i>-- h2 : θ / (2 * pi) &lt; ↑⌊θ / (2 * pi)⌋ + 1</i>
   <i>-- ⊢ ∃ k, 0 ≤ θ + 2 * pi * ↑k ∧ θ + 2 * pi * ↑k &lt; 2 * pi</i>
-  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨-⌊θ / (2 * pi)⌋, ?_, ?_⟩</a>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a>-⌊<span title="θ : ℝ">θ</span> / (2 * <a href="#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a>)⌋, ?_, ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- case refine_1</i>
   <i>-- ⊢ 0 ≤ θ + 2 * pi * ↑(-⌊θ / (2 * pi)⌋)</i>
   <i>--</i>
@@ -530,13 +530,13 @@ Mathlib's real analysis implements the interface.
     <i>-- k : ℤ</i>
     <i>-- hk : ↑k * (2 * Real.pi) = x</i>
     <i>-- ⊢ ∃ k, x = 2 * Real.pi * ↑k</i>
-    exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨k, by rw [← hk]; ring⟩</a>
+    exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="k : ℤ">k</span>, <b>by</b> rw [← <span title="hk : ↑k * (2 * Real.pi) = x">hk</span>]; ring<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- ✓ goal closed</i>
   exp_add := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L207" title="Real.exp_add (x y : ℝ) : Real.exp (x + y) = Real.exp x * Real.exp y">Real.exp_add</a>
   polar <span title="x : ℝ">x</span> <span title="y : ℝ">y</span> := <b>by</b>
     <i>-- x y : ℝ</i>
     <i>-- ⊢ ∃ θ, x = √(x ^ 2 + y ^ 2) * Real.cos θ ∧ y = √(x ^ 2 + y ^ 2) * Real.sin θ</i>
-    <b>have</b> <span title="hr : √(x ^ 2 + y ^ 2) = ‖{ re := x, im := y }‖">hr</span> : √(<span title="x : ℝ">x</span> ^ 2 + <span title="y : ℝ">y</span> ^ 2) = ‖(<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L35" title="Complex.mk (re im : ℝ) : ℂ">⟨x, y⟩</a> : ℂ)‖ := <b>by</b>
+    <b>have</b> <span title="hr : √(x ^ 2 + y ^ 2) = ‖{ re := x, im := y }‖">hr</span> : √(<span title="x : ℝ">x</span> ^ 2 + <span title="y : ℝ">y</span> ^ 2) = ‖(<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L35" title="Complex.mk (re im : ℝ) : ℂ">⟨</a><span title="x : ℝ">x</span>, <span title="y : ℝ">y</span><a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L35" title="Complex.mk (re im : ℝ) : ℂ">⟩</a> : ℂ)‖ := <b>by</b>
       rw [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Norm.lean#L31" title="Complex.norm_def (z : ℂ) : ‖z‖ = √(Complex.normSq z)">Complex.norm_def</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L538" title="Complex.normSq_mk (x y : ℝ) : Complex.normSq { re := x, im := y } = x * x + y * y">Complex.normSq_mk</a>]
       <i>-- after rewriting with `Complex.norm_def`:</i>
       <i>--   ⊢ √(x ^ 2 + y ^ 2) = √(Complex.normSq { re := x, im := y })</i>
@@ -545,7 +545,7 @@ Mathlib's real analysis implements the interface.
       ring_nf
     <i>-- hr : √(x ^ 2 + y ^ 2) = ‖{ re := x, im := y }‖</i>
     <i>-- ⊢ ∃ θ, x = √(x ^ 2 + y ^ 2) * Real.cos θ ∧ y = √(x ^ 2 + y ^ 2) * Real.sin θ</i>
-    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨Complex.arg ⟨x, y⟩, ?_, ?_⟩</a>
+    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean#L30" title="Complex.arg (x : ℂ) : ℝ">Complex.arg</a> <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L35" title="Complex.mk (re im : ℝ) : ℂ">⟨</a><span title="x : ℝ">x</span>, <span title="y : ℝ">y</span><a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L35" title="Complex.mk (re im : ℝ) : ℂ">⟩</a>, ?_, ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- case refine_1</i>
     <i>-- ⊢ x = √(x ^ 2 + y ^ 2) * Real.cos { re := x, im := y }.arg</i>
     <i>--</i>
@@ -639,7 +639,7 @@ $`\lvert x_m - x_n\rvert < \varepsilon`$ for all $`m, n \ge N`$.
   <i>-- a : ℝ</i>
   <i>-- ha : Filter.Tendsto x Filter.atTop (nhds a)</i>
   <i>-- ⊢ ∃ a, SeqTendsto x a</i>
-  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨a, by simpa only [SeqTendsto, Real.dist_eq] using Metric.tendsto_atTop.mp ha⟩</a>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="a : ℝ">a</span>, <b>by</b> simpa only [<a href="#decl-seqtendsto" title="Reals.SeqTendsto (x : ℕ → ℝ) (a : ℝ) : Prop">SeqTendsto</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L1126" title="Real.dist_eq (x y : ℝ) : dist x y = |x - y|">Real.dist_eq</a>] using <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L911" title="Metric.tendsto_atTop {α : Type u} {β : Type v} [PseudoMetricSpace α] [Nonempty β] [SemilatticeSup β] {u : β → α} {a : α} : Filter.Tendsto u Filter.atTop (nhds a) ↔ ∀ ε &gt; 0, ∃ N, ∀ n ≥ N, dist (u n) a &lt; ε">Metric.tendsto_atTop</a>.mp <span title="ha : Filter.Tendsto x Filter.atTop (nhds a)">ha</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ✓ goal closed</i>
 </pre>
 
@@ -665,7 +665,7 @@ $`\varphi(0) < \varphi(1) < \cdots`$.
   <i>-- hφ : StrictMono φ</i>
   <i>-- h : Filter.Tendsto (x ∘ φ) Filter.atTop (nhds a)</i>
   <i>-- ⊢ ∃ a φ, StrictMono φ ∧ SeqTendsto (x ∘ φ) a</i>
-  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨a, φ, hφ, by simpa only [SeqTendsto, Real.dist_eq] using Metric.tendsto_atTop.mp h⟩</a>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="a : ℝ">a</span>, <span title="φ : ℕ → ℕ">φ</span>, <span title="hφ : StrictMono φ">hφ</span>, <b>by</b> simpa only [<a href="#decl-seqtendsto" title="Reals.SeqTendsto (x : ℕ → ℝ) (a : ℝ) : Prop">SeqTendsto</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L1126" title="Real.dist_eq (x y : ℝ) : dist x y = |x - y|">Real.dist_eq</a>] using <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L911" title="Metric.tendsto_atTop {α : Type u} {β : Type v} [PseudoMetricSpace α] [Nonempty β] [SemilatticeSup β] {u : β → α} {a : α} : Filter.Tendsto u Filter.atTop (nhds a) ↔ ∀ ε &gt; 0, ∃ N, ∀ n ≥ N, dist (u n) a &lt; ε">Metric.tendsto_atTop</a>.mp <span title="h : Filter.Tendsto (x ∘ φ) Filter.atTop (nhds a)">h</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ✓ goal closed</i>
 </pre>
 
@@ -688,10 +688,10 @@ $`\varepsilon`$ of it.
   <i>-- B : ℝ</i>
   <i>-- hB : ∀ x ∈ S, x ≤ B</i>
   <i>-- ⊢ ∃ b, (∀ x ∈ S, x ≤ b) ∧ ∀ ε &gt; 0, ∃ x ∈ S, b - ε &lt; x</i>
-  <b>have</b> <span title="bdd : BddAbove S">bdd</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Bounds/Defs.lean#L42" title="BddAbove {α : Type u_1} [LE α] (s : Set α) : Prop">BddAbove</a> <span title="S : Set ℝ">S</span> := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨B, hB⟩</a>
+  <b>have</b> <span title="bdd : BddAbove S">bdd</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Bounds/Defs.lean#L42" title="BddAbove {α : Type u_1} [LE α] (s : Set α) : Prop">BddAbove</a> <span title="S : Set ℝ">S</span> := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="B : ℝ">B</span>, <span title="hB : ∀ x ∈ S, x ≤ B">hB</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- bdd : BddAbove S</i>
   <i>-- ⊢ ∃ b, (∀ x ∈ S, x ≤ b) ∧ ∀ ε &gt; 0, ∃ x ∈ S, b - ε &lt; x</i>
-  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨sSup S, fun x hx =&gt; le_csSup bdd hx, fun ε hε =&gt; ?_⟩</a>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Bounds/Defs.lean#L71" title="SupSet.sSup {α : Type u_2} [self : SupSet α] : Set α → α">sSup</a> <span title="S : Set ℝ">S</span>, <b>fun</b> <span title="x : ℝ">x</span> <span title="hx : x ∈ S">hx</span> =&gt; <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/ConditionallyCompleteLattice/Basic.lean#L101" title="le_csSup {α : Type u_1} [ConditionallyCompleteLattice α] {s : Set α} {a : α} (h₁ : BddAbove s) (h₂ : a ∈ s) : a ≤ sSup s">le_csSup</a> <span title="bdd : BddAbove S">bdd</span> <span title="hx : x ∈ S">hx</span>, <b>fun</b> <span title="ε : ℝ">ε</span> <span title="hε : ε &gt; 0">hε</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ε : ℝ</i>
   <i>-- hε : ε &gt; 0</i>
   <i>-- ⊢ ∃ x ∈ S, sSup S - ε &lt; x</i>

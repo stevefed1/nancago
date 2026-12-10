@@ -112,7 +112,7 @@ The logical connectives are ordinary data types. `∧` is a pair, `∨` is `Eith
 cases is pattern matching:
 
 <pre>
-<b>example</b> (<span title="A : Prop">A</span> <span title="B : Prop">B</span> : Prop) : <span title="A : Prop">A</span> ∧ <span title="B : Prop">B</span> → <span title="B : Prop">B</span> ∧ <span title="A : Prop">A</span> := <b>fun</b> ⟨<span title="a : A">a</span>, <span title="b : B">b</span>⟩ =&gt; <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" title="And.intro {a b : Prop} (left : a) (right : b) : a ∧ b">⟨b, a⟩</a>
+<b>example</b> (<span title="A : Prop">A</span> <span title="B : Prop">B</span> : Prop) : <span title="A : Prop">A</span> ∧ <span title="B : Prop">B</span> → <span title="B : Prop">B</span> ∧ <span title="A : Prop">A</span> := <b>fun</b> ⟨<span title="a : A">a</span>, <span title="b : B">b</span>⟩ =&gt; <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" title="And.intro {a b : Prop} (left : a) (right : b) : a ∧ b">⟨</a><span title="b : B">b</span>, <span title="a : A">a</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" title="And.intro {a b : Prop} (left : a) (right : b) : a ∧ b">⟩</a>
 
 <b>example</b> (<span title="A : Prop">A</span> <span title="B : Prop">B</span> : Prop) : <span title="A : Prop">A</span> ∨ <span title="B : Prop">B</span> → <span title="B : Prop">B</span> ∨ <span title="A : Prop">A</span>
   | .inl <span title="a : A">a</span> =&gt; .inr <span title="a : A">a</span>
@@ -192,7 +192,7 @@ one extra freedom is what lets types express mathematics.
 <pre>
 <b>theorem</b> <a href="#decl-add-zero" title="Primer.add_zero' (n : ℕ) : n + 0 = n">add_zero'</a> : ∀ <span title="n : ℕ">n</span> : ℕ, <span title="n : ℕ">n</span> + 0 = <span title="n : ℕ">n</span> := <b>fun</b> _ =&gt; <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
 
-<b>example</b> : ∃ <span title="n : ℕ">n</span> : ℕ, <span title="n : ℕ">n</span> * <span title="n : ℕ">n</span> = 49 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨7, rfl⟩</a>
+<b>example</b> : ∃ <span title="n : ℕ">n</span> : ℕ, <span title="n : ℕ">n</span> * <span title="n : ℕ">n</span> = 49 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a>7, <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
 
 <b>example</b> : ∃ <span title="n : ℕ">n</span> : ℕ, <span title="n : ℕ">n</span> * <span title="n : ℕ">n</span> = 49 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">Exists.intro</a> 7 <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
 </pre>
@@ -533,7 +533,7 @@ multiplication, and so does Mathlib: `ℂ` is the structure `Complex` with field
 
 <b>example</b> (<span title="z : ℂ">z</span> : ℂ) : <span title="z : ℂ">z</span> ∈ <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L369" title="Metric.ball {α : Type u} [PseudoMetricSpace α] (x : α) (ε : ℝ) : Set α">Metric.ball</a> (0 : ℂ) 1 ↔ ‖<span title="z : ℂ">z</span>‖ &lt; 1 := <b>by</b> simp
 
-<b>example</b> : (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L35" title="Complex.mk (re im : ℝ) : ℂ">⟨3, 4⟩</a> : ℂ).re = 3 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
+<b>example</b> : (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L35" title="Complex.mk (re im : ℝ) : ℂ">⟨</a>3, 4<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L35" title="Complex.mk (re im : ℝ) : ℂ">⟩</a> : ℂ).re = 3 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
 </pre>
 
 **Reading the code.**

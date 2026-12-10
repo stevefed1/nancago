@@ -261,7 +261,7 @@ and $`\theta`$ is some angle.
   <i>-- hx : x = √(x ^ 2 + y ^ 2) * cos θ</i>
   <i>-- hy : y = √(x ^ 2 + y ^ 2) * sin θ</i>
   <i>-- ⊢ ∃ θ, ↑x + ↑y * i = ↑(cabs (↑x + ↑y * i)) * expi θ</i>
-  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨θ, ?_⟩</a>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="θ : ℝ">θ</span>, ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ⊢ ↑x + ↑y * i = ↑(cabs (↑x + ↑y * i)) * expi θ</i>
   rw [<a href="S01_Definition.md#decl-cabs" title="LangComplex.cabs {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ">cabs</a>, <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.re_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : re (↑a + ↑b * i) = a">re_repr</a>, <a href="S01_Definition.md#decl-eq-of-repr" title="LangComplex.im_repr {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (a b : ℝ) : im (↑a + ↑b * i) = b">im_repr</a>, <a href="#decl-expi" title="LangComplex.expi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) : C">expi</a>]
   <i>-- after rewriting with `cabs`:</i>

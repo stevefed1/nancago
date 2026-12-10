@@ -495,7 +495,7 @@ plane, because
   <i>-- α : C</i>
   <i>-- hα : α ∈ {z | 0 &lt; im z}</i>
   <i>-- ⊢ ∃ r &gt; 0, disc α r ⊆ {z | 0 &lt; im z}</i>
-  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨im α, hα, fun z hz =&gt; ?_⟩</a>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><a href="S01_Definition.md#decl-im" title="LangComplex.im {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ">im</a> <span title="α : C">α</span>, <span title="hα : α ∈ {z | 0 &lt; im z}">hα</span>, <b>fun</b> <span title="z : C">z</span> <span title="hz : z ∈ disc α (im α)">hz</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- z : C</i>
   <i>-- hz : z ∈ disc α (im α)</i>
   <i>-- ⊢ z ∈ {z | 0 &lt; im z}</i>
@@ -530,7 +530,7 @@ $`\min(\mathrm{Re}\,\alpha, \mathrm{Im}\,\alpha)`$.
   <i>-- hx : 0 &lt; re α</i>
   <i>-- hy : 0 &lt; im α</i>
   <i>-- ⊢ ∃ r &gt; 0, disc α r ⊆ {z | 0 &lt; re z ∧ 0 &lt; im z}</i>
-  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨min (re α) (im α), lt_min hx hy, fun z hz =&gt; ?_⟩</a>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" title="Min.min {α : Type u} [self : Min α] : α → α → α">min</a> (<a href="S01_Definition.md#decl-re" title="LangComplex.re {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ">re</a> <span title="α : C">α</span>) (<a href="S01_Definition.md#decl-im" title="LangComplex.im {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (z : C) : ℝ">im</a> <span title="α : C">α</span>), <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" title="lt_min {α : Type u_1} [LinearOrder α] {a b c : α} (h₁ : a &lt; b) (h₂ : a &lt; c) : a &lt; min b c">lt_min</a> <span title="hx : 0 &lt; re α">hx</span> <span title="hy : 0 &lt; im α">hy</span>, <b>fun</b> <span title="z : C">z</span> <span title="hz : z ∈ disc α (min (re α) (im α))">hz</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- z : C</i>
   <i>-- hz : z ∈ disc α (min (re α) (im α))</i>
   <i>-- ⊢ z ∈ {z | 0 &lt; re z ∧ 0 &lt; im z}</i>
@@ -591,7 +591,7 @@ disc around $`0`$ contains the negative real number $`-r/2`$.
     <i>--   ⊢ 0 ≤ 0 ∧ 0 ≤ im ↑0</i>
     <i>-- after rewriting with `im_ofReal`:</i>
     <i>--   ⊢ 0 ≤ 0 ∧ 0 ≤ 0</i>
-    exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" title="And.intro {a b : Prop} (left : a) (right : b) : a ∧ b">⟨le_rfl, le_rfl⟩</a>
+    exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" title="And.intro {a b : Prop} (left : a) (right : b) : a ∧ b">⟨</a><a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/PartialOrder.lean#L66" title="le_rfl {α : Type u_1} [Preorder α] {a : α} : a ≤ a">le_rfl</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/PartialOrder.lean#L66" title="le_rfl {α : Type u_1} [Preorder α] {a : α} : a ≤ a">le_rfl</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" title="And.intro {a b : Prop} (left : a) (right : b) : a ∧ b">⟩</a>
   <i>-- h0 : 0 ∈ {z | 0 ≤ re z ∧ 0 ≤ im z}</i>
   <i>-- ⊢ False</i>
   obtain ⟨<span title="r : ℝ">r</span>, <span title="hr : r &gt; 0">hr</span>, <span title="hsub : disc 0 r ⊆ {z | 0 ≤ re z ∧ 0 ≤ im z}">hsub</span>⟩ := <span title="h : IsOpenSet {z | 0 ≤ re z ∧ 0 ≤ im z}">h</span> 0 <span title="h0 : 0 ∈ {z | 0 ≤ re z ∧ 0 ≤ im z}">h0</span>
@@ -705,7 +705,7 @@ disc around $`\alpha`$ lies inside $`S`$, every disc contains a point outside $`
       <i>-- r : ℝ</i>
       <i>-- hr : r &gt; 0</i>
       <i>-- ⊢ (∃ z ∈ S, z ∈ disc α r) ∧ ∃ z ∉ S, z ∈ disc α r</i>
-      refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" title="And.intro {a b : Prop} (left : a) (right : b) : a ∧ b">⟨h r hr, ?_⟩</a>
+      refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" title="And.intro {a b : Prop} (left : a) (right : b) : a ∧ b">⟨</a><span title="h : IsAdherent S α">h</span> <span title="r : ℝ">r</span> <span title="hr : r &gt; 0">hr</span>, ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" title="And.intro {a b : Prop} (left : a) (right : b) : a ∧ b">⟩</a>
       <i>-- case neg</i>
       <i>-- ⊢ ∃ z ∉ S, z ∈ disc α r</i>
       by_contra <span title="hout : ¬∃ z ∉ S, z ∈ disc α r">hout</span>
@@ -716,7 +716,7 @@ disc around $`\alpha`$ lies inside $`S`$, every disc contains a point outside $`
         by_contra <span title="hzS : z ∉ S">hzS</span>
         <i>-- hzS : z ∉ S</i>
         <i>-- ⊢ False</i>
-        exact <span title="hout : ¬∃ z ∉ S, z ∈ disc α r">hout</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨z, hzS, hz⟩</a>⟩
+        exact <span title="hout : ¬∃ z ∉ S, z ∈ disc α r">hout</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="z : C">z</span>, <span title="hzS : z ∉ S">hzS</span>, <span title="hz : z ∈ disc α r">hz</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>⟩
       <i>-- ✓ goal closed</i>
   · rintro (<span title="h : IsBoundaryPt S α">h</span> | ⟨<span title="r : ℝ">r</span>, <span title="hr : r &gt; 0">hr</span>, <span title="hsub : disc α r ⊆ S">hsub</span>⟩)
     <i>-- case mpr.inl</i>
@@ -735,7 +735,7 @@ disc around $`\alpha`$ lies inside $`S`$, every disc contains a point outside $`
       <i>-- s : ℝ</i>
       <i>-- hs : s &gt; 0</i>
       <i>-- ⊢ ∃ z ∈ S, z ∈ disc α s</i>
-      exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨α, hsub (center_mem_disc α hr), center_mem_disc α hs⟩</a>
+      exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="α : C">α</span>, <span title="hsub : disc α r ⊆ S">hsub</span> (<a href="#decl-center-mem-disc" title="LangComplex.center_mem_disc {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (α : C) {r : ℝ} (hr : 0 &lt; r) : α ∈ disc α r">center_mem_disc</a> <span title="α : C">α</span> <span title="hr : r &gt; 0">hr</span>), <a href="#decl-center-mem-disc" title="LangComplex.center_mem_disc {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (α : C) {r : ℝ} (hr : 0 &lt; r) : α ∈ disc α r">center_mem_disc</a> <span title="α : C">α</span> <span title="hs : s &gt; 0">hs</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
       <i>-- ✓ goal closed</i>
 </pre>
 
@@ -812,7 +812,7 @@ boundary point, so some disc around it misses $`S`$.
   by_contra <span title="hno : ¬∃ z ∈ S, z ∈ disc α r">hno</span>
   <i>-- hno : ¬∃ z ∈ S, z ∈ disc α r</i>
   <i>-- ⊢ False</i>
-  exact <span title="h : ¬∃ r &gt; 0, disc α r ⊆ Sᶜ">h</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨r, hr, fun z hz hzS =&gt; hno ⟨z, hzS, hz⟩⟩</a>
+  exact <span title="h : ¬∃ r &gt; 0, disc α r ⊆ Sᶜ">h</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="r : ℝ">r</span>, <span title="hr : r &gt; 0">hr</span>, <b>fun</b> <span title="z : C">z</span> <span title="hz : z ∈ disc α r">hz</span> <span title="hzS : z ∈ S">hzS</span> =&gt; <span title="hno : ¬∃ z ∈ S, z ∈ disc α r">hno</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="z : C">z</span>, <span title="hzS : z ∈ S">hzS</span>, <span title="hz : z ∈ disc α r">hz</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ✓ goal closed</i>
 </pre>
 
@@ -852,7 +852,7 @@ The closure consists exactly of the points adherent to $`S`$.
     <i>-- case mp.inr</i>
     <i>-- hb : α ∈ {α | IsBoundaryPt S α}</i>
     <i>-- ⊢ IsAdherent S α</i>
-    · exact <b>fun</b> <span title="r : ℝ">r</span> <span title="hr : r &gt; 0">hr</span> =&gt; <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨α, hS, center_mem_disc α hr⟩</a>
+    · exact <b>fun</b> <span title="r : ℝ">r</span> <span title="hr : r &gt; 0">hr</span> =&gt; <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="α : C">α</span>, <span title="hS : α ∈ S">hS</span>, <a href="#decl-center-mem-disc" title="LangComplex.center_mem_disc {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (α : C) {r : ℝ} (hr : 0 &lt; r) : α ∈ disc α r">center_mem_disc</a> <span title="α : C">α</span> <span title="hr : r &gt; 0">hr</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
       <i>-- ✓ goal closed</i>
     · exact <b>fun</b> <span title="r : ℝ">r</span> <span title="hr : r &gt; 0">hr</span> =&gt; (<span title="hb : α ∈ {α | IsBoundaryPt S α}">hb</span> <span title="r : ℝ">r</span> <span title="hr : r &gt; 0">hr</span>).1
       <i>-- ✓ goal closed</i>
@@ -1035,7 +1035,7 @@ proofs of Theorems 4.3 and 4.5.
   <i>-- N : ℕ</i>
   <i>-- hN : ∀ n ≥ N, cabs (z n - v) &lt; δ</i>
   <i>-- ⊢ ∃ N, ∀ n ≥ N, cabs ((fun n =&gt; f (z n)) n - f v) &lt; ε</i>
-  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨N, fun n hn =&gt; hfδ (z n) (hS n) (hN n hn)⟩</a>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="N : ℕ">N</span>, <b>fun</b> <span title="n : ℕ">n</span> <span title="hn : n ≥ N">hn</span> =&gt; <span title="hfδ : ∀ z ∈ S, cabs (z - v) &lt; δ → cabs (f z - f v) &lt; ε">hfδ</span> (<span title="z : ℕ → C">z</span> <span title="n : ℕ">n</span>) (<span title="hS : ∀ (n : ℕ), z n ∈ S">hS</span> <span title="n : ℕ">n</span>) (<span title="hN : ∀ n ≥ N, cabs (z n - v) &lt; δ">hN</span> <span title="n : ℕ">n</span> <span title="hn : n ≥ N">hn</span>)<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ✓ goal closed</i>
 </pre>
 
@@ -1064,7 +1064,7 @@ $`\varphi(0) < \varphi(1) < \cdots`$) has the same limit, since $`\varphi(k) \ge
   <i>-- N : ℕ</i>
   <i>-- hN : ∀ n ≥ N, cabs (z n - w) &lt; ε</i>
   <i>-- ⊢ ∃ N, ∀ n ≥ N, cabs ((z ∘ φ) n - w) &lt; ε</i>
-  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨N, fun k hk =&gt; hN (φ k) (hk.trans (hφ.id_le k))⟩</a>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="N : ℕ">N</span>, <b>fun</b> <span title="k : ℕ">k</span> <span title="hk : k ≥ N">hk</span> =&gt; <span title="hN : ∀ n ≥ N, cabs (z n - w) &lt; ε">hN</span> (<span title="φ : ℕ → ℕ">φ</span> <span title="k : ℕ">k</span>) (<span title="hk : k ≥ N">hk</span>.trans (<span title="hφ : StrictMono φ">hφ</span>.id_le <span title="k : ℕ">k</span>))<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ✓ goal closed</i>
 </pre>
 
@@ -1091,7 +1091,7 @@ The same for real sequences.
   <i>-- N : ℕ</i>
   <i>-- hN : ∀ n ≥ N, |x n - a| &lt; ε</i>
   <i>-- ⊢ ∃ N, ∀ n ≥ N, |(x ∘ φ) n - a| &lt; ε</i>
-  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨N, fun k hk =&gt; hN (φ k) (hk.trans (hφ.id_le k))⟩</a>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="N : ℕ">N</span>, <b>fun</b> <span title="k : ℕ">k</span> <span title="hk : k ≥ N">hk</span> =&gt; <span title="hN : ∀ n ≥ N, |x n - a| &lt; ε">hN</span> (<span title="φ : ℕ → ℕ">φ</span> <span title="k : ℕ">k</span>) (<span title="hk : k ≥ N">hk</span>.trans (<span title="hφ : StrictMono φ">hφ</span>.id_le <span title="k : ℕ">k</span>))<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ✓ goal closed</i>
 </pre>
 
@@ -1124,7 +1124,7 @@ calculus.")
   <i>-- N' : ℕ</i>
   <i>-- hN' : ∀ n ≥ N', cabs (z' n - w') &lt; ε / 2</i>
   <i>-- ⊢ ∃ N, ∀ n ≥ N, cabs ((fun n =&gt; z n + z' n) n - (w + w')) &lt; ε</i>
-  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨max N N', fun n hn =&gt; ?_⟩</a>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1432" title="Max.max {α : Type u} [self : Max α] : α → α → α">max</a> <span title="N : ℕ">N</span> <span title="N' : ℕ">N'</span>, <b>fun</b> <span title="n : ℕ">n</span> <span title="hn : n ≥ max N N'">hn</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- n : ℕ</i>
   <i>-- hn : n ≥ max N N'</i>
   <i>-- ⊢ cabs ((fun n =&gt; z n + z' n) n - (w + w')) &lt; ε</i>
@@ -1209,7 +1209,7 @@ A complex sequence is Cauchy exactly when its real and imaginary parts are, beca
       <i>-- N : ℕ</i>
       <i>-- hN : ∀ m ≥ N, ∀ n ≥ N, cabs (z m - z n) &lt; ε</i>
       <i>-- ⊢ ∃ N, ∀ m ≥ N, ∀ n ≥ N, |(fun n =&gt; re (z n)) m - (fun n =&gt; re (z n)) n| &lt; ε</i>
-      refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨N, fun m hm n hn =&gt; ?_⟩</a>
+      refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="N : ℕ">N</span>, <b>fun</b> <span title="m : ℕ">m</span> <span title="hm : m ≥ N">hm</span> <span title="n : ℕ">n</span> <span title="hn : n ≥ N">hn</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
       <i>-- case mp.left</i>
       <i>-- m : ℕ</i>
       <i>-- hm : m ≥ N</i>
@@ -1236,7 +1236,7 @@ A complex sequence is Cauchy exactly when its real and imaginary parts are, beca
       <i>-- N : ℕ</i>
       <i>-- hN : ∀ m ≥ N, ∀ n ≥ N, cabs (z m - z n) &lt; ε</i>
       <i>-- ⊢ ∃ N, ∀ m ≥ N, ∀ n ≥ N, |(fun n =&gt; im (z n)) m - (fun n =&gt; im (z n)) n| &lt; ε</i>
-      refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨N, fun m hm n hn =&gt; ?_⟩</a>
+      refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="N : ℕ">N</span>, <b>fun</b> <span title="m : ℕ">m</span> <span title="hm : m ≥ N">hm</span> <span title="n : ℕ">n</span> <span title="hn : n ≥ N">hn</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
       <i>-- case mp.right</i>
       <i>-- m : ℕ</i>
       <i>-- hm : m ≥ N</i>
@@ -1270,7 +1270,7 @@ A complex sequence is Cauchy exactly when its real and imaginary parts are, beca
     <i>-- N' : ℕ</i>
     <i>-- hN' : ∀ m ≥ N', ∀ n ≥ N', |(fun n =&gt; im (z n)) m - (fun n =&gt; im (z n)) n| &lt; ε / 2</i>
     <i>-- ⊢ ∃ N, ∀ m ≥ N, ∀ n ≥ N, cabs (z m - z n) &lt; ε</i>
-    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨max N N', fun m hm n hn =&gt; ?_⟩</a>
+    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1432" title="Max.max {α : Type u} [self : Max α] : α → α → α">max</a> <span title="N : ℕ">N</span> <span title="N' : ℕ">N'</span>, <b>fun</b> <span title="m : ℕ">m</span> <span title="hm : m ≥ max N N'">hm</span> <span title="n : ℕ">n</span> <span title="hn : n ≥ max N N'">hn</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- case mpr</i>
     <i>-- m : ℕ</i>
     <i>-- hm : m ≥ max N N'</i>
@@ -1329,7 +1329,7 @@ If the real and imaginary parts converge, to $`a`$ and $`b`$, then $`z_n \to a +
   <i>-- N' : ℕ</i>
   <i>-- hN' : ∀ n ≥ N', |(fun n =&gt; im (z n)) n - b| &lt; ε / 2</i>
   <i>-- ⊢ ∃ N, ∀ n ≥ N, cabs (z n - (↑a + ↑b * i)) &lt; ε</i>
-  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨max N N', fun n hn =&gt; ?_⟩</a>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1432" title="Max.max {α : Type u} [self : Max α] : α → α → α">max</a> <span title="N : ℕ">N</span> <span title="N' : ℕ">N'</span>, <b>fun</b> <span title="n : ℕ">n</span> <span title="hn : n ≥ max N N'">hn</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- n : ℕ</i>
   <i>-- hn : n ≥ max N N'</i>
   <i>-- ⊢ cabs (z n - (↑a + ↑b * i)) &lt; ε</i>
@@ -1381,7 +1381,7 @@ If the real and imaginary parts converge, to $`a`$ and $`b`$, then $`z_n \to a +
   <i>-- b : ℝ</i>
   <i>-- hb : Reals.SeqTendsto (fun n =&gt; im (z n)) b</i>
   <i>-- ⊢ ∃ w, SeqLim z w</i>
-  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨_, seqLim_of_re_im ha hb⟩</a>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a>_, <a href="#decl-seqlim-of-re-im" title="LangComplex.seqLim_of_re_im {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {z : ℕ → C} {a b : ℝ} (ha : Reals.SeqTendsto (fun n =&gt; re (z n)) a) (hb : Reals.SeqTendsto (fun n =&gt; im (z n)) b) : SeqLim z (↑a + ↑b * i)">seqLim_of_re_im</a> <span title="ha : Reals.SeqTendsto (fun n =&gt; re (z n)) a">ha</span> <span title="hb : Reals.SeqTendsto (fun n =&gt; im (z n)) b">hb</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ✓ goal closed</i>
 </pre>
 
@@ -1439,7 +1439,7 @@ infinitely many elements of $`S`$.
   <i>-- hzS : z ∈ S</i>
   <i>-- hz : z ∈ disc v r</i>
   <i>-- ⊢ ∃ z ∈ S, z ∈ disc v r</i>
-  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨z, hzS, hz⟩</a>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="z : C">z</span>, <span title="hzS : z ∈ S">hzS</span>, <span title="hz : z ∈ disc v r">hz</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ✓ goal closed</i>
 </pre>
 
@@ -1510,7 +1510,7 @@ $`\lvert z_{\varphi(1)} - v\rvert < 1/2`$, and so on.
       exact <span title="hg_lt : ∀ (k N : ℕ), cabs (z (g k N) - v) &lt; 1 / (↑k + 1)">hg_lt</span> (<span title="k : ℕ">k</span> + 1) (<span title="φ : ℕ → ℕ">φ</span> <span title="k : ℕ">k</span> + 1)
   <i>-- hφ_close : ∀ (k : ℕ), cabs (z (φ k) - v) &lt; 1 / (↑k + 1)</i>
   <i>-- ⊢ ∃ φ, StrictMono φ ∧ SeqLim (z ∘ φ) v</i>
-  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨φ, strictMono_nat_of_lt_succ fun k =&gt; ?_, fun ε hε =&gt; ?_⟩</a>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="φ : ℕ → ℕ">φ</span>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Monotone/Basic.lean#L577" title="strictMono_nat_of_lt_succ {α : Type u} [Preorder α] {f : ℕ → α} (hf : ∀ (n : ℕ), f n &lt; f (n + 1)) : StrictMono f">strictMono_nat_of_lt_succ</a> <b>fun</b> <span title="k : ℕ">k</span> =&gt; ?_, <b>fun</b> <span title="ε : ℝ">ε</span> <span title="hε : ε &gt; 0">hε</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- case refine_1</i>
   <i>-- k : ℕ</i>
   <i>-- ⊢ φ k &lt; φ (k + 1)</i>
@@ -1529,7 +1529,7 @@ $`\lvert z_{\varphi(1)} - v\rvert < 1/2`$, and so on.
     <i>-- K : ℕ</i>
     <i>-- hK : 1 / (↑K + 1) &lt; ε</i>
     <i>-- ⊢ ∃ N, ∀ n ≥ N, cabs ((z ∘ φ) n - v) &lt; ε</i>
-    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨K, fun k hk =&gt; ((hφ_close k).trans_le ?_).trans hK⟩</a>
+    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="K : ℕ">K</span>, <b>fun</b> <span title="k : ℕ">k</span> <span title="hk : k ≥ K">hk</span> =&gt; ((<span title="hφ_close : ∀ (k : ℕ), cabs (z (φ k) - v) &lt; 1 / (↑k + 1)">hφ_close</span> <span title="k : ℕ">k</span>).trans_le ?_).trans <span title="hK : 1 / (↑K + 1) &lt; ε">hK</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- case refine_2</i>
     <i>-- k : ℕ</i>
     <i>-- hk : k ≥ K</i>
@@ -1563,7 +1563,7 @@ Conversely, the limit of a subsequence is a point of accumulation.
   <i>-- N K : ℕ</i>
   <i>-- hK : ∀ n ≥ K, cabs ((z ∘ φ) n - v) &lt; ε</i>
   <i>-- ⊢ ∃ n ≥ N, cabs (z n - v) &lt; ε</i>
-  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨φ (max K N), (le_max_right K N).trans (hφ.id_le _), hK _ (le_max_left K N)⟩</a>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="φ : ℕ → ℕ">φ</span> (<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1432" title="Max.max {α : Type u} [self : Max α] : α → α → α">max</a> <span title="K : ℕ">K</span> <span title="N : ℕ">N</span>), (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L164" title="le_max_right {α : Type u_1} [LinearOrder α] (a b : α) : b ≤ max a b">le_max_right</a> <span title="K : ℕ">K</span> <span title="N : ℕ">N</span>).trans (<span title="hφ : StrictMono φ">hφ</span>.id_le _), <span title="hK : ∀ n ≥ K, cabs ((z ∘ φ) n - v) &lt; ε">hK</span> _ (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L161" title="le_max_left {α : Type u_1} [LinearOrder α] (a b : α) : a ≤ max a b">le_max_left</a> <span title="K : ℕ">K</span> <span title="N : ℕ">N</span>)<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ✓ goal closed</i>
 </pre>
 
@@ -1615,7 +1615,7 @@ $`\lvert z_n - \alpha\rvert < 1/(n+1)`$.
   <i>-- hzS : ∀ (n : ℕ), z n ∈ S</i>
   <i>-- hz : ∀ (n : ℕ), z n ∈ disc α (1 / (↑n + 1))</i>
   <i>-- ⊢ ∃ z, (∀ (n : ℕ), z n ∈ S) ∧ SeqLim z α</i>
-  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨z, hzS, fun ε hε =&gt; ?_⟩</a>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="z : ℕ → C">z</span>, <span title="hzS : ∀ (n : ℕ), z n ∈ S">hzS</span>, <b>fun</b> <span title="ε : ℝ">ε</span> <span title="hε : ε &gt; 0">hε</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ε : ℝ</i>
   <i>-- hε : ε &gt; 0</i>
   <i>-- ⊢ ∃ N, ∀ n ≥ N, cabs (z n - α) &lt; ε</i>
@@ -1623,7 +1623,7 @@ $`\lvert z_n - \alpha\rvert < 1/(n+1)`$.
   <i>-- K : ℕ</i>
   <i>-- hK : 1 / (↑K + 1) &lt; ε</i>
   <i>-- ⊢ ∃ N, ∀ n ≥ N, cabs (z n - α) &lt; ε</i>
-  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨K, fun n hn =&gt; ((mem_disc.mp (hz n)).trans_le ?_).trans hK⟩</a>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="K : ℕ">K</span>, <b>fun</b> <span title="n : ℕ">n</span> <span title="hn : n ≥ K">hn</span> =&gt; ((<a href="#decl-closeddisc" title="LangComplex.mem_disc {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {α z : C} {r : ℝ} : z ∈ disc α r ↔ cabs (z - α) &lt; r">mem_disc</a>.mp (<span title="hz : ∀ (n : ℕ), z n ∈ disc α (1 / (↑n + 1))">hz</span> <span title="n : ℕ">n</span>)).trans_le ?_).trans <span title="hK : 1 / (↑K + 1) &lt; ε">hK</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- n : ℕ</i>
   <i>-- hn : n ≥ K</i>
   <i>-- ⊢ 1 / (↑n + 1) ≤ 1 / (↑K + 1)</i>
@@ -1709,7 +1709,7 @@ because $`S`$ is closed.
         push <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L308" title="Not (a : Prop) : Prop">Not</a> <b>at</b> <span title="hn : ¬∃ z ∈ S, ↑n &lt; cabs z">hn</span>
         <i>-- hn : ∀ z ∈ S, cabs z ≤ ↑n</i>
         <i>-- ⊢ False</i>
-        exact <span title="hb : ¬IsBoundedSet S">hb</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨n + 1, by positivity, fun z hz =&gt; (hn z hz).trans (by linarith)⟩</a>
+        exact <span title="hb : ¬IsBoundedSet S">hb</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="n : ℕ">n</span> + 1, <b>by</b> positivity, <b>fun</b> <span title="z : C">z</span> <span title="hz : z ∈ S">hz</span> =&gt; (<span title="hn : ∀ z ∈ S, cabs z ≤ ↑n">hn</span> <span title="z : C">z</span> <span title="hz : z ∈ S">hz</span>).trans (<b>by</b> linarith)<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
       <i>-- case mp.right</i>
       <i>-- h' : ∀ (n : ℕ), ∃ z ∈ S, ↑n &lt; cabs z</i>
       <i>-- ⊢ False</i>
@@ -1781,7 +1781,7 @@ because $`S`$ is closed.
     <i>-- case mpr</i>
     <i>-- hlim : SeqLim (z ∘ φ₁ ∘ φ₂) (↑a + ↑b * i)</i>
     <i>-- ⊢ ∃ v ∈ S, IsAccumPt z v</i>
-    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨_, mem_of_isAdherent hclosed ?_, isAccumPt_of_subseq (hφ₁.comp hφ₂) hlim⟩</a>
+    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a>_, <a href="#decl-mem-of-isadherent" title="LangComplex.mem_of_isAdherent {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {S : Set C} (hS : IsClosedSet S) {α : C} (h : IsAdherent S α) : α ∈ S">mem_of_isAdherent</a> <span title="hclosed : IsClosedSet S">hclosed</span> ?_, <a href="#decl-isaccumpt-of-subseq" title="LangComplex.isAccumPt_of_subseq {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {z : ℕ → C} {φ : ℕ → ℕ} (hφ : StrictMono φ) {v : C} (h : SeqLim (z ∘ φ) v) : IsAccumPt z v">isAccumPt_of_subseq</a> (<span title="hφ₁ : StrictMono φ₁">hφ₁</span>.comp <span title="hφ₂ : StrictMono φ₂">hφ₂</span>) <span title="hlim : SeqLim (z ∘ φ₁ ∘ φ₂) (↑a + ↑b * i)">hlim</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- case mpr</i>
     <i>-- ⊢ IsAdherent S (↑a + ↑b * i)</i>
     intro <span title="r : ℝ">r</span> <span title="hr : r &gt; 0">hr</span>
@@ -1794,7 +1794,7 @@ because $`S`$ is closed.
     <i>-- N : ℕ</i>
     <i>-- hN : ∀ n ≥ N, cabs ((z ∘ φ₁ ∘ φ₂) n - (↑a + ↑b * i)) &lt; r</i>
     <i>-- ⊢ ∃ z ∈ S, z ∈ disc (↑a + ↑b * i) r</i>
-    exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨_, hzS _, mem_disc.mpr (hN N le_rfl)⟩</a>
+    exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a>_, <span title="hzS : ∀ (n : ℕ), z n ∈ S">hzS</span> _, <a href="#decl-closeddisc" title="LangComplex.mem_disc {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {α z : C} {r : ℝ} : z ∈ disc α r ↔ cabs (z - α) &lt; r">mem_disc</a>.mpr (<span title="hN : ∀ n ≥ N, cabs ((z ∘ φ₁ ∘ φ₂) n - (↑a + ↑b * i)) &lt; r">hN</span> <span title="N : ℕ">N</span> <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/PartialOrder.lean#L66" title="le_rfl {α : Type u_1} [Preorder α] {a : α} : a ≤ a">le_rfl</a>)<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- ✓ goal closed</i>
 </pre>
 
@@ -1839,7 +1839,7 @@ adherent to $`S_n`$, and $`S_n`$ is closed.
   <b>have</b> <span title="anti : Antitone T">anti</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Monotone/Defs.lean#L68" title="Antitone {α : Type u} {β : Type v} [Preorder α] [Preorder β] (f : α → β) : Prop">Antitone</a> <span title="T : ℕ → Set C">T</span> := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Monotone/Basic.lean#L560" title="antitone_nat_of_succ_le {α : Type u} [Preorder α] {f : ℕ → α} (hf : ∀ (n : ℕ), f (n + 1) ≤ f n) : Antitone f">antitone_nat_of_succ_le</a> <span title="hmono : ∀ (n : ℕ), T (n + 1) ⊆ T n">hmono</span>
   <i>-- anti : Antitone T</i>
   <i>-- ⊢ ∃ v, ∀ (n : ℕ), v ∈ T n</i>
-  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨v, fun n =&gt; mem_of_isAdherent (hT n) fun r hr =&gt; ?_⟩</a>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="v : C">v</span>, <b>fun</b> <span title="n : ℕ">n</span> =&gt; <a href="#decl-mem-of-isadherent" title="LangComplex.mem_of_isAdherent {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {S : Set C} (hS : IsClosedSet S) {α : C} (h : IsAdherent S α) : α ∈ S">mem_of_isAdherent</a> (<span title="hT : ∀ (n : ℕ), IsClosedSet (T n)">hT</span> <span title="n : ℕ">n</span>) <b>fun</b> <span title="r : ℝ">r</span> <span title="hr : r &gt; 0">hr</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- n : ℕ</i>
   <i>-- r : ℝ</i>
   <i>-- hr : r &gt; 0</i>
@@ -1849,7 +1849,7 @@ adherent to $`S_n`$, and $`S_n`$ is closed.
   <i>-- hm : m ≥ n</i>
   <i>-- hclose : cabs (z m - v) &lt; r</i>
   <i>-- ⊢ ∃ z ∈ T n, z ∈ disc v r</i>
-  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨z m, anti hm (hz m), hclose⟩</a>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="z : ℕ → C">z</span> <span title="m : ℕ">m</span>, <span title="anti : Antitone T">anti</span> <span title="hm : m ≥ n">hm</span> (<span title="hz : ∀ (n : ℕ), z n ∈ T n">hz</span> <span title="m : ℕ">m</span>), <span title="hclose : cabs (z m - v) &lt; r">hclose</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ✓ goal closed</i>
 </pre>
 
@@ -1893,7 +1893,7 @@ $`v \in S`$, and by continuity $`w_{n_k} = f(z_{n_k}) \to f(v)`$.
   <b>have</b> <span title="hfl : SeqLim (fun n =&gt; f ((z ∘ φ) n)) (f v)">hfl</span> := <span title="hlim : SeqLim (z ∘ φ) v">hlim</span>.comp_continuousAt (<span title="hf : ContinuousOn' f S">hf</span> <span title="v : C">v</span> <span title="hvS : v ∈ S">hvS</span>) (<b>fun</b> <span title="k : ℕ">k</span> =&gt; <span title="hzS : ∀ (n : ℕ), z n ∈ S">hzS</span> (<span title="φ : ℕ → ℕ">φ</span> <span title="k : ℕ">k</span>))
   <i>-- hfl : SeqLim (fun n =&gt; f ((z ∘ φ) n)) (f v)</i>
   <i>-- ⊢ ∃ v ∈ f '' S, IsAccumPt w v</i>
-  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨f v, ⟨v, hvS, rfl⟩, isAccumPt_of_subseq hφ fun ε hε =&gt; ?_⟩</a>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="f : C → C">f</span> <span title="v : C">v</span>, <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="v : C">v</span>, <span title="hvS : v ∈ S">hvS</span>, <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>, <a href="#decl-isaccumpt-of-subseq" title="LangComplex.isAccumPt_of_subseq {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {z : ℕ → C} {φ : ℕ → ℕ} (hφ : StrictMono φ) {v : C} (h : SeqLim (z ∘ φ) v) : IsAccumPt z v">isAccumPt_of_subseq</a> <span title="hφ : StrictMono φ">hφ</span> <b>fun</b> <span title="ε : ℝ">ε</span> <span title="hε : ε &gt; 0">hε</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ε : ℝ</i>
   <i>-- hε : ε &gt; 0</i>
   <i>-- ⊢ ∃ N, ∀ n ≥ N, cabs ((w ∘ φ) n - f v) &lt; ε</i>
@@ -1941,7 +1941,7 @@ $`f(z)`$ as complex numbers.
   <i>-- hB : ∀ z ∈ (fun z =&gt; ↑(f z)) '' S, cabs z ≤ B</i>
   <i>-- ⊢ ∃ v ∈ S, ∀ z ∈ S, f z ≤ f v</i>
   <b>have</b> <span title="hbdd : ∀ z ∈ S, f z ≤ B">hbdd</span> : ∀ <span title="z : C">z</span> ∈ <span title="S : Set C">S</span>, <span title="f : C → ℝ">f</span> <span title="z : C">z</span> ≤ <span title="B : ℝ">B</span> := <b>fun</b> <span title="z : C">z</span> <span title="hz : z ∈ S">hz</span> =&gt; <b>by</b>
-    <b>have</b> <span title="h : cabs ((fun z =&gt; ↑(f z)) z) ≤ B">h</span> := <span title="hB : ∀ z ∈ (fun z =&gt; ↑(f z)) '' S, cabs z ≤ B">hB</span> _ <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨z, hz, rfl⟩</a>
+    <b>have</b> <span title="h : cabs ((fun z =&gt; ↑(f z)) z) ≤ B">h</span> := <span title="hB : ∀ z ∈ (fun z =&gt; ↑(f z)) '' S, cabs z ≤ B">hB</span> _ <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="z : C">z</span>, <span title="hz : z ∈ S">hz</span>, <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- h : cabs ((fun z =&gt; ↑(f z)) z) ≤ B</i>
     <i>-- ⊢ f z ≤ B</i>
     rw [<a href="#decl-cabs-ofreal" title="LangComplex.cabs_ofReal {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (t : ℝ) : cabs ↑t = |t|">cabs_ofReal</a>] <b>at</b> <span title="h : cabs ((fun z =&gt; ↑(f z)) z) ≤ B">h</span>
@@ -1951,7 +1951,7 @@ $`f(z)`$ as complex numbers.
   <i>-- hbdd : ∀ z ∈ S, f z ≤ B</i>
   <i>-- ⊢ ∃ v ∈ S, ∀ z ∈ S, f z ≤ f v</i>
   obtain ⟨<span title="b : ℝ">b</span>, <span title="hub : ∀ x ∈ f '' S, x ≤ b">hub</span>, <span title="happrox : ∀ ε &gt; 0, ∃ x ∈ f '' S, b - ε &lt; x">happrox</span>⟩ := <a href="../Prerequisites.md#decl-exists-lub" title="Reals.exists_lub {S : Set ℝ} (hne : S.Nonempty) (hB : ∃ B, ∀ x ∈ S, x ≤ B) : ∃ b, (∀ x ∈ S, x ≤ b) ∧ ∀ ε &gt; 0, ∃ x ∈ S, b - ε &lt; x">Reals.exists_lub</a> (S := <span title="f : C → ℝ">f</span> '' <span title="S : Set C">S</span>) (<span title="hne : S.Nonempty">hne</span>.image <span title="f : C → ℝ">f</span>)
-    <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨B, by rintro _ ⟨z, hz, rfl⟩; exact hbdd z hz⟩</a>
+    <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="B : ℝ">B</span>, <b>by</b> rintro _ ⟨<span title="z : C">z</span>, <span title="hz : z ∈ S">hz</span>, <span title="right._@.2405753098._hygCtx._hyg.240 : f z = x✝">rfl</span>⟩; exact <span title="hbdd : ∀ z ∈ S, f z ≤ B">hbdd</span> <span title="z : C">z</span> <span title="hz : z ∈ S">hz</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- b : ℝ</i>
   <i>-- hub : ∀ x ∈ f '' S, x ≤ b</i>
   <i>-- happrox : ∀ ε &gt; 0, ∃ x ∈ f '' S, b - ε &lt; x</i>
@@ -1968,7 +1968,7 @@ $`f(z)`$ as complex numbers.
     <i>-- hz : z ∈ S</i>
     <i>-- hlt : b - r &lt; f z</i>
     <i>-- ⊢ ∃ z ∈ (fun z =&gt; ↑(f z)) '' S, z ∈ disc (↑b) r</i>
-    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨(f z : C), ⟨z, hz, rfl⟩, ?_⟩</a>
+    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a>(<span title="f : C → ℝ">f</span> <span title="z : C">z</span> : <span title="C : Type u_1">C</span>), <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="z : C">z</span>, <span title="hz : z ∈ S">hz</span>, <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>, ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- ⊢ ↑(f z) ∈ disc (↑b) r</i>
     rw [<a href="#decl-closeddisc" title="LangComplex.mem_disc {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {α z : C} {r : ℝ} : z ∈ disc α r ↔ cabs (z - α) &lt; r">mem_disc</a>, ← <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Algebra/Defs.lean#L156" title="algebraMap.coe_sub {R : Type u_1} {A : Type u_2} [CommRing R] [Ring A] [Algebra R A] (a b : R) : ↑(a - b) = ↑a - ↑b">algebraMap.coe_sub</a>, <a href="#decl-cabs-ofreal" title="LangComplex.cabs_ofReal {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] (t : ℝ) : cabs ↑t = |t|">cabs_ofReal</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Group/Abs.lean#L87" title="abs_sub_lt_iff {G : Type u_1} [AddCommGroup G] [LinearOrder G] [IsOrderedAddMonoid G] {a b c : G} : |a - b| &lt; c ↔ a - b &lt; c ∧ b - a &lt; c">abs_sub_lt_iff</a>]
     <i>-- after rewriting with `mem_disc`:</i>
@@ -1979,7 +1979,7 @@ $`f(z)`$ as complex numbers.
     <i>--   ⊢ |f z - b| &lt; r</i>
     <i>-- after rewriting with `abs_sub_lt_iff`:</i>
     <i>--   ⊢ f z - b &lt; r ∧ b - f z &lt; r</i>
-    <b>have</b> <span title="this : f z ≤ b"></span>:= <span title="hub : ∀ x ∈ f '' S, x ≤ b">hub</span> _ <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨z, hz, rfl⟩</a>
+    <b>have</b> <span title="this : f z ≤ b"></span>:= <span title="hub : ∀ x ∈ f '' S, x ≤ b">hub</span> _ <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="z : C">z</span>, <span title="hz : z ∈ S">hz</span>, <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- this : f z ≤ b</i>
     <i>-- ⊢ f z - b &lt; r ∧ b - f z &lt; r</i>
     constructor &lt;;&gt; linarith only [<span title="this : f z ≤ b">this</span>, <span title="hlt : b - r &lt; f z">hlt</span>, <span title="hr : r &gt; 0">hr</span>]
@@ -1993,7 +1993,7 @@ $`f(z)`$ as complex numbers.
   <b>have</b> <span title="hfv : f v = b">hfv</span> : <span title="f : C → ℝ">f</span> <span title="v : C">v</span> = <span title="b : ℝ">b</span> := <a href="S01_Definition.md#decl-ofreal-inj" title="LangComplex.ofReal_inj {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {a b : ℝ} : ↑a = ↑b ↔ a = b">ofReal_inj</a>.mp <span title="hvb : (fun z =&gt; ↑(f z)) v = ↑b">hvb</span>
   <i>-- hfv : f v = b</i>
   <i>-- ⊢ ∃ v ∈ S, ∀ z ∈ S, f z ≤ f v</i>
-  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨v, hv, fun z hz =&gt; hfv ▸ hub _ ⟨z, hz, rfl⟩⟩</a>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="v : C">v</span>, <span title="hv : v ∈ S">hv</span>, <b>fun</b> <span title="z : C">z</span> <span title="hz : z ∈ S">hz</span> =&gt; <span title="hfv : f v = b">hfv</span> ▸ <span title="hub : ∀ x ∈ f '' S, x ≤ b">hub</span> _ <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="z : C">z</span>, <span title="hz : z ∈ S">hz</span>, <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ✓ goal closed</i>
 </pre>
 
@@ -2133,12 +2133,12 @@ point of accumulation.
     intro <span title="F : Finset C">F</span>
     <i>-- F : Finset C</i>
     <i>-- ⊢ ∃ w ∈ S, ∀ c ∈ F, w ∉ disc c r</i>
-    obtain ⟨<span title="w : C">w</span>, <span title="hwS : w ∈ S">hwS</span>, <span title="hw : w ∉ ⋃ c ∈ F, disc c r">hw</span>⟩ := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Basic.lean#L304" title="Set.not_subset {α : Type u} {s t : Set α} : ¬s ⊆ t ↔ ∃ a ∈ s, a ∉ t">Set.not_subset</a>.mp <b>fun</b> <span title="h : S ⊆ ⋃ c ∈ F, disc c r">h</span> =&gt; <span title="hno : ¬∃ F, S ⊆ ⋃ c ∈ F, disc c r">hno</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨F, h⟩</a>
+    obtain ⟨<span title="w : C">w</span>, <span title="hwS : w ∈ S">hwS</span>, <span title="hw : w ∉ ⋃ c ∈ F, disc c r">hw</span>⟩ := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Basic.lean#L304" title="Set.not_subset {α : Type u} {s t : Set α} : ¬s ⊆ t ↔ ∃ a ∈ s, a ∉ t">Set.not_subset</a>.mp <b>fun</b> <span title="h : S ⊆ ⋃ c ∈ F, disc c r">h</span> =&gt; <span title="hno : ¬∃ F, S ⊆ ⋃ c ∈ F, disc c r">hno</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="F : Finset C">F</span>, <span title="h : S ⊆ ⋃ c ∈ F, disc c r">h</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- w : C</i>
     <i>-- hwS : w ∈ S</i>
     <i>-- hw : w ∉ ⋃ c ∈ F, disc c r</i>
     <i>-- ⊢ ∃ w ∈ S, ∀ c ∈ F, w ∉ disc c r</i>
-    exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨w, hwS, fun c hc hwc =&gt; hw (Set.mem_iUnion₂.mpr ⟨c, hc, hwc⟩)⟩</a>
+    exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="w : C">w</span>, <span title="hwS : w ∈ S">hwS</span>, <b>fun</b> <span title="c : C">c</span> <span title="hc : c ∈ F">hc</span> <span title="hwc : w ∈ disc c r">hwc</span> =&gt; <span title="hw : w ∉ ⋃ c ∈ F, disc c r">hw</span> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Lattice/Indexed.lean#L33" title="Set.mem_iUnion₂ {γ : Type u_3} {ι : Sort u_4} {κ : ι → Sort u_7} {x : γ} {s : (i : ι) → κ i → Set γ} : x ∈ ⋃ i, ⋃ j, s i j ↔ ∃ i j, x ∈ s i j">Set.mem_iUnion₂</a>.mpr <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="c : C">c</span>, <span title="hc : c ∈ F">hc</span>, <span title="hwc : w ∈ disc c r">hwc</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>)<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- h' : ∀ (F : Finset C), ∃ w ∈ S, ∀ c ∈ F, w ∉ disc c r</i>
   <i>-- ⊢ False</i>
   choose <span title="pick : Finset C → C">pick</span> <span title="hpickS : ∀ (F : Finset C), pick F ∈ S">hpickS</span> <span title="hpick : ∀ (F : Finset C), ∀ c ∈ F, pick F ∉ disc c r">hpick</span> using <span title="h' : ∀ (F : Finset C), ∃ w ∈ S, ∀ c ∈ F, w ∉ disc c r">h'</span>
@@ -2261,7 +2261,7 @@ is $`1/N`$ plus the diameter $`2/n`$ of $`D_n`$, so we take $`3/(N+1) < \rho`$.)
         by_contra <span title="h : ¬∃ F, disc c (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i">h</span>
         <i>-- h : ¬∃ F, disc c (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i</i>
         <i>-- ⊢ False</i>
-        exact <span title="hall : ¬∃ c, ¬∃ F, disc c (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i">hall</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨c, h⟩</a>
+        exact <span title="hall : ¬∃ c, ¬∃ F, disc c (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i">hall</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="c : C">c</span>, <span title="h : ¬∃ F, disc c (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i">h</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- hall' : ∀ (c : C), ∃ F, disc c (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i</i>
     <i>-- ⊢ False</i>
     choose <span title="F : C → Finset ι">F</span> <span title="hF : ∀ (c : C), disc c (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F c, U i">hF</span> using <span title="hall' : ∀ (c : C), ∃ F, disc c (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i">hall'</span>
@@ -2270,7 +2270,7 @@ is $`1/N`$ plus the diameter $`2/n`$ of $`D_n`$, so we take $`3/(N+1) < \rho`$.)
     <i>-- ⊢ False</i>
     apply <span title="hno : ¬∃ F, S ⊆ ⋃ i ∈ F, U i">hno</span>
     <i>-- ⊢ ∃ F, S ⊆ ⋃ i ∈ F, U i</i>
-    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨G.biUnion F, fun z hz =&gt; ?_⟩</a>
+    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="G : Finset C">G</span>.biUnion <span title="F : C → Finset ι">F</span>, <b>fun</b> <span title="z : C">z</span> <span title="hz : z ∈ S">hz</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- z : C</i>
     <i>-- hz : z ∈ S</i>
     <i>-- ⊢ z ∈ ⋃ i ∈ G.biUnion F, U i</i>
@@ -2279,12 +2279,12 @@ is $`1/N`$ plus the diameter $`2/n`$ of $`D_n`$, so we take $`3/(N+1) < \rho`$.)
     <i>-- hc : c ∈ G</i>
     <i>-- hzc : z ∈ disc c (1 / (↑n + 1))</i>
     <i>-- ⊢ z ∈ ⋃ i ∈ G.biUnion F, U i</i>
-    obtain ⟨<span title="i : ι">i</span>, <span title="hi : i ∈ F c">hi</span>, <span title="hzi : z ∈ U i">hzi</span>⟩ := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Lattice/Indexed.lean#L33" title="Set.mem_iUnion₂ {γ : Type u_3} {ι : Sort u_4} {κ : ι → Sort u_7} {x : γ} {s : (i : ι) → κ i → Set γ} : x ∈ ⋃ i, ⋃ j, s i j ↔ ∃ i j, x ∈ s i j">Set.mem_iUnion₂</a>.mp (<span title="hF : ∀ (c : C), disc c (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F c, U i">hF</span> <span title="c : C">c</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" title="And.intro {a b : Prop} (left : a) (right : b) : a ∧ b">⟨hzc, hz⟩</a>)
+    obtain ⟨<span title="i : ι">i</span>, <span title="hi : i ∈ F c">hi</span>, <span title="hzi : z ∈ U i">hzi</span>⟩ := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Lattice/Indexed.lean#L33" title="Set.mem_iUnion₂ {γ : Type u_3} {ι : Sort u_4} {κ : ι → Sort u_7} {x : γ} {s : (i : ι) → κ i → Set γ} : x ∈ ⋃ i, ⋃ j, s i j ↔ ∃ i j, x ∈ s i j">Set.mem_iUnion₂</a>.mp (<span title="hF : ∀ (c : C), disc c (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F c, U i">hF</span> <span title="c : C">c</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" title="And.intro {a b : Prop} (left : a) (right : b) : a ∧ b">⟨</a><span title="hzc : z ∈ disc c (1 / (↑n + 1))">hzc</span>, <span title="hz : z ∈ S">hz</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" title="And.intro {a b : Prop} (left : a) (right : b) : a ∧ b">⟩</a>)
     <i>-- i : ι</i>
     <i>-- hi : i ∈ F c</i>
     <i>-- hzi : z ∈ U i</i>
     <i>-- ⊢ z ∈ ⋃ i ∈ G.biUnion F, U i</i>
-    exact <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Lattice/Indexed.lean#L33" title="Set.mem_iUnion₂ {γ : Type u_3} {ι : Sort u_4} {κ : ι → Sort u_7} {x : γ} {s : (i : ι) → κ i → Set γ} : x ∈ ⋃ i, ⋃ j, s i j ↔ ∃ i j, x ∈ s i j">Set.mem_iUnion₂</a>.mpr <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨i, Finset.mem_biUnion.mpr ⟨c, hc, hi⟩, hzi⟩</a>
+    exact <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Lattice/Indexed.lean#L33" title="Set.mem_iUnion₂ {γ : Type u_3} {ι : Sort u_4} {κ : ι → Sort u_7} {x : γ} {s : (i : ι) → κ i → Set γ} : x ∈ ⋃ i, ⋃ j, s i j ↔ ∃ i j, x ∈ s i j">Set.mem_iUnion₂</a>.mpr <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="i : ι">i</span>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Union.lean#L202" title="Finset.mem_biUnion {α : Type u_1} {β : Type u_2} {s : Finset α} {t : α → Finset β} [DecidableEq β] {b : β} : b ∈ s.biUnion t ↔ ∃ a ∈ s, b ∈ t a">Finset.mem_biUnion</a>.mpr <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="c : C">c</span>, <span title="hc : c ∈ G">hc</span>, <span title="hi : i ∈ F c">hi</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>, <span title="hzi : z ∈ U i">hzi</span><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- step : ∀ (n : ℕ), ∃ c, ¬∃ F, disc c (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i</i>
   <i>-- ⊢ False</i>
   choose <span title="c : ℕ → C">c</span> <span title="hc : ∀ (n : ℕ), ¬∃ F, disc (c n) (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i">hc</span> using <span title="step : ∀ (n : ℕ), ∃ c, ¬∃ F, disc c (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i">step</span>
@@ -2301,7 +2301,7 @@ is $`1/N`$ plus the diameter $`2/n`$ of $`D_n`$, so we take $`3/(N+1) < \rho`$.)
     push <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L308" title="Not (a : Prop) : Prop">Not</a> <b>at</b> <span title="he : ¬∃ z, z ∈ disc (c n) (1 / (↑n + 1)) ∩ S">he</span>
     <i>-- he : ∀ (z : C), z ∉ disc (c n) (1 / (↑n + 1)) ∩ S</i>
     <i>-- ⊢ False</i>
-    exact <span title="hc : ∀ (n : ℕ), ¬∃ F, disc (c n) (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i">hc</span> <span title="n : ℕ">n</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨∅, fun z hz =&gt; absurd hz (he z)⟩</a>
+    exact <span title="hc : ∀ (n : ℕ), ¬∃ F, disc (c n) (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i">hc</span> <span title="n : ℕ">n</span> <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a>∅, <b>fun</b> <span title="z : C">z</span> <span title="hz : z ∈ disc (c n) (1 / (↑n + 1)) ∩ S">hz</span> =&gt; <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L330" title="absurd {a : Prop} {b : Sort v} (h₁ : a) (h₂ : ¬a) : b">absurd</a> <span title="hz : z ∈ disc (c n) (1 / (↑n + 1)) ∩ S">hz</span> (<span title="he : ∀ (z : C), z ∉ disc (c n) (1 / (↑n + 1)) ∩ S">he</span> <span title="z : C">z</span>)<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- hz : ∀ (n : ℕ), ∃ z, z ∈ disc (c n) (1 / (↑n + 1)) ∩ S</i>
   <i>-- ⊢ False</i>
   choose <span title="z : ℕ → C">z</span> <span title="hzD : ∀ (n : ℕ), z n ∈ disc (c n) (1 / (↑n + 1)) ∩ S">hzD</span> using <span title="hz : ∀ (n : ℕ), ∃ z, z ∈ disc (c n) (1 / (↑n + 1)) ∩ S">hz</span>
@@ -2333,7 +2333,7 @@ is $`1/N`$ plus the diameter $`2/n`$ of $`D_n`$, so we take $`3/(N+1) < \rho`$.)
   <i>-- ⊢ False</i>
   apply <span title="hc : ∀ (n : ℕ), ¬∃ F, disc (c n) (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i">hc</span> <span title="n : ℕ">n</span>
   <i>-- ⊢ ∃ F, disc (c n) (1 / (↑n + 1)) ∩ S ⊆ ⋃ i ∈ F, U i</i>
-  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨{i₀}, fun p hp =&gt; ?_⟩</a>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a>{<span title="i₀ : ι">i₀</span>}, <b>fun</b> <span title="p : C">p</span> <span title="hp : p ∈ disc (c n) (1 / (↑n + 1)) ∩ S">hp</span> =&gt; ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- p : C</i>
   <i>-- hp : p ∈ disc (c n) (1 / (↑n + 1)) ∩ S</i>
   <i>-- ⊢ p ∈ ⋃ i ∈ {i₀}, U i</i>
@@ -2360,7 +2360,7 @@ is $`1/N`$ plus the diameter $`2/n`$ of $`D_n`$, so we take $`3/(N+1) < \rho`$.)
     linarith only [<span title="t1 : cabs (p - w) ≤ cabs (p - c n) + cabs (c n - w)">t1</span>, <span title="t2 : cabs (c n - w) ≤ cabs (z n - c n) + cabs (z n - w)">t2</span>, <span title="h1 : cabs (p - c n) &lt; 1 / (↑n + 1)">h1</span>, <span title="h2 : cabs (z n - c n) &lt; 1 / (↑n + 1)">h2</span>, <span title="hzw : cabs (z n - w) &lt; 1 / (↑N + 1)">hzw</span>, <span title="hsmall : 1 / (↑n + 1) ≤ 1 / (↑N + 1)">hsmall</span>, <span title="hN : 1 / (↑N + 1) &lt; ρ / 3">hN</span>]
   <i>-- hpw : cabs (p - w) &lt; ρ</i>
   <i>-- ⊢ p ∈ ⋃ i ∈ {i₀}, U i</i>
-  exact <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Lattice/Indexed.lean#L33" title="Set.mem_iUnion₂ {γ : Type u_3} {ι : Sort u_4} {κ : ι → Sort u_7} {x : γ} {s : (i : ι) → κ i → Set γ} : x ∈ ⋃ i, ⋃ j, s i j ↔ ∃ i j, x ∈ s i j">Set.mem_iUnion₂</a>.mpr <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨i₀, Finset.mem_singleton_self _, hρU (mem_disc.mpr hpw)⟩</a>
+  exact <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Lattice/Indexed.lean#L33" title="Set.mem_iUnion₂ {γ : Type u_3} {ι : Sort u_4} {κ : ι → Sort u_7} {x : γ} {s : (i : ι) → κ i → Set γ} : x ∈ ⋃ i, ⋃ j, s i j ↔ ∃ i j, x ∈ s i j">Set.mem_iUnion₂</a>.mpr <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="i₀ : ι">i₀</span>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Insert.lean#L82" title="Finset.mem_singleton_self {α : Type u_1} (a : α) : a ∈ {a}">Finset.mem_singleton_self</a> _, <span title="hρU : disc w ρ ⊆ U i₀">hρU</span> (<a href="#decl-closeddisc" title="LangComplex.mem_disc {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {α z : C} {r : ℝ} : z ∈ disc α r ↔ cabs (z - α) &lt; r">mem_disc</a>.mpr <span title="hpw : cabs (p - w) &lt; ρ">hpw</span>)<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ✓ goal closed</i>
 
 <b>end</b> LangComplex

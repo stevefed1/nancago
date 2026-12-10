@@ -179,7 +179,7 @@ constructor of the expected type", so `⟨7, rfl⟩` is `Exists.intro 7 rfl`. It
 *dependent* pair, because the type of `rfl` here, `7 * 7 = 49`, depends on the value `7`.
 
 <pre>
-<b>example</b> : ∃ <span title="n : ℕ">n</span> : ℕ, <span title="n : ℕ">n</span> * <span title="n : ℕ">n</span> = 49 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨7, rfl⟩</a>
+<b>example</b> : ∃ <span title="n : ℕ">n</span> : ℕ, <span title="n : ℕ">n</span> * <span title="n : ℕ">n</span> = 49 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a>7, <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a><a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
 <b>example</b> : ∃ <span title="n : ℕ">n</span> : ℕ, <span title="n : ℕ">n</span> * <span title="n : ℕ">n</span> = 49 := <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">Exists.intro</a> 7 <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" title="rfl {α : Sort u} {a : α} : a = a">rfl</a>
 </pre>
 

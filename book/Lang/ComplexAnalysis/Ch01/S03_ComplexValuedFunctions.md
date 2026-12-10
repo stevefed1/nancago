@@ -500,7 +500,7 @@ $`e^{i(\theta + 2\pi k)} = e^{i\theta}`$ for every integer $`k`$.
   <i>-- h0 : 0 ≤ θ + 2 * pi * ↑k</i>
   <i>-- h1 : θ + 2 * pi * ↑k &lt; 2 * pi</i>
   <i>-- ⊢ ∃ θ, 0 ≤ θ ∧ θ &lt; 2 * pi ∧ z = ↑(cabs z) * expi θ</i>
-  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨θ + 2 * pi * k, h0, h1, by rw [expi_add_int_mul_two_pi, ← hθ]⟩</a>
+  exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="θ : ℝ">θ</span> + 2 * <a href="../Prerequisites.md#decl-calculus" title="Calculus.pi [self : Calculus] : ℝ">pi</a> * <span title="k : ℤ">k</span>, <span title="h0 : 0 ≤ θ + 2 * pi * ↑k">h0</span>, <span title="h1 : θ + 2 * pi * ↑k &lt; 2 * pi">h1</span>, <b>by</b> rw [<a href="#decl-expi-add-int-mul-two-pi" title="LangComplex.expi_add_int_mul_two_pi {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] [Calculus] (θ : ℝ) (k : ℤ) : expi (θ + 2 * pi * ↑k) = expi θ">expi_add_int_mul_two_pi</a>, ← <span title="hθ : z = ↑(cabs z) * expi θ">hθ</span>]<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
   <i>-- ✓ goal closed</i>
 </pre>
 
@@ -671,7 +671,7 @@ equal, then $`e^{i(a-b)} = e^{ia}e^{-ib} = e^{ib}e^{-ib} = 1`$, so $`\cos(a - b)
     <i>-- k : ℤ</i>
     <i>-- hk : a - b = 2 * pi * ↑k</i>
     <i>-- ⊢ ∃ k, a = b + 2 * pi * ↑k</i>
-    exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨k, by linarith only [hk]⟩</a>
+    exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="k : ℤ">k</span>, <b>by</b> linarith only [<span title="hk : a - b = 2 * pi * ↑k">hk</span>]<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- ✓ goal closed</i>
   · rintro ⟨<span title="k : ℤ">k</span>, <span title="h._@.2138758439._hygCtx._hyg.276 : a = b + 2 * pi * ↑k">rfl</span>⟩
     <i>-- case mpr</i>
@@ -816,7 +816,7 @@ exactly when $`w = r^{1/n}e^{i(\theta/n + 2\pi k/n)}`$ for some $`k \in \{0, \do
     <i>-- case mp</i>
     <i>-- hkcast : ↑k.toNat = ↑k</i>
     <i>-- ⊢ ∃ k &lt; n, w = ↑(r ^ (↑n)⁻¹) * expi (θ / ↑n + 2 * pi * ↑k / ↑n)</i>
-    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨k.toNat, by omega, ?_⟩</a>
+    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="k : ℤ">k</span>.toNat, <b>by</b> omega, ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
     <i>-- case mp</i>
     <i>-- ⊢ w = ↑(r ^ (↑n)⁻¹) * expi (θ / ↑n + 2 * pi * ↑k.toNat / ↑n)</i>
     rw [<span title="hφ : w = ↑t * expi φ">hφ</span>, <span title="ht : t = r ^ (↑n)⁻¹">ht</span>, <span title="hkcast : ↑k.toNat = ↑k">hkcast</span>]

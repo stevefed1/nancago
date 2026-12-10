@@ -443,6 +443,16 @@ def code_line(line: str, refs: list[dict], graph: "Graph", src: Path) -> str:
     comment = line.find("--")
     code, rest = (line, "") if comment < 0 else (line[:comment], line[comment:])
     out, col = [], 0
+    # An anonymous constructor `⟨a, b⟩` elaborates to e.g. `Exists.intro a b`, and Lean
+    # records that constructor as spanning the whole bracket. Link just the two brackets,
+    # so the names inside keep their own links.
+    split = []
+    for r in refs:
+        if code[r["col"]:r["col"] + 1] == "⟨" and code[r["endCol"] - 1:r["endCol"]] == "⟩":
+            split += [{**r, "endCol": r["col"] + 1}, {**r, "col": r["endCol"] - 1}]
+        else:
+            split.append(r)
+    refs = split
     for r in sorted(refs, key=lambda r: (r["col"], -r["endCol"])):
         if r["col"] < col or r["endCol"] > len(code):
             continue  # overlapping, or inside a comment
