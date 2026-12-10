@@ -3,10 +3,10 @@
 ## Phase 0: Foundations (now)
 
 - [x] Lake project depending on Mathlib; first chapter file builds.
-- [x] Literate format: `.lean` sources woven to `book/*.md` by `scripts/weave.py`.
+- [x] Literate format: `.lean` sources woven to web pages under `site/` by `scripts/weave.py`.
 - [x] Goal states extracted from Lean and printed under each tactic line in the book.
-- [x] FAQ ([`book/FAQ.md`](../book/FAQ.md)), grown from reader questions.
-- [x] **Lean primer** ([`book/Primer.md`](../book/Primer.md)): how types, `Prop`,
+- [x] FAQ ([`site/FAQ.html`](../site/FAQ.html)), grown from reader questions.
+- [x] **Lean primer** ([`site/Primer.html`](../site/Primer.html)): how types, `Prop`,
       typeclasses, coercions, and filters encode ordinary mathematics, written for a
       Haskell programmer.
 - [ ] **Mathlib map**: a guided tour of Mathlib's directory structure aligned with

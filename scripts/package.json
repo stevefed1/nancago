@@ -1,0 +1,10 @@
+{
+  "name": "nancago-weave",
+  "private": true,
+  "description": "Build-time rendering for scripts/weave.py: Markdown prose (markdown-it) and math (KaTeX).",
+  "type": "module",
+  "dependencies": {
+    "katex": "0.16.47",
+    "markdown-it": "14.3.2"
+  }
+}

@@ -22,7 +22,7 @@ holomorphic $f$, provided they are continuously differentiable.
 limits, like §5. The converse is where real analysis comes in. "Reversing the steps"
 gives it when $F$ is differentiable in the real sense (Theorem 6.2 below). To get there
 from continuous *partial* derivatives (Exercise 1) needs the **mean value theorem**, which
-we add to [the prerequisites](../Prerequisites.md) as a fourth fact about $\mathbb R$.
+we add to [the prerequisites](../Prerequisites.html) as a fourth fact about $\mathbb R$.
 Still no $\cos$, $\sin$ or $e^x$.
 
 **Real differentiability.** Lang writes the real derivative of $F$ as

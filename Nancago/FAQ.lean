@@ -5,7 +5,7 @@ public import Mathlib
 /-!
 # Questions and answers
 
-Questions that came up while reading the [Primer](Primer.md), with short answers. Like
+Questions that came up while reading the [Primer](Primer.html), with short answers. Like
 the rest of the book, this page is a Lean file, so every example below is checked. Where
 an answer says "this does *not* work", the code uses `fail_if_success`, which makes Lean
 verify that a tactic fails.

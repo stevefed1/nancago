@@ -13,7 +13,7 @@ proves the basic theorems about compact sets (4.1–4.9).
 
 **What this section needs from real analysis.** Apart from the algebra of inequalities,
 exactly three facts about $\mathbb R$, all forms of its *completeness*, stated in
-[the prerequisites](../Prerequisites.md):
+[the prerequisites](../Prerequisites.html):
 
 * `Reals.cauchy_tendsto`: real Cauchy sequences converge;
 * `Reals.bolzano_weierstrass`: bounded real sequences have convergent subsequences;

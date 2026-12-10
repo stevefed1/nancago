@@ -1,25 +1,29 @@
 #!/usr/bin/env python3
-"""Weave literate Lean sources into Markdown, in the spirit of Knuth's WEB.
+"""Weave literate Lean sources into a static web site, in the spirit of Knuth's WEB.
 
 Each `Nancago/**/*.lean` file is the single source of truth: Lean checks the code,
-and this script renders it for human readers as `book/**/*.md`.
+and this script renders it for human readers as `site/**/*.html` (plus `site/index.html`
+from the README).
 
-  * `/-! ... -/` (module/section doc comments) become Markdown prose.
+  * `/-! ... -/` (module/section doc comments) become prose, written in Markdown.
   * `/-- ... -/` (declaration docstrings) become prose placed just above their code.
-  * Everything else becomes Lean code, as <pre> HTML in which every name links to its
-    definition and shows its type on hover (GitHub allows no links in ```lean blocks).
+  * Everything else becomes Lean code in which every name links to its definition and
+    shows its type on hover.
   * Under each declaration, links to the declarations it is about, unfolds and uses,
     and to those that use it, from Lean (`scripts/Deps.lean`, `scripts/GoalStates.lean`).
-  * Under each tactic line, the **goal state** Lean computed there is shown as a
-    `--` comment, so readers see what an editor would show beside the proof. These
-    come from Lean itself (`scripts/GoalStates.lean`), cached under `.lake/nancago/`.
+  * Under each tactic line, the **goal state** Lean computed there, as an editor would
+    show it beside the proof (readers can hide them). These come from Lean itself
+    (`scripts/GoalStates.lean`), cached under `.lake/nancago/`.
 
-Write math in comments as `$...$` / `$$...$$`: GitHub renders it in Markdown, and
-Lean's doc-gen4 renders it too.
+Math is written `$...$` / `$$...$$` (doc-gen4's syntax) and typeset in the browser by
+KaTeX. Markdown and a check of every formula run at build time in Node
+(`scripts/render.mjs`); its packages are pinned with integrity hashes in
+`scripts/package-lock.json`. The site loads nothing from other servers: KaTeX is copied
+into `site/assets/`, and each page's Content-Security-Policy allows only its own files.
 
 Usage:
-  python3 scripts/weave.py          # regenerate book/
-  python3 scripts/weave.py --check  # exit 1 if book/ is out of date
+  python3 scripts/weave.py          # regenerate site/
+  python3 scripts/weave.py --check  # exit 1 if site/ is out of date
 """
 
 import argparse
@@ -34,7 +38,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "Nancago"
-OUT = ROOT / "book"
+OUT = ROOT / "site"
+ASSETS = ROOT / "scripts" / "assets"
+NODE = ROOT / "scripts"
 GOAL_CACHE = ROOT / ".lake" / "nancago" / "goals"
 DEPS_CACHE = ROOT / ".lake" / "nancago" / "deps.json"
 
@@ -62,31 +68,6 @@ def clean_prose(body: str) -> str:
     return (first.strip() + "\n" + textwrap.dedent(rest)).strip()
 
 
-PROSE_TOKEN = re.compile(
-    r"(?P<keep>```.*?```|`[^`\n]*`|\$\$.*?\$\$)"  # fences, code spans, display math
-    r"|\$(?P<math>[^$\n]+?)\$",                     # inline math
-    re.S,
-)
-
-
-def github_math(prose: str) -> str:
-    """Rewrite math for GitHub. Inline `$x$` becomes `$`x`$`, which renders even when
-    adjacent to other characters ("$A$", ($B$), …), where plain `$…$` silently fails.
-    Display `$$x$$` becomes a ```math block, so that Markdown never parses its inside
-    (a continuation line starting with `+ ` would otherwise become a bullet point).
-    Sources keep plain `$…$`/`$$…$$` so doc-gen4 also renders them."""
-    def rewrite(m: re.Match) -> str:
-        if m["math"] is not None:
-            return f"$`{m['math']}`$"
-        keep = m["keep"]
-        if not keep.startswith("$$"):
-            return keep
-        before = "" if m.start() == 0 or m.string[m.start() - 1] == "\n" else "\n"
-        after = "" if m.end() == len(m.string) or m.string[m.end()] == "\n" else "\n"
-        return f"{before}```math\n{keep[2:-2].strip()}\n```{after}"
-    return PROSE_TOKEN.sub(rewrite, prose)
-
-
 def chunks(text: str):
     """Yield ("prose" | "doc" | "code", content, first_line) in source order.
     "prose" is a `/-! -/` comment, "doc" a `/-- -/` docstring; lines are 1-based."""
@@ -96,7 +77,7 @@ def chunks(text: str):
         yield "code", text[pos : m.start()], line(pos)
         end = find_comment_end(text, m.end())
         kind = "doc" if m.group().endswith("-") else "prose"
-        yield kind, github_math(clean_prose(text[m.end() : end - 2])), 0
+        yield kind, clean_prose(text[m.end() : end - 2]), 0
         pos = end
     yield "code", text[pos:], line(pos)
 
@@ -294,11 +275,6 @@ def tidy_hover(text: str) -> str:
     return text if len(text) <= 300 else text[:297] + "…"
 
 
-def attr(text: str) -> str:
-    return (text.replace("&", "&amp;").replace('"', "&quot;")
-            .replace("<", "&lt;").replace(">", "&gt;"))
-
-
 def short(name: str) -> str:
     return name.rsplit(".", 1)[-1] if name.startswith("Nancago.") else name
 
@@ -370,57 +346,85 @@ class Graph:
         src, _, anchor = self.where[name]
         if anchor is None:
             return None
-        page = "" if src == from_src else os.path.relpath(
-            OUT / src.relative_to(SRC).with_suffix(".md"), (OUT / from_src.relative_to(SRC)).parent)
+        page = "" if src == from_src else os.path.relpath(page_path(src), page_path(from_src).parent)
         return f"{page}#{anchor}"
 
-    def link(self, name: str, from_src: Path) -> str:
-        label = f"`{short(name)}`"
-        target = self.href(name, from_src)
-        if target is None:
-            return label
+    def link(self, name: str, page: "Page") -> str:
+        label = f"<code>{esc(short(name))}</code>"
+        target = self.href(name, page.src)
         hover = self.hover.get(name)
-        title = f' "{tidy_hover(hover).replace(chr(34), chr(39))}"' if hover else ""
-        return f"[{label}]({target}{title})"
+        h = f' data-h="{page.hid(tidy_hover(hover))}"' if hover else ""
+        if target is None:
+            return f"<span{h}>{label}</span>"
+        return f'<a class="r" href="{esc(target)}"{h}>{label}</a>'
 
-    def external_link(self, ref: dict) -> str:
+    def external_link(self, ref: dict, page: "Page") -> str:
         url = source_url(ref["module"], ref["defLine"])
-        label = f"`{ref['name']}`"
-        title = tidy_hover(ref["hover"]).replace('"', "'")
-        return f'[{label}]({url} "{title}")' if url else label
+        label = f"<code>{esc(ref['name'])}</code>"
+        h = f' data-h="{page.hid(tidy_hover(ref["hover"]))}"'
+        return f'<a class="x" href="{esc(url)}"{h}>{label}</a>' if url else label
 
-    def footer(self, src: Path, lo: int, hi: int) -> str | None:
+    def footer(self, page: "Page", lo: int, hi: int) -> str | None:
         """The links under a code block, for the declarations made in lines lo..hi."""
-        names = self.in_lines(src, lo, hi)
+        names = self.in_lines(page.src, lo, hi)
         out = []
         for n in names:
-            who = f"`{short(n)}` " if len(names) > 1 else ""
-            links = lambda ns: ", ".join(self.link(x, src) for x in self.order(ns))
-            fwd = [f"**{label}:** {links(self.rel[r][n])}"
+            who = f"<code>{esc(short(n))}</code> " if len(names) > 1 else ""
+            links = lambda ns: ", ".join(self.link(x, page) for x in self.order(ns))
+            fwd = [f"<b>{label}:</b> {links(self.rel[r][n])}"
                    for r, label in self.FORWARD.items() if self.rel[r][n]]
             if self.external[n]:
-                fwd.append("**Uses from Mathlib:** "
-                           + ", ".join(self.external_link(x) for x in self.external[n]))
+                fwd.append("<b>Uses from Mathlib:</b> "
+                           + ", ".join(self.external_link(x, page) for x in self.external[n]))
             rev_short, rev_long = [], []
             for r, label in self.REVERSE.items():
                 ns = self.reverse[r][n]
                 if 0 < len(ns) <= SHORT_LIST:
-                    rev_short.append(f"**{label}:** {links(ns)}")
+                    rev_short.append(f"<b>{label}:</b> {links(ns)}")
                 elif ns:
                     rev_long.append((label, ns))
             lines = [" · ".join(fwd)] if fwd else []
             if rev_short:
                 lines.append(" · ".join(rev_short))
             if lines:
-                out.append("<sub>" + who + "<br>".join(lines) + "</sub>")
+                out.append(f'<div class="deps">{who}' + "<br>".join(lines) + "</div>")
             for label, ns in rev_long:
-                tag = f"<code>{short(n)}</code> " if who else ""  # no Markdown in HTML blocks
-                out.append(f"<details><summary><sub>{tag}<b>{label}</b> ({len(ns)})"
-                           f"</sub></summary>\n\n<sub>{links(ns)}</sub>\n\n</details>")
-        return "\n\n".join(out) if out else None
+                out.append(f'<details class="deps"><summary>{who}<b>{label}</b> ({len(ns)})'
+                           f"</summary>{links(ns)}</details>")
+        return "\n".join(out) if out else None
 
 
-# ---------------------------------------------------------------- weaving
+# ---------------------------------------------------------------- pages
+
+def page_path(src: Path) -> Path:
+    return OUT / src.relative_to(SRC).with_suffix(".html")
+
+
+def esc(text: str) -> str:
+    return (text.replace("&", "&amp;").replace('"', "&quot;")
+            .replace("<", "&lt;").replace(">", "&gt;"))
+
+
+class Page:
+    """One output page: its source, and its table of hover texts. Each distinct hover
+    text is stored once per page and referred to by number (`data-h`)."""
+
+    def __init__(self, src: Path | None, out: Path):
+        self.src, self.out = src, out
+        self.hovers: list[str] = []
+        self._ids: dict[str, int] = {}
+
+    def hid(self, text: str) -> int:
+        if text not in self._ids:
+            self._ids[text] = len(self.hovers)
+            self.hovers.append(text)
+        return self._ids[text]
+
+    def rel(self, target: Path) -> str:
+        return os.path.relpath(target, self.out.parent)
+
+
+# ---------------------------------------------------------------- code
 
 KEYWORDS = re.compile(
     r"(?<![\w.'’])(theorem|lemma|def|abbrev|example|instance|class|structure|inductive|"
@@ -430,16 +434,15 @@ KEYWORDS = re.compile(
 )
 
 
-def html_text(text: str) -> str:
-    """Escape plain code text for <pre>, with keywords in bold."""
-    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    return KEYWORDS.sub(r"<b>\1</b>", text)
+def code_text(text: str) -> str:
+    """Escape plain code text, marking keywords."""
+    return KEYWORDS.sub(r"<b>\1</b>", esc(text))
 
 
-def code_line(line: str, refs: list[dict], graph: "Graph", src: Path) -> str:
+def code_line(line: str, refs: list[dict], graph: "Graph", page: Page) -> str:
     """One source line as HTML: each name links to its definition (in the book, or in
-    Lean's or Mathlib's source) with its signature as hover text; local variables show
-    their type on hover; `--` comments are in italics."""
+    Lean's or Mathlib's source) with its signature on hover; local variables show their
+    type on hover; `--` comments are marked as comments."""
     comment = line.find("--")
     code, rest = (line, "") if comment < 0 else (line[:comment], line[comment:])
     out, col = [], 0
@@ -452,33 +455,33 @@ def code_line(line: str, refs: list[dict], graph: "Graph", src: Path) -> str:
             split += [{**r, "endCol": r["col"] + 1}, {**r, "col": r["endCol"] - 1}]
         else:
             split.append(r)
-    refs = split
-    for r in sorted(refs, key=lambda r: (r["col"], -r["endCol"])):
+    for r in sorted(split, key=lambda r: (r["col"], -r["endCol"])):
         if r["col"] < col or r["endCol"] > len(code):
             continue  # overlapping, or inside a comment
-        out.append(html_text(code[col:r["col"]]))
-        word = html_text(code[r["col"]:r["endCol"]]).replace("<b>", "").replace("</b>", "")
-        title = attr(tidy_hover(r["hover"]))
-        href = None
+        out.append(code_text(code[col:r["col"]]))
+        word = esc(code[r["col"]:r["endCol"]])
+        h = page.hid(tidy_hover(r["hover"])) if r["hover"] else None
+        data = f' data-h="{h}"' if h is not None else ""
+        href, cls = None, None
         if r["name"].startswith("Nancago.") and r["name"] in graph.where:
-            href = graph.href(r["name"], src)
+            href, cls = graph.href(r["name"], page.src), "r"
         elif r["name"] and not r["name"].startswith("Nancago."):
-            href = source_url(r["module"], r["defLine"])
+            href, cls = source_url(r["module"], r["defLine"]), "x"
         if href:
-            out.append(f'<a href="{attr(href)}" title="{title}">{word}</a>')
+            kind = ' class="x"' if cls == "x" else ""
+            out.append(f'<a{kind} href="{esc(href)}"{data}>{word}</a>')
         else:
-            out.append(f'<span title="{title}">{word}</span>')
+            out.append(f"<var{data}>{word}</var>")
         col = r["endCol"]
-    out.append(html_text(code[col:]))
+    out.append(code_text(code[col:]))
     if rest:
-        out.append("<i>" + rest.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") + "</i>")
+        out.append(f"<i>{esc(rest)}</i>")
     return "".join(out)
 
 
 def code_block(numbered: list[tuple[int, str]], notes: dict[int, list[str]],
-               refs: dict[int, list[dict]], graph: "Graph", src: Path) -> str | None:
-    """Numbered lines of Lean as a <pre> block: GitHub cannot put links inside ```lean
-    blocks, but keeps <a>, <span title>, <b> and <i> inside <pre>."""
+               refs: dict[int, list[dict]], graph: "Graph", page: Page) -> str | None:
+    """Lines of Lean as a <pre> block, each tactic line followed by its goal state."""
     numbered = list(numbered)
     while numbered and not numbered[0][1].strip():
         numbered.pop(0)
@@ -488,10 +491,13 @@ def code_block(numbered: list[tuple[int, str]], notes: dict[int, list[str]],
         return None
     out = []
     for n, ln in numbered:
-        out.append(code_line(ln, refs.get(n, []), graph, src))
-        out.extend(code_line(note, [], graph, src) for note in notes.get(n, []))
-    return "<pre>\n" + "\n".join(out) + "\n</pre>"
+        out.append(code_line(ln, refs.get(n, []), graph, page) + "\n")
+        if n in notes:
+            out.append('<span class="gs">' + "\n".join(esc(x) for x in notes[n]) + "\n</span>")
+    return '<pre class="lean">' + "".join(out).rstrip("\n") + "</pre>"
 
+
+# ---------------------------------------------------------------- prose
 
 MODIFIER = re.compile(r"^(omit|include|set_option)\b.*\bin\s*$")
 DECL = re.compile(
@@ -499,19 +505,53 @@ DECL = re.compile(
     r"(?:theorem|lemma|def|abbrev|instance|structure|inductive|class)\s+([^\s:(\[{]+)",
     re.M,
 )
-BACK_TO_TOP = "<sub>[↑ contents](#contents)</sub>"
+BACK_TO_TOP = '<p class="top-link"><a href="#contents">↑ contents</a></p>'
+
+# Math in prose: `$…$`, `$$…$$`, and (in hand-written Markdown) GitHub's $`…`$ and
+# ```math fences. Code spans and other fences are left alone.
+MATH_TOKEN = re.compile(
+    r"(?P<gh>\$`(?P<ghm>[^`\n]+)`\$)"
+    r"|(?P<fence>```math\n(?P<fm>.*?)\n```)"
+    r"|(?P<keep>```.*?```|`[^`\n]*`)"
+    r"|\$\$(?P<disp>.*?)\$\$"
+    r"|\$(?P<inl>[^$\n]+?)\$",
+    re.S,
+)
+PLACEHOLDER = re.compile(r"MATHX([ID])(\d+)X")
+
+
+def protect_math(text: str, math: list[tuple[str, bool]]) -> str:
+    """Replace each formula by a placeholder that Markdown leaves alone, recording it in
+    `math`; `restore_math` puts it back after Markdown has run."""
+    def sub(m: re.Match) -> str:
+        if m["keep"] is not None:
+            return m["keep"]
+        if m["inl"] is not None or m["gh"] is not None:
+            tex, display = m["inl"] if m["inl"] is not None else m["ghm"], False
+        else:
+            tex, display = m["disp"] if m["disp"] is not None else m["fm"], True
+        math.append((" ".join(tex.split()), display))
+        return f"MATHX{'D' if display else 'I'}{len(math) - 1}X"
+    return MATH_TOKEN.sub(sub, text)
+
+
+def restore_math(html: str, math: list[tuple[str, bool]]) -> str:
+    def sub(m: re.Match) -> str:
+        tex, display = math[int(m[2])]
+        return f'<span class="math{" display" if display else ""}">{esc(tex)}</span>'
+    return PLACEHOLDER.sub(sub, html)
 
 
 def slug(text: str) -> str:
-    text = re.sub(r"\$`.*?`\$|`", "", text).lower()
+    text = re.sub(r"\$`.*?`\$|\$[^$]*\$|`", "", text).lower()
     return re.sub(r"[^a-z0-9]+", "-", text).strip("-") or "section"
 
 
 def first_sentence(doc: str) -> str:
     """The first sentence of a docstring, on one line, for the contents list."""
-    para = " ".join(doc.split("\n\n")[0].split("```math")[0].split())
+    para = " ".join(doc.split("\n\n")[0].split("$$")[0].split())
     for m in re.finditer(r"\.(\s|$)", para):
-        if para[: m.start()].count("$`") == para[: m.start()].count("`$"):  # not inside math
+        if para[: m.start()].count("$") % 2 == 0:  # not inside math
             return para[: m.start() + 1]
     return para
 
@@ -548,25 +588,11 @@ def contents(toc: list) -> str:
     return "\n".join(lines)
 
 
-def check_rendering(md: str, src: Path) -> None:
-    """Fail on math GitHub cannot render: `\\operatorname`, and inline `$…$` left
-    unconverted (usually because it wraps onto a second line)."""
-    problems = []
-    if "\\operatorname" in md:
-        problems.append("uses \\operatorname (GitHub's MathJax rejects it; use \\mathrm)")
-    stripped = re.sub(r"```.*?```|<pre>.*?</pre>|\$\$.*?\$\$|\$`.*?`\$|`[^`\n]*`", "", md,
-                      flags=re.S)
-    for ln in stripped.split("\n"):
-        if "$" in ln:
-            problems.append(f"unconverted inline math (does it wrap lines?): {ln.strip()[:80]}")
-    if problems:
-        raise SystemExit(f"{src.relative_to(ROOT)}:\n  " + "\n  ".join(problems))
+# ---------------------------------------------------------------- weaving
 
-
-def weave(src: Path, graph: Graph) -> str:
-    rel_src = src.relative_to(ROOT)
-    out_dir = (OUT / src.relative_to(SRC)).parent
-    link = os.path.relpath(src, out_dir)
+def weave(src: Path, graph: Graph) -> tuple[Page, list[tuple[str, str]]]:
+    """A source file as a list of parts: ("md", Markdown prose) or ("html", code)."""
+    page = Page(src, page_path(src))
     text = src.read_text()
     info = graph.infos[src]
     notes = annotations(info["steps"], text.split("\n"))
@@ -585,11 +611,11 @@ def weave(src: Path, graph: Graph) -> str:
                 numbered.pop()
             if numbered and MODIFIER.match(numbered[-1][1]):
                 carry = [numbered.pop()]
-            rendered = code_block(numbered, notes, refs, graph, src)
+            rendered = code_block(numbered, notes, refs, graph, page)
             decl = DECL.search(content)
-            deps = graph.footer(src, first_line, first_line + content.count("\n"))
+            deps = graph.footer(page, first_line, first_line + content.count("\n"))
             if rendered and deps:
-                rendered += "\n\n" + deps
+                rendered += "\n" + deps
             body.append(["code", rendered, decl[1] if decl else None])
         else:
             body.append([kind, content.strip("\n"), None])
@@ -602,15 +628,14 @@ def weave(src: Path, graph: Graph) -> str:
     # Anchors for headings and named declarations, collected into a contents list
     # that goes before the first `##` heading of the opening prose.
     intro, _, rest = body[0][1].partition("\n## ")
-    body[0][1] = intro if not rest else intro
     head_rest = ("## " + rest) if rest else ""
     toc: list = []
-    rendered = []
+    parts: list[tuple[str, str]] = []
     if head_rest:
-        rendered.append(with_headings(head_rest, toc, after_contents=False))
+        parts.append(("md", with_headings(head_rest, toc, after_contents=False)))
     for i, (kind, content, decl) in enumerate(body[1:], start=1):
         if kind in ("prose", "doc"):
-            rendered.append(with_headings(content, toc, after_contents=True))
+            parts.append(("md", with_headings(content, toc, after_contents=True)))
         else:
             if decl:
                 anchor = "decl-" + slug(decl)
@@ -618,40 +643,173 @@ def weave(src: Path, graph: Graph) -> str:
                 label = first_sentence(prev[1]) if prev[0] == "doc" else ""
                 toc.append((None, (decl, label), anchor))
                 # anchor the docstring, if any, so the link lands on the explanation
-                if prev[0] == "doc" and rendered:
-                    rendered[-1] = f'<a id="{anchor}"></a>\n\n' + rendered[-1]
+                tag = ("html", f'<a id="{anchor}"></a>')
+                if prev[0] == "doc" and parts:
+                    parts.insert(len(parts) - 1, tag)
                 else:
-                    content = f'<a id="{anchor}"></a>\n\n' + content
-            rendered.append(content)
-    parts = [
-        f"<!-- Generated from {rel_src} by scripts/weave.py. Edit the .lean file, not this one. -->",
-        body[0][1],
-        contents(toc),
-        *rendered,
-        BACK_TO_TOP,
-        f"---\n*Source: [`{rel_src}`]({link}), checked by Lean. "
-        "Comments under tactic lines show the goal state Lean computed there.*",
-    ]
-    md = "\n\n".join(parts) + "\n"
-    check_rendering(md, src)
-    return md
+                    parts.append(tag)
+            parts.append(("html", content))
+    rel_src = src.relative_to(ROOT)
+    footer = (f'<hr><p class="source">Source: <a href="{esc(page.rel(src))}"><code>{rel_src}'
+              "</code></a>, checked by Lean. Under each tactic line, in grey, is the goal "
+              "state Lean computed there.</p>")
+    return page, [("md", intro), ("md", contents(toc)), *parts, ("html", BACK_TO_TOP),
+                  ("html", footer)]
+
+
+def readme_page() -> tuple[Page, list[tuple[str, str]]]:
+    """The README, as the site's front page."""
+    page = Page(None, OUT / "index.html")
+    return page, [("md", (ROOT / "README.md").read_text())]
+
+
+def title_of(parts: list[tuple[str, str]]) -> str:
+    m = re.search(r"^# (.*)$", parts[0][1], re.M)
+    return re.sub(r"[*`]", "", m[1]).strip() if m else "Nancago"
+
+
+def run_node(markdown: list[str], math: list[tuple[str, bool]]) -> list[str]:
+    """Markdown to HTML, and a check of every formula, in Node (`scripts/render.mjs`)."""
+    if not (NODE / "node_modules").exists():
+        print("installing the pinned Node packages (npm ci)…", file=sys.stderr)
+        subprocess.run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
+                       cwd=NODE, check=True, capture_output=True)
+    out = subprocess.run(
+        ["node", "render.mjs"], cwd=NODE, check=True, capture_output=True, text=True,
+        input=json.dumps({"markdown": markdown, "math": [list(m) for m in math]}),
+    ).stdout
+    result = json.loads(out)
+    if result["mathErrors"]:
+        raise SystemExit("KaTeX cannot typeset:\n  " + "\n  ".join(
+            f"{math[i][0][:80]}  ({msg})" for i, msg in result["mathErrors"]))
+    return result["html"]
+
+
+def local_links(html: str, page: Page) -> str:
+    """Links between pages are written to the `.md` or `.html` of the target; the README
+    writes them relative to the repository root, as `site/…`."""
+    def sub(m: re.Match) -> str:
+        url = m[1]
+        if re.match(r"^[a-z]+:|^#", url):
+            return m[0]
+        url = re.sub(r"\.md(?=$|#)", ".html", url)
+        if page.src is None:  # the README
+            url = url[len("site/"):] if url.startswith("site/") else "../" + url
+        return f'href="{url}"'
+    return re.sub(r'href="([^"]*)"', sub, html)
+
+
+def dir_label(d: str) -> str:
+    """`Ch01` → `Chapter 1`, `ComplexAnalysis` → `Complex Analysis`."""
+    if m := re.fullmatch(r"Ch(\d+)", d):
+        return f"Chapter {int(m[1])}"
+    return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", d)
+
+
+def nav(pages: list[tuple[Page, str]], current: Page) -> str:
+    """The contents of the whole site, as a nested list."""
+    out, open_dirs = ['<ul>'], []
+    for p, title in pages:
+        if p.src is None:
+            continue
+        dirs = list(p.src.relative_to(SRC).parent.parts)
+        while open_dirs and open_dirs != dirs[: len(open_dirs)]:
+            out.append("</ul></li>")
+            open_dirs.pop()
+        while len(open_dirs) < len(dirs):
+            d = dirs[len(open_dirs)]
+            out.append(f'<li class="dir"><span>{esc(dir_label(d))}</span><ul>')
+            open_dirs.append(d)
+        cls = ' class="here"' if p is current else ""
+        out.append(f'<li{cls}><a href="{esc(current.rel(p.out))}">{esc(title)}</a></li>')
+    out += ["</ul></li>"] * len(open_dirs) + ["</ul>"]
+    return "".join(out)
+
+
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; "
+       "style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data:; "
+       "base-uri 'none'; form-action 'none'")
+
+
+def html_page(page: Page, title: str, body: str, navigation: str) -> str:
+    a = lambda f: esc(page.rel(OUT / "assets" / f))
+    hovers = json.dumps(page.hovers, ensure_ascii=False).replace("</", "<\\/")
+    return f"""<!doctype html>
+<!-- Generated by scripts/weave.py. Edit the source, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
+<title>{esc(re.sub(r"[$`*]", "", title))}</title>
+<link rel="stylesheet" href="{a("katex/katex.min.css")}">
+<link rel="stylesheet" href="{a("nancago.css")}">
+<script defer src="{a("katex/katex.min.js")}"></script>
+<script defer src="{a("nancago.js")}"></script>
+</head>
+<body>
+<header class="bar">
+<a class="home" href="{esc(page.rel(OUT / "index.html"))}">Nancago</a>
+<label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label>
+</header>
+<div class="layout">
+<nav class="side" aria-label="Contents of the site">{navigation}</nav>
+<main>
+{body}
+</main>
+</div>
+<script type="application/json" id="hovers">{hovers}</script>
+</body>
+</html>
+"""
+
+
+def static_assets() -> dict[Path, bytes]:
+    """Our stylesheet and script, and KaTeX (its stylesheet, script, fonts and license),
+    copied from the npm package that the lockfile pins."""
+    files = {OUT / "assets" / f.name: f.read_bytes() for f in ASSETS.iterdir()}
+    katex = NODE / "node_modules" / "katex"
+    for f in ["dist/katex.min.css", "dist/katex.min.js", "LICENSE"]:
+        files[OUT / "assets" / "katex" / Path(f).name] = (katex / f).read_bytes()
+    for f in (katex / "dist" / "fonts").glob("*.woff2"):
+        files[OUT / "assets" / "katex" / "fonts" / f.name] = f.read_bytes()
+    return files
+
+
+def page_order(src: Path) -> tuple:
+    """Reading order: at each level, files before directories; the Primer first."""
+    parts = src.relative_to(SRC).parts
+    key = []
+    for i, part in enumerate(parts):
+        is_file = i == len(parts) - 1
+        key.append((0 if is_file else 1, 0 if part == "Primer.lean" else 1, part))
+    return tuple(key)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--check", action="store_true", help="verify book/ is up to date")
+    ap.add_argument("--check", action="store_true", help="verify site/ is up to date")
     args = ap.parse_args()
 
     decls = dependencies()  # builds the book first, which elaboration needs
-    sources = sorted(SRC.rglob("*.lean"))
+    sources = sorted(SRC.rglob("*.lean"), key=page_order)
     graph = Graph(decls, {src: elab_info(src) for src in sources})
-    expected = {
-        OUT / src.relative_to(SRC).with_suffix(".md"): weave(src, graph)
-        for src in sources
-    }
-    existing = set(OUT.rglob("*.md")) if OUT.exists() else set()
-    stale = [p for p in existing - expected.keys()]
-    changed = [p for p, s in expected.items() if not p.exists() or p.read_text() != s]
+    woven = [readme_page()] + [weave(src, graph) for src in sources]
+
+    # one Node run renders the Markdown of every page and checks every formula
+    math: list[tuple[str, bool]] = []
+    markdown = [protect_math(t, math) for _, parts in woven for kind, t in parts if kind == "md"]
+    html = iter(run_node(markdown, math))
+    pages = [(page, title_of(parts)) for page, parts in woven]
+    expected: dict[Path, bytes] = static_assets()
+    for (page, parts), (_, title) in zip(woven, pages):
+        body = "\n".join(next(html) if kind == "md" else t for kind, t in parts)
+        body = local_links(restore_math(body, math), page)
+        expected[page.out] = html_page(page, title, body, nav(pages, page)).encode()
+
+    existing = {p for p in OUT.rglob("*") if p.is_file()} if OUT.exists() else set()
+    stale = sorted(existing - expected.keys())
+    changed = sorted(p for p, b in expected.items() if not p.exists() or p.read_bytes() != b)
 
     if args.check:
         for p in stale + changed:
@@ -662,10 +820,12 @@ def main() -> int:
         p.unlink()
     for p in changed:
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(expected[p])
+        p.write_bytes(expected[p])
         print(f"wove {p.relative_to(ROOT)}")
     return 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
+
+

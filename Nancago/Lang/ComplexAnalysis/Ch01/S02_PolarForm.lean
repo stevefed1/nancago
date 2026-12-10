@@ -10,7 +10,7 @@ public import Nancago.Lang.ComplexAnalysis.Prerequisites
 
 Lang now uses calculus for the first time: the functions $\cos$, $\sin$ and $e^x$, the
 number $\pi$, and the fact that every point of the plane has polar coordinates. We take
-these from the interface `Calculus` in [What Lang assumes from calculus](../Prerequisites.md).
+these from the interface `Calculus` in [What Lang assumes from calculus](../Prerequisites.html).
 So the results of this section hold in every model of Lang's complex numbers (§1) and for
 every implementation of calculus, and their **Uses** links show exactly which calculus
 facts each one needs.

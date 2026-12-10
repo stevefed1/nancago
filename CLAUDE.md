@@ -21,24 +21,29 @@
 
 ## Literate format
 - `.lean` files are the single source of truth. `python3 scripts/weave.py` renders
-  `Nancago/**/*.lean` to `book/**/*.md`. **Re-run it and commit `book/` with every change**;
-  `python3 scripts/weave.py --check` fails if `book/` is stale.
-- `/-! … -/` comments become prose; `/-- … -/` docstrings become prose just above their
-  declaration; everything else becomes a ```lean block. Plain `--` and `/- -/` comments stay
-  inside the code.
-- In `.lean` sources, write math as plain `$…$` and `$$…$$` (doc-gen4's syntax). The weaver
-  rewrites inline `$x$` to GitHub's ``$`x`$``, because GitHub's plain `$…$` fails next to
-  other characters (`"$A$"`, `($B$)`). In **hand-written** `.md` files, write ``$`x`$``
-  directly. Display `$$…$$` becomes a ```` ```math ```` block (otherwise a wrapped line
-  starting with `+ ` turns into a bullet point). Keep each inline math expression on one line (the weaver won't convert one
-  that wraps). Inside tables, write $|z|$ as `\lvert z\rvert`, because a bare `|` breaks the table.
-- Code blocks are woven as `<pre>` HTML, not ```` ```lean ```` fences, because GitHub
-  allows no links inside fences. Every name links to its definition (book anchor, or the
-  pinned source line in Lean/Mathlib) with its signature as `title` hover text. The data
-  comes from `scripts/GoalStates.lean`, which also outputs `refs`. Check how GitHub
-  sanitizes HTML with its API: `curl -s https://api.github.com/markdown -X POST --data
-  '{"text": "…", "mode": "gfm"}'` (no auth needed). GitHub keeps `<a href title>`,
-  `<span title>`, `<b>` and `<i>` in `<pre>`, and drops `<abbr>`, `class` and `style`.
+  `Nancago/**/*.lean` to `site/**/*.html`, and `README.md` to `site/index.html`.
+  **Re-run it and commit `site/` with every change**; `python3 scripts/weave.py --check`
+  fails if `site/` is stale. Preview with `python3 -m http.server` and a browser (or
+  headless Chromium's `--screenshot`).
+- `/-! … -/` comments become prose (Markdown); `/-- … -/` docstrings become prose just
+  above their declaration; everything else becomes a Lean code block. Plain `--` and
+  `/- -/` comments stay inside the code.
+- Write math as `$…$` and `$$…$$` (doc-gen4's syntax), in `.lean` sources and in the
+  README alike. KaTeX typesets it in the browser; at build time `scripts/render.mjs`
+  checks that every formula parses, and converts the Markdown (markdown-it). Keep each
+  inline formula on one line. Inside tables, write $|z|$ as `\lvert z\rvert`, because a
+  bare `|` breaks the table.
+- **The site loads nothing from other servers.** KaTeX and markdown-it come from npm,
+  pinned to exact versions with integrity hashes in `scripts/package-lock.json`
+  (`node_modules` is git-ignored; the weaver runs `npm ci --ignore-scripts` when it is
+  missing). The weaver copies KaTeX's script, stylesheet, fonts and license into
+  `site/assets/katex/`. Our own stylesheet and script are `scripts/assets/`. Each page has
+  a Content-Security-Policy allowing only its own files; keep inline scripts out (data
+  goes in `<script type="application/json">`, which is not executed).
+- In code, every name links to its definition (book anchor, or the pinned source line in
+  Lean/Mathlib) and shows its signature on hover. The data comes from
+  `scripts/GoalStates.lean`, which also outputs `refs`. Each page stores each distinct
+  hover text once, in a table at the end, and elements refer to it as `data-h="n"`.
 - Under each declaration the weaver adds dependency links (About, Built from, Unfolds,
   Uses, Uses from Mathlib, and their reverses, with long reverse lists folded into
   `<details>`). These come from `lake env lean scripts/Deps.lean` (cached in
@@ -46,7 +51,7 @@
   from a goal across `change`/`show`/`dsimp`, and Mathlib facts named in the proof
   source. Links go to the anchor of the code block holding the declaration, so give each
   important declaration its own docstring (and block).
-- The weaver also inserts **goal states** under tactic lines. It gets them by running
+- The weaver also inserts **goal states** under tactic lines (readers can hide them). It gets them by running
   `lake env lean --run scripts/GoalStates.lean <file>` (about 5–10 s per file) and caches
   them in `.lake/nancago/goals/`, keyed on the file, the extractor and `lake-manifest.json`.
   Never hand-write `-- ⊢ …` comments; let the weaver produce them. The display rules are
@@ -56,7 +61,7 @@
 - Proofs meant for reading should make dependencies visible where it helps, e.g.
   `linarith only [h₁, h₂]`. To demonstrate that something *fails*, use
   `fail_if_success tac`, which Lean checks.
-- Links between chapters point at the woven `.md` files, relative to `book/`.
+- Links between chapters point at the woven `.html` pages, relative to the page.
 - When adding a chapter, import it in `Nancago.lean` and link it from the README's "The book".
 
 ## Source texts

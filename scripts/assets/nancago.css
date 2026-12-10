@@ -1,0 +1,133 @@
+/* Nancago site style. Colours are tokens, redefined for dark mode. */
+:root {
+  --bg: #fdfcf8;
+  --fg: #1d1d1b;
+  --muted: #6b6b66;
+  --rule: #e2dfd5;
+  --panel: #f4f2ea;
+  --link: #1f5fa8;
+  --code-bg: #f6f4ec;
+  --kw: #8a2d6b;
+  --cm: #4f7a3a;
+  --ext: #6a4fa0;
+  --var: #1d1d1b;
+  --goal: #7d7a70;
+  --tip-bg: #26251f;
+  --tip-fg: #f4f2ea;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17171a;
+    --fg: #e6e4dc;
+    --muted: #9a978d;
+    --rule: #34333a;
+    --panel: #1e1e22;
+    --link: #79aef0;
+    --code-bg: #1f1f24;
+    --kw: #e08cc4;
+    --cm: #9cc684;
+    --ext: #b9a2ec;
+    --var: #e6e4dc;
+    --goal: #8f8c83;
+    --tip-bg: #e6e4dc;
+    --tip-fg: #17171a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17171a; --fg: #e6e4dc; --muted: #9a978d; --rule: #34333a; --panel: #1e1e22;
+  --link: #79aef0; --code-bg: #1f1f24; --kw: #e08cc4; --cm: #9cc684; --ext: #b9a2ec;
+  --var: #e6e4dc; --goal: #8f8c83; --tip-bg: #e6e4dc; --tip-fg: #17171a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 17px/1.6 Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
+}
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre { font-family: "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+code { font-size: 0.88em; }
+
+.bar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.5rem 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--rule);
+  font: 15px/1.4 system-ui, sans-serif;
+}
+.bar .home { font-weight: 600; color: var(--fg); }
+.toggle { color: var(--muted); cursor: pointer; user-select: none; }
+
+.layout { display: flex; max-width: 1400px; margin: 0 auto; }
+.side {
+  flex: 0 0 260px;
+  position: sticky; top: 2.6rem; align-self: flex-start;
+  max-height: calc(100vh - 2.6rem); overflow-y: auto;
+  padding: 1rem 0.75rem 2rem 16px;
+  font: 14px/1.4 system-ui, sans-serif;
+  border-right: 1px solid var(--rule);
+}
+.side ul { list-style: none; margin: 0; padding-left: 0.8rem; }
+.side > ul { padding-left: 0; }
+.side li { margin: 0.25rem 0; }
+.side .dir > span { color: var(--muted); font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.04em; }
+.side .here > a { font-weight: 600; color: var(--fg); }
+
+main { flex: 1 1 auto; min-width: 0; max-width: 980px; padding: 1rem 2rem 4rem; }
+main h1 { font-size: 1.9rem; line-height: 1.25; margin: 1rem 0; }
+main h2 { font-size: 1.4rem; margin: 2.2rem 0 0.6rem; border-bottom: 1px solid var(--rule); }
+main h3 { font-size: 1.15rem; margin: 1.6rem 0 0.4rem; }
+main table { border-collapse: collapse; margin: 1rem 0; display: block; overflow-x: auto; }
+main th, main td { border: 1px solid var(--rule); padding: 0.3rem 0.6rem; vertical-align: top; }
+main th { background: var(--panel); }
+main details { margin: 0.8rem 0; }
+main summary { cursor: pointer; }
+.top-link { font-size: 0.8rem; margin: 1.5rem 0 0; }
+.source { color: var(--muted); font-size: 0.9rem; }
+span.math.display { display: block; overflow-x: auto; overflow-y: hidden; margin: 0.6rem 0; }
+
+pre.lean {
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.8rem 1rem;
+  overflow-x: auto;
+  font-size: 14px; line-height: 1.5;
+}
+pre.lean a { color: var(--link); }
+pre.lean a.x { color: var(--ext); }
+pre.lean var { color: var(--var); font-style: normal; }
+pre.lean b { color: var(--kw); font-weight: 600; }
+pre.lean i { color: var(--cm); font-style: italic; }
+pre.lean .gs { color: var(--goal); }
+body.hide-goals .gs { display: none; }
+[data-h] { cursor: help; }
+a[data-h] { cursor: pointer; }
+
+.deps { font: 13px/1.5 system-ui, sans-serif; color: var(--muted); margin: -0.4rem 0 1rem; }
+.deps code { font-size: 12px; }
+details.deps > summary { cursor: pointer; }
+
+.tip {
+  position: absolute; z-index: 10;
+  background: var(--tip-bg); color: var(--tip-fg);
+  border-radius: 4px; padding: 0.35rem 0.6rem;
+  font: 13px/1.45 "JetBrains Mono", Menlo, Consolas, monospace;
+  white-space: pre-wrap; word-break: break-word;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+@media (max-width: 800px) {
+  .layout { display: block; }
+  .side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--rule); padding: 0.5rem 16px; }
+  main { padding: 0.5rem 16px 3rem; }
+}

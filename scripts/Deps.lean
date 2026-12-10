@@ -11,7 +11,7 @@ file, its line, and its relations to the book's other declarations:
 * **unfolds**: the definitions whose defining equations the proof uses (`rw [foo]`);
 * **uses**: the facts (theorems, axioms) the proof cites.
 
-`scripts/weave.py` turns these into links in `book/`. Definitions unfolded silently, by
+`scripts/weave.py` turns these into links in `site/`. Definitions unfolded silently, by
 `change` or `rfl`, leave no trace in the proof; the weaver recovers those from goal
 states.
 

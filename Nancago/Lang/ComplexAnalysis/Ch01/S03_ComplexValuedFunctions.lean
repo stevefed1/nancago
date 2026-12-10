@@ -18,7 +18,7 @@ parts, and then studies the most important example, the power function $z \mapst
 
 The last two need facts about angles that §2 did not: an angle can be chosen in
 $[0, 2\pi)$, and $e^{ia} = e^{ib}$ exactly when $a - b$ is a multiple of $2\pi$. These
-rest on two new entries in the [calculus interface](../Prerequisites.md), `pi_pos` and
+rest on two new entries in the [calculus interface](../Prerequisites.html), `pi_pos` and
 `cos_eq_one`. They also use $n$-th roots of nonnegative real numbers, a fact about the real
 numbers, which we take from Mathlib (`t ^ (n⁻¹ : ℝ)`, written $t^{1/n}$).
 

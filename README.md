@@ -24,13 +24,18 @@ checks and a human can still read.
 
 Nancago is written as a **literate program**, after Knuth. Each `.lean` file is a chapter:
 prose and mathematics in comments, interleaved with code that Lean checks. The script
-`scripts/weave.py` renders every `.lean` file into a Markdown page under [`book/`](book/),
-which GitHub displays with typeset math. **The pages under `book/` are the readable
-edition. The `.lean` files are the source, and they are what Lean verifies.**
+`scripts/weave.py` renders every `.lean` file into a web page under [`site/`](site/).
+**The pages under `site/` are the readable edition. The `.lean` files are the source, and
+they are what Lean verifies.** To read it, serve the repository with any static web server
+and open `site/index.html` (this README, with links to every chapter). For example, run
+`python3 -m http.server` in a checkout and visit `http://localhost:8000/site/`. (GitHub
+shows the HTML files as source code, so the links below work on the site, not on GitHub.)
+The site loads nothing from other servers.
 
 Tactic proofs are hard to read without seeing the *goal state*, meaning what is known and
 what remains to be proved at each step. An editor shows it in a side panel. The book
-prints it instead, as comments under each tactic line. Those comments are extracted from
+prints it instead, in grey under each tactic line (the **goal states** checkbox at the
+top of each page hides them). Those comments are extracted from
 Lean when the book is built (`scripts/GoalStates.lean`), so they cannot drift from the
 code.
 
@@ -57,38 +62,38 @@ no record in the proof. We recover most of these from the goal states.
 ## The book
 
 ### Start here
-- [**A Lean primer for mathematicians who know Haskell**](book/Primer.md): propositions
+- [**A Lean primer for mathematicians who know Haskell**](site/Primer.html): propositions
   as types, tactics, typeclasses, coercions, junk values, filters, and a line-by-line
   reading of Mathlib's proof of the Fundamental Theorem of Algebra.
-- [**Questions and answers**](book/FAQ.md): syntax and concepts that trip up newcomers,
+- [**Questions and answers**](site/FAQ.html): syntax and concepts that trip up newcomers,
   answered with checked examples.
 
 ### Serge Lang, *Complex Analysis* (GTM 103, 4th ed.)
 - **Chapter I. Complex Numbers and Functions**
-  - [§1 Definition](book/Lang/ComplexAnalysis/Ch01/S01_Definition.md): Lang's axioms for
+  - [§1 Definition](site/Lang/ComplexAnalysis/Ch01/S01_Definition.html): Lang's axioms for
     the complex numbers as a Lean interface; conjugation, inverses, Theorems 1.1 and 1.2
     proved from the axioms alone; Mathlib's ℂ shown to be a model; and a coda proving
     that every model *is* ℂ, in exactly two ways ($`i \mapsto \pm i`$).
-  - [§2 Polar Form](book/Lang/ComplexAnalysis/Ch01/S02_PolarForm.md): $`e^{i\theta}`$,
+  - [§2 Polar Form](site/Lang/ComplexAnalysis/Ch01/S02_PolarForm.html): $`e^{i\theta}`$,
     polar form, Theorems 2.1 and 2.2 ($`e^{\alpha+\beta} = e^\alpha e^\beta`$), de Moivre;
     Mathlib's `Complex.exp` recovered.
-  - [§3 Complex Valued Functions](book/Lang/ComplexAnalysis/Ch01/S03_ComplexValuedFunctions.md):
+  - [§3 Complex Valued Functions](site/Lang/ComplexAnalysis/Ch01/S03_ComplexValuedFunctions.html):
     real and imaginary parts; the power function wraps a sector around the disc; the
     $`n`$-th roots of a complex number and the roots of unity.
-  - [§4 Limits and Compact Sets](book/Lang/ComplexAnalysis/Ch01/S04_LimitsAndCompactSets.md):
+  - [§4 Limits and Compact Sets](site/Lang/ComplexAnalysis/Ch01/S04_LimitsAndCompactSets.html):
     open and closed sets, limits, Cauchy sequences, Theorems 4.1–4.5, 4.8 and 4.9
     (compact ⇔ closed and bounded, maxima, uniform continuity, Heine–Borel). Uses no
     calculus, and from real analysis only the completeness of $`\mathbb R`$.
-  - [§5 Complex Differentiability](book/Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.md):
+  - [§5 Complex Differentiability](site/Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.html):
     the rules for limits (products, quotients, substitution), then the derivative and its
     sum, product, quotient and chain rules; powers, polynomials and rational functions;
     holomorphic isomorphisms. Uses neither calculus nor completeness; Mathlib's
     `HasDerivAt` recovered.
-  - [§6 The Cauchy–Riemann Equations](book/Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.md):
+  - [§6 The Cauchy–Riemann Equations](site/Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.html):
     holomorphic ⇒ the vector field $`(u, v)`$ is differentiable with a rotation-and-scaling
     Jacobian, the Cauchy–Riemann equations,
     $`\Delta_F = \lvert f'\rvert^2`$; the converse, and Exercise 1 via the mean value theorem.
-- [What Lang assumes from calculus and real analysis](book/Lang/ComplexAnalysis/Prerequisites.md):
+- [What Lang assumes from calculus and real analysis](site/Lang/ComplexAnalysis/Prerequisites.html):
   the facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
   uses, as an interface (Mathlib implements it today; our own calculus could replace it),
   and the facts about $`\mathbb R`$ it relies on: three forms of completeness and the
@@ -110,7 +115,7 @@ no record in the proof. We recover most of these from the goal states.
 ```sh
 lake exe cache get          # download prebuilt Mathlib (after every Mathlib bump)
 lake build                  # check every proof
-python3 scripts/weave.py    # regenerate book/ from the .lean sources
+python3 scripts/weave.py    # regenerate site/ from the .lean sources (needs Node.js)
 ```
 
 To see what a theorem ultimately rests on:
