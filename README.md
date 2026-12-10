@@ -84,10 +84,15 @@ no record in the proof. We recover most of these from the goal states.
     sum, product, quotient and chain rules; powers, polynomials and rational functions;
     holomorphic isomorphisms. Uses neither calculus nor completeness; Mathlib's
     `HasDerivAt` recovered.
+  - [§6 The Cauchy–Riemann Equations](book/Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.md):
+    holomorphic ⇒ the vector field $`(u, v)`$ is differentiable with a rotation-and-scaling
+    Jacobian, the Cauchy–Riemann equations,
+    $`\Delta_F = \lvert f'\rvert^2`$; the converse, and Exercise 1 via the mean value theorem.
 - [What Lang assumes from calculus and real analysis](book/Lang/ComplexAnalysis/Prerequisites.md):
   the facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
   uses, as an interface (Mathlib implements it today; our own calculus could replace it),
-  and the three forms of the completeness of $`\mathbb R`$ it relies on.
+  and the facts about $`\mathbb R`$ it relies on: three forms of completeness and the
+  mean value theorem.
 
 ### Serge Lang, *Algebra* (GTM 211)
 - *Not started.*

@@ -28,6 +28,9 @@ Interfaces must be pinned down carefully. For instance, $`\pi > 0`$ does not fol
 the other facts: replacing $`\sin`$ by $`-\sin`$ and $`\pi`$ by $`-\pi`$ satisfies all of them.
 So `pi_pos` is listed separately.
 
+The second half of the file lists what Lang assumes about the **real numbers** themselves:
+three forms of their completeness (from I §4) and the mean value theorem (from I §6).
+
 <a id="contents"></a>
 
 ## Contents
@@ -47,6 +50,10 @@ So `pi_pos` is listed separately.
   - [`cauchy_tendsto`](#decl-cauchy-tendsto): **Completeness 1.** Real Cauchy sequences converge.
   - [`bolzano_weierstrass`](#decl-bolzano-weierstrass): **Completeness 2 (Bolzano–Weierstrass).** A bounded sequence of reals has a convergent subsequence $`x_{\varphi(0)}, x_{\varphi(1)}, \dots`$, where $`\varphi(0) < \varphi(1) < \cdots`$.
   - [`exists_lub`](#decl-exists-lub): **Completeness 3 (least upper bounds).** A nonempty set of reals that is bounded above has a least upper bound $`b`$: an upper bound such that elements of the set come within any $`\varepsilon`$ of it.
+- [The real numbers: the mean value theorem](#the-real-numbers-the-mean-value-theorem)
+  - [`HasDerivR`](#decl-hasderivr): $`g'(x) = d`$ for a real function $`g`$: given $`\varepsilon > 0`$ there is $`\delta > 0`$ with $`\left\lvert \frac{g(x+h) - g(x)}{h} - d\right\rvert < \varepsilon`$ whenever $`0 < \lvert h\rvert < \delta`$.
+  - [`hasDerivR_iff`](#decl-hasderivr-iff): Our real derivative is Mathlib's `HasDerivAt`.
+  - [`mean_value`](#decl-mean-value): **The mean value theorem.** If $`g`$ has derivative $`g'(t)`$ at every $`t`$ between $`a`$ and $`b`$, then $`g(b) - g(a) = g'(c)(b - a)`$ for some $`c`$ between $`a`$ and $`b`$.
 
 <pre>
 <b>module</b>
@@ -697,6 +704,157 @@ $`\varepsilon`$ of it.
   <i>-- ⊢ ∃ x ∈ S, sSup S - ε &lt; x</i>
   exact <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/ConditionallyCompleteLattice/Basic.lean#L265" title="exists_lt_of_lt_csSup {α : Type u_1} [ConditionallyCompleteLinearOrder α] {s : Set α} {b : α} (hs : s.Nonempty) (hb : b &lt; sSup s) : ∃ a ∈ s, b &lt; a">exists_lt_of_lt_csSup</a> <span title="hne : S.Nonempty">hne</span> (<b>by</b> linarith only [<span title="hε : ε &gt; 0">hε</span>])
   <i>-- ✓ goal closed</i>
+</pre>
+
+<sub>**Used by:** [`exists_max`](Ch01/S04_LimitsAndCompactSets.md#decl-iscompactset-exists-max "LangComplex.IsCompactSet.exists_max {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {S : Set C} (hS : IsCompactSet S) (hne : S.Nonempty) {f : C → ℝ} (hf : ContinuousOn' (fun z => ↑(f z)) S) : ∃ v ∈ S, ∀ z ∈ S, f z ≤ f v")</sub>
+
+<sub>[↑ contents](#contents)</sub>
+
+<a id="the-real-numbers-the-mean-value-theorem"></a>
+
+## The real numbers: the mean value theorem
+
+In I §6, for the converse of the Cauchy–Riemann equations, Lang needs one theorem of
+one-variable calculus: the **mean value theorem**. It too rests on completeness (its
+proof goes through Rolle's theorem and the existence of maxima), but we take it as given,
+like the three facts above.
+
+We state it for Lang's derivative of a real function, the limit of the Newton quotient,
+written in $`\varepsilon`$–$`\delta`$ form like everything else in the book.
+
+<a id="decl-hasderivr"></a>
+
+$`g'(x) = d`$ for a real function $`g`$: given $`\varepsilon > 0`$ there is $`\delta > 0`$
+with $`\left\lvert \frac{g(x+h) - g(x)}{h} - d\right\rvert < \varepsilon`$ whenever
+$`0 < \lvert h\rvert < \delta`$.
+
+<pre>
+<b>def</b> <a href="#decl-hasderivr" title="Reals.HasDerivR (g : ℝ → ℝ) (x d : ℝ) : Prop">HasDerivR</a> (<span title="g : ℝ → ℝ">g</span> : ℝ → ℝ) (<span title="x : ℝ">x</span> <span title="d : ℝ">d</span> : ℝ) : Prop :=
+  ∀ <span title="ε : ℝ">ε</span> &gt; 0, ∃ <span title="δ : ℝ">δ</span> &gt; 0, ∀ <span title="h : ℝ">h</span> ≠ 0, |<span title="h : ℝ">h</span>| &lt; <span title="δ : ℝ">δ</span> → |(<span title="g : ℝ → ℝ">g</span> (<span title="x : ℝ">x</span> + <span title="h : ℝ">h</span>) - <span title="g : ℝ → ℝ">g</span> <span title="x : ℝ">x</span>) / <span title="h : ℝ">h</span> - <span title="d : ℝ">d</span>| &lt; <span title="ε : ℝ">ε</span>
+</pre>
+
+<sub>**Used to build:** [`HasPartialX`](Ch01/S06_CauchyRiemann.md#decl-haspartialx "LangComplex.HasPartialX (u : ℝ → ℝ → ℝ) (x y p : ℝ) : Prop"), [`HasPartialY`](Ch01/S06_CauchyRiemann.md#decl-haspartialy "LangComplex.HasPartialY (u : ℝ → ℝ → ℝ) (x y q : ℝ) : Prop") · **Results about it:** [`hasDerivR_unique`](Ch01/S06_CauchyRiemann.md#decl-hasderivr-unique "LangComplex.hasDerivR_unique {g : ℝ → ℝ} {x d d' : ℝ} (h : HasDerivR g x d) (h' : HasDerivR g x d') : d = d'"), [`hasDerivR_iff`](#decl-hasderivr-iff "Reals.hasDerivR_iff (g : ℝ → ℝ) (x d : ℝ) : HasDerivR g x d ↔ HasDerivAt g d x"), [`mean_value`](#decl-mean-value "Reals.mean_value {g g' : ℝ → ℝ} {a b : ℝ} (hg : ∀ t ∈ Set.uIcc a b, HasDerivR g t (g' t)) : ∃ c ∈ Set.uIcc a b, g b - g a = g' c * (b - a)")</sub>
+
+<a id="decl-hasderivr-iff"></a>
+
+Our real derivative is Mathlib's `HasDerivAt`.
+
+<pre>
+<b>theorem</b> <a href="#decl-hasderivr-iff" title="Reals.hasDerivR_iff (g : ℝ → ℝ) (x d : ℝ) : HasDerivR g x d ↔ HasDerivAt g d x">hasDerivR_iff</a> (<span title="g : ℝ → ℝ">g</span> : ℝ → ℝ) (<span title="x : ℝ">x</span> <span title="d : ℝ">d</span> : ℝ) : <a href="#decl-hasderivr" title="Reals.HasDerivR (g : ℝ → ℝ) (x d : ℝ) : Prop">HasDerivR</a> <span title="g : ℝ → ℝ">g</span> <span title="x : ℝ">x</span> <span title="d : ℝ">d</span> ↔ <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Basic.lean#L130" title="HasDerivAt {𝕜 : Type u} [NontriviallyNormedField 𝕜] {F : Type v} [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] [ContinuousSMul 𝕜 F] (f : 𝕜 → F) (f' : F) (x : 𝕜) : Prop">HasDerivAt</a> <span title="g : ℝ → ℝ">g</span> <span title="d : ℝ">d</span> <span title="x : ℝ">x</span> := <b>by</b>
+  <i>-- g : ℝ → ℝ</i>
+  <i>-- x d : ℝ</i>
+  <i>-- ⊢ HasDerivR g x d ↔ HasDerivAt g d x</i>
+  rw [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Slope.lean#L82" title="hasDerivAt_iff_tendsto_slope_zero {𝕜 : Type u} [NontriviallyNormedField 𝕜] {F : Type v} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : 𝕜 → F} {f' : F} {x : 𝕜} : HasDerivAt f f' x ↔ Filter.Tendsto (fun t =&gt; t⁻¹ • (f (x + t) - f x)) (nhdsWithin 0 {0}ᶜ) (nhds f')">hasDerivAt_iff_tendsto_slope_zero</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L864" title="Metric.tendsto_nhdsWithin_nhds {α : Type u} {β : Type v} [PseudoMetricSpace α] {s : Set α} [PseudoMetricSpace β] {f : α → β} {a : α} {b : β} : Filter.Tendsto f (nhdsWithin a s) (nhds b) ↔ ∀ ε &gt; 0, ∃ δ &gt; 0, ∀ ⦃x : α⦄, x ∈ s → dist x a &lt; δ → dist (f x) b &lt; ε">Metric.tendsto_nhdsWithin_nhds</a>]
+  <i>-- after rewriting with `hasDerivAt_iff_tendsto_slope_zero`:</i>
+  <i>--   ⊢ HasDerivR g x d ↔</i>
+  <i>--       Filter.Tendsto (fun t =&gt; t⁻¹ • (g (x + t) - g x)) (nhdsWithin 0 {0}ᶜ) (nhds d)</i>
+  <i>-- after rewriting with `Metric.tendsto_nhdsWithin_nhds`:</i>
+  <i>--   ⊢ HasDerivR g x d ↔</i>
+  <i>--       ∀ ε &gt; 0,</i>
+  <i>--         ∃ δ &gt; 0,</i>
+  <i>--           ∀ ⦃x_1 : ℝ⦄,</i>
+  <i>--             x_1 ∈ {0}ᶜ → dist x_1 0 &lt; δ → dist (x_1⁻¹ • (g (x + x_1) - g x)) d &lt; ε</i>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/PropLemmas.lean#L291" title="forall₂_congr {α : Sort u_1} {β : α → Sort u_2} {p q : (a : α) → β a → Prop} (h : ∀ (a : α) (b : β a), p a b ↔ q a b) : (∀ (a : α) (b : β a), p a b) ↔ ∀ (a : α) (b : β a), q a b">forall₂_congr</a> <b>fun</b> <span title="ε : ℝ">ε</span> _ =&gt; <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/PropLemmas.lean#L286" title="exists_congr {α : Sort u_1} {p q : α → Prop} (h : ∀ (a : α), p a ↔ q a) : (∃ a, p a) ↔ ∃ a, q a">exists_congr</a> <b>fun</b> <span title="δ : ℝ">δ</span> =&gt; <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/SimpLemmas.lean#L306" title="and_congr_right {a b c : Prop} (h : a → (b ↔ c)) : a ∧ b ↔ a ∧ c">and_congr_right</a> <b>fun</b> _ =&gt; ?_
+  <i>-- x d ε : ℝ</i>
+  <i>-- x✝¹ : ε &gt; 0</i>
+  <i>-- δ : ℝ</i>
+  <i>-- x✝ : δ &gt; 0</i>
+  <i>-- ⊢ (∀ (h : ℝ), h ≠ 0 → |h| &lt; δ → |(g (x + h) - g x) / h - d| &lt; ε) ↔</i>
+  <i>--     ∀ ⦃x_1 : ℝ⦄, x_1 ∈ {0}ᶜ → dist x_1 0 &lt; δ → dist (x_1⁻¹ • (g (x + x_1) - g x)) d &lt; ε</i>
+  refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/PropLemmas.lean#L283" title="forall_congr' {α : Sort u_1} {p q : α → Prop} (h : ∀ (a : α), p a ↔ q a) : (∀ (a : α), p a) ↔ ∀ (a : α), q a">forall_congr'</a> <b>fun</b> <span title="h : ℝ">h</span> =&gt; ?_
+  <i>-- h : ℝ</i>
+  <i>-- ⊢ h ≠ 0 → |h| &lt; δ → |(g (x + h) - g x) / h - d| &lt; ε ↔</i>
+  <i>--     h ∈ {0}ᶜ → dist h 0 &lt; δ → dist (h⁻¹ • (g (x + h) - g x)) d &lt; ε</i>
+  simp only [<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Operations.lean#L112" title="Set.mem_compl_iff {α : Type u} (s : Set α) (x : α) : x ∈ sᶜ ↔ x ∉ s">Set.mem_compl_iff</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Insert.lean#L159" title="Set.mem_singleton_iff {α : Type u_1} {a b : α} : a ∈ {b} ↔ a = b">Set.mem_singleton_iff</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L1126" title="Real.dist_eq (x y : ℝ) : dist x y = |x - y|">Real.dist_eq</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Basic.lean#L352" title="sub_zero {G : Type u_3} [SubNegZeroMonoid G] (a : G) : a - 0 = a">sub_zero</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Action/Defs.lean#L72" title="smul_eq_mul {α : Type u_9} [Mul α] (a b : α) : a • b = a * b">smul_eq_mul</a>,
+    <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Basic.lean#L529" title="div_eq_inv_mul {α : Type u_1} [DivisionCommMonoid α] (a b : α) : a / b = b⁻¹ * a">div_eq_inv_mul</a>]
+  <i>-- ✓ goal closed</i>
+</pre>
+
+<sub>**About:** [`HasDerivR`](#decl-hasderivr "Reals.HasDerivR (g : ℝ → ℝ) (x d : ℝ) : Prop")<br>**Used by:** [`mean_value`](#decl-mean-value "Reals.mean_value {g g' : ℝ → ℝ} {a b : ℝ} (hg : ∀ t ∈ Set.uIcc a b, HasDerivR g t (g' t)) : ∃ c ∈ Set.uIcc a b, g b - g a = g' c * (b - a)")</sub>
+
+<a id="decl-mean-value"></a>
+
+**The mean value theorem.** If $`g`$ has derivative $`g'(t)`$ at every $`t`$ between $`a`$
+and $`b`$, then $`g(b) - g(a) = g'(c)(b - a)`$ for some $`c`$ between $`a`$ and $`b`$. (We allow
+$`b < a`$; `Set.uIcc a b` is the closed interval between them in either order.)
+
+<pre>
+<b>theorem</b> <a href="#decl-mean-value" title="Reals.mean_value {g g' : ℝ → ℝ} {a b : ℝ} (hg : ∀ t ∈ Set.uIcc a b, HasDerivR g t (g' t)) : ∃ c ∈ Set.uIcc a b, g b - g a = g' c * (b - a)">mean_value</a> {<span title="g : ℝ → ℝ">g</span> <span title="g' : ℝ → ℝ">g'</span> : ℝ → ℝ} {<span title="a : ℝ">a</span> <span title="b : ℝ">b</span> : ℝ} (<span title="hg : ∀ t ∈ Set.uIcc a b, HasDerivR g t (g' t)">hg</span> : ∀ <span title="t : ℝ">t</span> ∈ <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/UnorderedInterval.lean#L59" title="Set.uIcc {α : Type u_1} [Lattice α] (a b : α) : Set α">Set.uIcc</a> <span title="a : ℝ">a</span> <span title="b : ℝ">b</span>, <a href="#decl-hasderivr" title="Reals.HasDerivR (g : ℝ → ℝ) (x d : ℝ) : Prop">HasDerivR</a> <span title="g : ℝ → ℝ">g</span> <span title="t : ℝ">t</span> (<span title="g' : ℝ → ℝ">g'</span> <span title="t : ℝ">t</span>)) :
+    ∃ <span title="c : ℝ">c</span> ∈ <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/UnorderedInterval.lean#L59" title="Set.uIcc {α : Type u_1} [Lattice α] (a b : α) : Set α">Set.uIcc</a> <span title="a : ℝ">a</span> <span title="b : ℝ">b</span>, <span title="g : ℝ → ℝ">g</span> <span title="b : ℝ">b</span> - <span title="g : ℝ → ℝ">g</span> <span title="a : ℝ">a</span> = <span title="g' : ℝ → ℝ">g'</span> <span title="c : ℝ">c</span> * (<span title="b : ℝ">b</span> - <span title="a : ℝ">a</span>) := <b>by</b>
+  <i>-- g g' : ℝ → ℝ</i>
+  <i>-- a b : ℝ</i>
+  <i>-- hg : ∀ t ∈ Set.uIcc a b, HasDerivR g t (g' t)</i>
+  <i>-- ⊢ ∃ c ∈ Set.uIcc a b, g b - g a = g' c * (b - a)</i>
+  <b>have</b> <span title="hd : ∀ t ∈ Set.uIcc a b, HasDerivAt g (g' t) t">hd</span> : ∀ <span title="t : ℝ">t</span> ∈ <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/UnorderedInterval.lean#L59" title="Set.uIcc {α : Type u_1} [Lattice α] (a b : α) : Set α">Set.uIcc</a> <span title="a : ℝ">a</span> <span title="b : ℝ">b</span>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Basic.lean#L130" title="HasDerivAt {𝕜 : Type u} [NontriviallyNormedField 𝕜] {F : Type v} [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] [ContinuousSMul 𝕜 F] (f : 𝕜 → F) (f' : F) (x : 𝕜) : Prop">HasDerivAt</a> <span title="g : ℝ → ℝ">g</span> (<span title="g' : ℝ → ℝ">g'</span> <span title="t : ℝ">t</span>) <span title="t : ℝ">t</span> :=
+    <b>fun</b> <span title="t : ℝ">t</span> <span title="ht : t ∈ Set.uIcc a b">ht</span> =&gt; (<a href="#decl-hasderivr-iff" title="Reals.hasDerivR_iff (g : ℝ → ℝ) (x d : ℝ) : HasDerivR g x d ↔ HasDerivAt g d x">hasDerivR_iff</a> <span title="g : ℝ → ℝ">g</span> <span title="t : ℝ">t</span> (<span title="g' : ℝ → ℝ">g'</span> <span title="t : ℝ">t</span>)).mp (<span title="hg : ∀ t ∈ Set.uIcc a b, HasDerivR g t (g' t)">hg</span> <span title="t : ℝ">t</span> <span title="ht : t ∈ Set.uIcc a b">ht</span>)
+  <i>-- hd : ∀ t ∈ Set.uIcc a b, HasDerivAt g (g' t) t</i>
+  <i>-- ⊢ ∃ c ∈ Set.uIcc a b, g b - g a = g' c * (b - a)</i>
+  rcases <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L102" title="lt_trichotomy {α : Type u_1} [LinearOrder α] (a b : α) : a &lt; b ∨ a = b ∨ b &lt; a">lt_trichotomy</a> <span title="a : ℝ">a</span> <span title="b : ℝ">b</span> <b>with</b> <span title="hab : a &lt; b">hab</span> | <span title="h._@.1766539651._hygCtx._hyg.168 : a = b">rfl</span> | <span title="hba : b &lt; a">hba</span>
+  <i>-- case inl</i>
+  <i>-- hab : a &lt; b</i>
+  <i>-- ⊢ ∃ c ∈ Set.uIcc a b, g b - g a = g' c * (b - a)</i>
+  <i>--</i>
+  <i>-- case inr.inl</i>
+  <i>-- a : ℝ</i>
+  <i>-- hg : ∀ t ∈ Set.uIcc a a, HasDerivR g t (g' t)</i>
+  <i>-- hd : ∀ t ∈ Set.uIcc a a, HasDerivAt g (g' t) t</i>
+  <i>-- ⊢ ∃ c ∈ Set.uIcc a a, g a - g a = g' c * (a - a)</i>
+  <i>--</i>
+  <i>-- case inr.inr</i>
+  <i>-- hba : b &lt; a</i>
+  <i>-- ⊢ ∃ c ∈ Set.uIcc a b, g b - g a = g' c * (b - a)</i>
+  · <b>have</b> <span title="hcont : ContinuousOn g (Set.Icc a b)">hcont</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Defs/Filter.lean#L194" title="ContinuousOn {X : Type u_1} {Y : Type u_2} [TopologicalSpace X] [TopologicalSpace Y] (f : X → Y) (s : Set X) : Prop">ContinuousOn</a> <span title="g : ℝ → ℝ">g</span> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/Defs.lean#L80" title="Set.Icc {α : Type u_1} [Preorder α] (a b : α) : Set α">Set.Icc</a> <span title="a : ℝ">a</span> <span title="b : ℝ">b</span>) := <b>fun</b> <span title="t : ℝ">t</span> <span title="ht : t ∈ Set.Icc a b">ht</span> =&gt;
+      (<span title="hd : ∀ t ∈ Set.uIcc a b, HasDerivAt g (g' t) t">hd</span> <span title="t : ℝ">t</span> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/UnorderedInterval.lean#L90" title="Set.Icc_subset_uIcc {α : Type u_1} [Lattice α] {a b : α} : Set.Icc a b ⊆ Set.uIcc a b">Set.Icc_subset_uIcc</a> <span title="ht : t ∈ Set.Icc a b">ht</span>)).continuousAt.continuousWithinAt
+    <i>-- case inl</i>
+    <i>-- hcont : ContinuousOn g (Set.Icc a b)</i>
+    <i>-- ⊢ ∃ c ∈ Set.uIcc a b, g b - g a = g' c * (b - a)</i>
+    obtain ⟨<span title="c : ℝ">c</span>, <span title="hc : c ∈ Set.Ioo a b">hc</span>, <span title="hc' : g' c = (g b - g a) / (b - a)">hc'</span>⟩ := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/MeanValue.lean#L124" title="exists_hasDerivAt_eq_slope (f f' : ℝ → ℝ) {a b : ℝ} (hab : a &lt; b) (hfc : ContinuousOn f (Set.Icc a b)) (hff' : ∀ x ∈ Set.Ioo a b, HasDerivAt f (f' x) x) : ∃ c ∈ Set.Ioo a b, f' c = (f b - f a) / (b - a)">exists_hasDerivAt_eq_slope</a> <span title="g : ℝ → ℝ">g</span> <span title="g' : ℝ → ℝ">g'</span> <span title="hab : a &lt; b">hab</span> <span title="hcont : ContinuousOn g (Set.Icc a b)">hcont</span>
+      (<b>fun</b> <span title="t : ℝ">t</span> <span title="ht : t ∈ Set.Ioo a b">ht</span> =&gt; <span title="hd : ∀ t ∈ Set.uIcc a b, HasDerivAt g (g' t) t">hd</span> <span title="t : ℝ">t</span> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/UnorderedInterval.lean#L90" title="Set.Icc_subset_uIcc {α : Type u_1} [Lattice α] {a b : α} : Set.Icc a b ⊆ Set.uIcc a b">Set.Icc_subset_uIcc</a> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/Basic.lean#L333" title="Set.Ioo_subset_Icc_self {α : Type u_1} [Preorder α] {a b : α} : Set.Ioo a b ⊆ Set.Icc a b">Set.Ioo_subset_Icc_self</a> <span title="ht : t ∈ Set.Ioo a b">ht</span>)))
+    <i>-- case inl</i>
+    <i>-- c : ℝ</i>
+    <i>-- hc : c ∈ Set.Ioo a b</i>
+    <i>-- hc' : g' c = (g b - g a) / (b - a)</i>
+    <i>-- ⊢ ∃ c ∈ Set.uIcc a b, g b - g a = g' c * (b - a)</i>
+    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="c : ℝ">c</span>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/UnorderedInterval.lean#L90" title="Set.Icc_subset_uIcc {α : Type u_1} [Lattice α] {a b : α} : Set.Icc a b ⊆ Set.uIcc a b">Set.Icc_subset_uIcc</a> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/Basic.lean#L333" title="Set.Ioo_subset_Icc_self {α : Type u_1} [Preorder α] {a b : α} : Set.Ioo a b ⊆ Set.Icc a b">Set.Ioo_subset_Icc_self</a> <span title="hc : c ∈ Set.Ioo a b">hc</span>), ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
+    <i>-- case inl</i>
+    <i>-- ⊢ g b - g a = g' c * (b - a)</i>
+    rw [<span title="hc' : g' c = (g b - g a) / (b - a)">hc'</span>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#L339" title="div_mul_cancel₀ {G₀ : Type u_3} [GroupWithZero G₀] {b : G₀} (a : G₀) (h : b ≠ 0) : a / b * b = a">div_mul_cancel₀</a> _ (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Basic.lean#L762" title="sub_ne_zero {G : Type u_3} [AddGroup G] {a b : G} : a - b ≠ 0 ↔ a ≠ b">sub_ne_zero</a>.mpr <span title="hab : a &lt; b">hab</span>.ne')]
+    <i>-- after rewriting with `hc'`:</i>
+    <i>--   case inl</i>
+    <i>--   ⊢ g b - g a = (g b - g a) / (b - a) * (b - a)</i>
+    <i>-- after rewriting with `div_mul_cancel₀ _ (sub_ne_zero.mpr hab.ne')`:</i>
+    <i>--   case inl</i>
+    <i>--   ⊢ g b - g a = g b - g a</i>
+    <i>-- ✓ goal closed (`rw` finishes by trying `rfl`)</i>
+  · exact <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="a : ℝ">a</span>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/UnorderedInterval.lean#L93" title="Set.left_mem_uIcc {α : Type u_1} [Lattice α] {a b : α} : a ∈ Set.uIcc a b">Set.left_mem_uIcc</a>, <b>by</b> ring<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
+    <i>-- ✓ goal closed</i>
+  · <b>have</b> <span title="hcont : ContinuousOn g (Set.Icc b a)">hcont</span> : <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Defs/Filter.lean#L194" title="ContinuousOn {X : Type u_1} {Y : Type u_2} [TopologicalSpace X] [TopologicalSpace Y] (f : X → Y) (s : Set X) : Prop">ContinuousOn</a> <span title="g : ℝ → ℝ">g</span> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/Defs.lean#L80" title="Set.Icc {α : Type u_1} [Preorder α] (a b : α) : Set α">Set.Icc</a> <span title="b : ℝ">b</span> <span title="a : ℝ">a</span>) := <b>fun</b> <span title="t : ℝ">t</span> <span title="ht : t ∈ Set.Icc b a">ht</span> =&gt;
+      (<span title="hd : ∀ t ∈ Set.uIcc a b, HasDerivAt g (g' t) t">hd</span> <span title="t : ℝ">t</span> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/UnorderedInterval.lean#L91" title="Set.Icc_subset_uIcc' {α : Type u_1} [Lattice α] {a b : α} : Set.Icc b a ⊆ Set.uIcc a b">Set.Icc_subset_uIcc'</a> <span title="ht : t ∈ Set.Icc b a">ht</span>)).continuousAt.continuousWithinAt
+    <i>-- case inr.inr</i>
+    <i>-- hcont : ContinuousOn g (Set.Icc b a)</i>
+    <i>-- ⊢ ∃ c ∈ Set.uIcc a b, g b - g a = g' c * (b - a)</i>
+    obtain ⟨<span title="c : ℝ">c</span>, <span title="hc : c ∈ Set.Ioo b a">hc</span>, <span title="hc' : g' c = (g a - g b) / (a - b)">hc'</span>⟩ := <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/MeanValue.lean#L124" title="exists_hasDerivAt_eq_slope (f f' : ℝ → ℝ) {a b : ℝ} (hab : a &lt; b) (hfc : ContinuousOn f (Set.Icc a b)) (hff' : ∀ x ∈ Set.Ioo a b, HasDerivAt f (f' x) x) : ∃ c ∈ Set.Ioo a b, f' c = (f b - f a) / (b - a)">exists_hasDerivAt_eq_slope</a> <span title="g : ℝ → ℝ">g</span> <span title="g' : ℝ → ℝ">g'</span> <span title="hba : b &lt; a">hba</span> <span title="hcont : ContinuousOn g (Set.Icc b a)">hcont</span>
+      (<b>fun</b> <span title="t : ℝ">t</span> <span title="ht : t ∈ Set.Ioo b a">ht</span> =&gt; <span title="hd : ∀ t ∈ Set.uIcc a b, HasDerivAt g (g' t) t">hd</span> <span title="t : ℝ">t</span> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/UnorderedInterval.lean#L91" title="Set.Icc_subset_uIcc' {α : Type u_1} [Lattice α] {a b : α} : Set.Icc b a ⊆ Set.uIcc a b">Set.Icc_subset_uIcc'</a> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/Basic.lean#L333" title="Set.Ioo_subset_Icc_self {α : Type u_1} [Preorder α] {a b : α} : Set.Ioo a b ⊆ Set.Icc a b">Set.Ioo_subset_Icc_self</a> <span title="ht : t ∈ Set.Ioo b a">ht</span>)))
+    <i>-- case inr.inr</i>
+    <i>-- c : ℝ</i>
+    <i>-- hc : c ∈ Set.Ioo b a</i>
+    <i>-- hc' : g' c = (g a - g b) / (a - b)</i>
+    <i>-- ⊢ ∃ c ∈ Set.uIcc a b, g b - g a = g' c * (b - a)</i>
+    refine <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟨</a><span title="c : ℝ">c</span>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/UnorderedInterval.lean#L91" title="Set.Icc_subset_uIcc' {α : Type u_1} [Lattice α] {a b : α} : Set.Icc b a ⊆ Set.uIcc a b">Set.Icc_subset_uIcc'</a> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Interval/Set/Basic.lean#L333" title="Set.Ioo_subset_Icc_self {α : Type u_1} [Preorder α] {a b : α} : Set.Ioo a b ⊆ Set.Icc a b">Set.Ioo_subset_Icc_self</a> <span title="hc : c ∈ Set.Ioo b a">hc</span>), ?_<a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" title="Exists.intro {α : Sort u} {p : α → Prop} (w : α) (h : p w) : Exists p">⟩</a>
+    <i>-- case inr.inr</i>
+    <i>-- ⊢ g b - g a = g' c * (b - a)</i>
+    rw [<span title="hc' : g' c = (g a - g b) / (a - b)">hc'</span>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Basic.lean#L567" title="div_mul_eq_mul_div {α : Type u_1} [DivisionCommMonoid α] (a b c : α) : a / b * c = a * c / b">div_mul_eq_mul_div</a>, <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#L352" title="eq_div_iff {G₀ : Type u_3} [GroupWithZero G₀] {a b c : G₀} (hb : b ≠ 0) : c = a / b ↔ c * b = a">eq_div_iff</a> (<a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Basic.lean#L762" title="sub_ne_zero {G : Type u_3} [AddGroup G] {a b : G} : a - b ≠ 0 ↔ a ≠ b">sub_ne_zero</a>.mpr <span title="hba : b &lt; a">hba</span>.ne')]
+    <i>-- after rewriting with `hc'`:</i>
+    <i>--   case inr.inr</i>
+    <i>--   ⊢ g b - g a = (g a - g b) / (a - b) * (b - a)</i>
+    <i>-- after rewriting with `div_mul_eq_mul_div`:</i>
+    <i>--   case inr.inr</i>
+    <i>--   ⊢ g b - g a = (g a - g b) * (b - a) / (a - b)</i>
+    <i>-- after rewriting with `eq_div_iff (sub_ne_zero.mpr hba.ne')`:</i>
+    <i>--   case inr.inr</i>
+    <i>--   ⊢ (g b - g a) * (a - b) = (g a - g b) * (b - a)</i>
+    ring
+    <i>-- ✓ goal closed</i>
 
 <b>end</b> Reals
 
@@ -705,7 +863,7 @@ $`\varepsilon`$ of it.
 <b>end</b>
 </pre>
 
-<sub>**Used by:** [`exists_max`](Ch01/S04_LimitsAndCompactSets.md#decl-iscompactset-exists-max "LangComplex.IsCompactSet.exists_max {C : Type u_1} [CommRing C] [Algebra ℝ C] [LangComplex C] {S : Set C} (hS : IsCompactSet S) (hne : S.Nonempty) {f : C → ℝ} (hf : ContinuousOn' (fun z => ↑(f z)) S) : ∃ v ∈ S, ∀ z ∈ S, f z ≤ f v")</sub>
+<sub>**About:** [`HasDerivR`](#decl-hasderivr "Reals.HasDerivR (g : ℝ → ℝ) (x d : ℝ) : Prop") · **Uses:** [`hasDerivR_iff`](#decl-hasderivr-iff "Reals.hasDerivR_iff (g : ℝ → ℝ) (x d : ℝ) : HasDerivR g x d ↔ HasDerivAt g d x")<br>**Used by:** [`hasRealDiff_of_continuous_partials`](Ch01/S06_CauchyRiemann.md#decl-hasrealdiff-of-continuous-partials "LangComplex.hasRealDiff_of_continuous_partials {u ux uy : ℝ → ℝ → ℝ} {x y δ₀ : ℝ} (hδ₀ : 0 < δ₀) (hx : ∀ (s t : ℝ), |s - x| < δ₀ → |t - y| < δ₀ → HasPartialX u s t (ux s t)) (hy : ∀ (s t : ℝ), |s - x| < δ₀ → |t - y| < δ₀ → HasPartialY u s t (uy s t)) (cx : ContinuousAt₂ ux x y) (cy : ContinuousAt…")</sub>
 
 <sub>[↑ contents](#contents)</sub>
 

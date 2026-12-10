@@ -517,7 +517,8 @@ theorem hasDeriv_iff_exists_phi (f : C → C) (z a : C) :
   classical
   constructor
   · intro hf
-    refine ⟨fun h => if h = 0 then 0 else newtonQuot f z h - a, by simp only [↓reduceIte], fun h => ?_, ?_⟩
+    refine ⟨fun h => if h = 0 then 0 else newtonQuot f z h - a, by simp only [↓reduceIte],
+      fun h => ?_, ?_⟩
     · by_cases h0 : h = 0
       · rw [h0, add_zero, sub_self, mul_zero, zero_mul, add_zero]
       · simp only [h0, ↓reduceIte]

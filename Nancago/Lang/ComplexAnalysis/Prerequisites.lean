@@ -30,6 +30,9 @@ assume it. The list grows as we read further into the book.
 Interfaces must be pinned down carefully. For instance, $\pi > 0$ does not follow from
 the other facts: replacing $\sin$ by $-\sin$ and $\pi$ by $-\pi$ satisfies all of them.
 So `pi_pos` is listed separately.
+
+The second half of the file lists what Lang assumes about the **real numbers** themselves:
+three forms of their completeness (from I §4) and the mean value theorem (from I §6).
 -/
 
 @[expose] public section
@@ -246,6 +249,53 @@ theorem exists_lub {S : Set ℝ} (hne : S.Nonempty) (hB : ∃ B, ∀ x ∈ S, x 
   have bdd : BddAbove S := ⟨B, hB⟩
   refine ⟨sSup S, fun x hx => le_csSup bdd hx, fun ε hε => ?_⟩
   exact exists_lt_of_lt_csSup hne (by linarith only [hε])
+
+/-! ## The real numbers: the mean value theorem
+
+In I §6, for the converse of the Cauchy–Riemann equations, Lang needs one theorem of
+one-variable calculus: the **mean value theorem**. It too rests on completeness (its
+proof goes through Rolle's theorem and the existence of maxima), but we take it as given,
+like the three facts above.
+
+We state it for Lang's derivative of a real function, the limit of the Newton quotient,
+written in $\varepsilon$–$\delta$ form like everything else in the book. -/
+
+/-- $g'(x) = d$ for a real function $g$: given $\varepsilon > 0$ there is $\delta > 0$
+with $\left\lvert \frac{g(x+h) - g(x)}{h} - d\right\rvert < \varepsilon$ whenever
+$0 < \lvert h\rvert < \delta$. -/
+def HasDerivR (g : ℝ → ℝ) (x d : ℝ) : Prop :=
+  ∀ ε > 0, ∃ δ > 0, ∀ h ≠ 0, |h| < δ → |(g (x + h) - g x) / h - d| < ε
+
+/-- Our real derivative is Mathlib's `HasDerivAt`. -/
+theorem hasDerivR_iff (g : ℝ → ℝ) (x d : ℝ) : HasDerivR g x d ↔ HasDerivAt g d x := by
+  rw [hasDerivAt_iff_tendsto_slope_zero, Metric.tendsto_nhdsWithin_nhds]
+  refine forall₂_congr fun ε _ => exists_congr fun δ => and_congr_right fun _ => ?_
+  refine forall_congr' fun h => ?_
+  simp only [Set.mem_compl_iff, Set.mem_singleton_iff, Real.dist_eq, sub_zero, smul_eq_mul,
+    div_eq_inv_mul]
+
+/-- **The mean value theorem.** If $g$ has derivative $g'(t)$ at every $t$ between $a$
+and $b$, then $g(b) - g(a) = g'(c)(b - a)$ for some $c$ between $a$ and $b$. (We allow
+$b < a$; `Set.uIcc a b` is the closed interval between them in either order.) -/
+theorem mean_value {g g' : ℝ → ℝ} {a b : ℝ} (hg : ∀ t ∈ Set.uIcc a b, HasDerivR g t (g' t)) :
+    ∃ c ∈ Set.uIcc a b, g b - g a = g' c * (b - a) := by
+  have hd : ∀ t ∈ Set.uIcc a b, HasDerivAt g (g' t) t :=
+    fun t ht => (hasDerivR_iff g t (g' t)).mp (hg t ht)
+  rcases lt_trichotomy a b with hab | rfl | hba
+  · have hcont : ContinuousOn g (Set.Icc a b) := fun t ht =>
+      (hd t (Set.Icc_subset_uIcc ht)).continuousAt.continuousWithinAt
+    obtain ⟨c, hc, hc'⟩ := exists_hasDerivAt_eq_slope g g' hab hcont
+      (fun t ht => hd t (Set.Icc_subset_uIcc (Set.Ioo_subset_Icc_self ht)))
+    refine ⟨c, Set.Icc_subset_uIcc (Set.Ioo_subset_Icc_self hc), ?_⟩
+    rw [hc', div_mul_cancel₀ _ (sub_ne_zero.mpr hab.ne')]
+  · exact ⟨a, Set.left_mem_uIcc, by ring⟩
+  · have hcont : ContinuousOn g (Set.Icc b a) := fun t ht =>
+      (hd t (Set.Icc_subset_uIcc' ht)).continuousAt.continuousWithinAt
+    obtain ⟨c, hc, hc'⟩ := exists_hasDerivAt_eq_slope g g' hba hcont
+      (fun t ht => hd t (Set.Icc_subset_uIcc' (Set.Ioo_subset_Icc_self ht)))
+    refine ⟨c, Set.Icc_subset_uIcc' (Set.Ioo_subset_Icc_self hc), ?_⟩
+    rw [hc', div_mul_eq_mul_div, eq_div_iff (sub_ne_zero.mpr hba.ne')]
+    ring
 
 end Reals
 
