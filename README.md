@@ -128,6 +128,11 @@ no record in the proof. We recover most of these from the goal states.
     $`e^{z+w} = e^ze^w`$, Chapter I's $`e^z`$ is the exponential series, and
     $`\sin^2 z + \cos^2 z = 1`$; inverses (Theorem 3.3) and compositions (Theorem 3.4)
     of convergent series converge, by Lang's dominating series.
+  - [§4 Analytic Functions](site/Lang/ComplexAnalysis/Ch02/S04_AnalyticFunctions.html):
+    analytic functions, uniqueness of the expansion, sums, products, quotients and
+    composites; Theorem 4.1 (a power series is analytic on its disc of convergence), with
+    the interchange of summation of an absolutely convergent double series that Lang
+    assumes; the expansion of $`z^2/(z + 2)`$ at $`1`$.
 - [What Lang assumes from calculus and real analysis](site/Lang/ComplexAnalysis/Prerequisites.html):
   the facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
   uses (up to Stirling's formula and Taylor series, in II §2–3), as an interface (Mathlib

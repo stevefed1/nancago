@@ -13,3 +13,4 @@ public import Nancago.Lang.ComplexAnalysis.Ch01.S07_AnglesUnderHolomorphicMaps
 public import Nancago.Lang.ComplexAnalysis.Ch02.S01_FormalPowerSeries
 public import Nancago.Lang.ComplexAnalysis.Ch02.S02_ConvergentPowerSeries
 public import Nancago.Lang.ComplexAnalysis.Ch02.S03_FormalAndConvergent
+public import Nancago.Lang.ComplexAnalysis.Ch02.S04_AnalyticFunctions
