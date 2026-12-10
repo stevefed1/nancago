@@ -62,6 +62,9 @@
   `linarith only [h₁, h₂]`. To demonstrate that something *fails*, use
   `fail_if_success tac`, which Lean checks.
 - Links between chapters point at the woven `.html` pages, relative to the page.
+- The sidebar lists every page, and under the current one its `##`/`###` headings
+  (not declarations); `nancago.js` highlights the heading being read and keeps it in view
+  in the sidebar. Hidden under 800px wide, where the page's own Contents list serves.
 - Copy buttons (per code block, and "Copy page as Markdown") are added by
   `scripts/assets/nancago.js`. The page copy joins the source's prose, which the weaver
   stores in `<script type="application/json" id="plain">`, with each code block's text

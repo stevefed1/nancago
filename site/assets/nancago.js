@@ -44,6 +44,34 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   window.addEventListener("scroll", hide, { passive: true });
 
+  // The sidebar lists the headings of this page; mark the one being read, and keep
+  // it in view in the sidebar, which scrolls separately from the page.
+  const side = document.querySelector(".side");
+  const subLinks = [...document.querySelectorAll(".side .sub a")];
+  const targets = subLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  let pending = false;
+  const spy = () => {
+    pending = false;
+    const line = document.querySelector(".bar").offsetHeight + 16;
+    let current = -1;
+    targets.forEach((t, k) => { if (t && t.getBoundingClientRect().top <= line) current = k; });
+    subLinks.forEach((a, k) => a.classList.toggle("current", k === current));
+    const a = subLinks[current];
+    if (a && side.scrollHeight > side.clientHeight) {
+      const top = a.getBoundingClientRect().top - side.getBoundingClientRect().top + side.scrollTop;
+      const bottom = top + a.offsetHeight;
+      if (top < side.scrollTop + 40) side.scrollTop = top - 40;
+      else if (bottom > side.scrollTop + side.clientHeight - 40)
+        side.scrollTop = bottom - side.clientHeight + 40;
+    }
+  };
+  if (subLinks.length) {
+    window.addEventListener("scroll", () => {
+      if (!pending) { pending = true; requestAnimationFrame(spy); }
+    }, { passive: true });
+    spy();
+  }
+
   // Goal states: shown by default; the choice is remembered in this browser.
   const box = document.getElementById("show-goals");
 

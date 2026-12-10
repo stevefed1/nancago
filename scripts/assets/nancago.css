@@ -85,6 +85,13 @@ code { font-size: 0.88em; }
 .side li { margin: 0.25rem 0; }
 .side .dir > span { color: var(--muted); font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.04em; }
 .side .here > a { font-weight: 600; color: var(--fg); }
+.side .sub { margin: 0.3rem 0 0.4rem; padding-left: 0.6rem; border-left: 2px solid var(--rule); }
+.side .sub li { margin: 0.15rem 0; font-size: 13px; }
+.side .sub .h3 { padding-left: 0.8rem; font-size: 12.5px; }
+.side .sub a { color: var(--muted); display: block; }
+.side .sub a:hover { color: var(--link); }
+.side .sub a.current { color: var(--fg); font-weight: 600; }
+.side .sub code { font-size: 0.92em; }
 
 main { flex: 1 1 auto; min-width: 0; max-width: 980px; padding: 1rem 2rem 4rem; }
 main h1 { font-size: 1.9rem; line-height: 1.25; margin: 1rem 0; }
@@ -147,5 +154,6 @@ details.deps > summary { cursor: pointer; }
 @media (max-width: 800px) {
   .layout { display: block; }
   .side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--rule); padding: 0.5rem 16px; }
+  .side .sub { display: none; }
   main { padding: 0.5rem 16px 3rem; }
 }

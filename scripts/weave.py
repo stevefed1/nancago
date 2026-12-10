@@ -446,6 +446,7 @@ class Page:
         # the page as plain Markdown, for copying: prose as written, and `None` for
         # each code block (the browser takes its text from the page)
         self.plain: list[str | None] = []
+        self.headings: list[tuple[int, str, str]] = []  # (depth, label, anchor)
 
     def hid(self, text: str) -> int:
         if text not in self._ids:
@@ -690,6 +691,7 @@ def weave(src: Path, graph: Graph) -> tuple[Page, list[tuple[str, str]]]:
                 else:
                     parts.append(tag)
             parts.append(("html", content))
+    page.headings = [t for t in toc if t[0] is not None]
     rel_src = src.relative_to(ROOT)
     footer = (f'<hr><p class="source">Source: <a href="{esc(page.rel(src))}"><code>{rel_src}'
               "</code></a>, checked by Lean. Under each tactic line, in grey, is the goal "
@@ -754,6 +756,20 @@ def dir_label(d: str) -> str:
     return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", d)
 
 
+def inline_label(text: str) -> str:
+    """A heading as HTML, for the sidebar: code spans and math kept, other Markdown
+    marks dropped."""
+    out = []
+    for m in re.finditer(r"`([^`]*)`|\$([^$]*)\$|([^`$]+)", text):
+        if m[1] is not None:
+            out.append(f"<code>{esc(m[1])}</code>")
+        elif m[2] is not None:
+            out.append(f'<span class="math">{esc(m[2])}</span>')
+        else:
+            out.append(esc(m[3].replace("*", "")))
+    return "".join(out)
+
+
 def nav(pages: list[tuple[Page, str]], current: Page) -> str:
     """The contents of the whole site, as a nested list."""
     out, open_dirs = ['<ul>'], []
@@ -768,8 +784,18 @@ def nav(pages: list[tuple[Page, str]], current: Page) -> str:
             d = dirs[len(open_dirs)]
             out.append(f'<li class="dir"><span>{esc(dir_label(d))}</span><ul>')
             open_dirs.append(d)
-        cls = ' class="here"' if p is current else ""
-        out.append(f'<li{cls}><a href="{esc(current.rel(p.out))}">{esc(title)}</a></li>')
+        if p is not current:
+            out.append(f'<li><a href="{esc(current.rel(p.out))}">{esc(title)}</a></li>')
+            continue
+        # the page being read: its headings too, to move around within it
+        out.append(f'<li class="here"><a href="#">{esc(title)}</a>')
+        if p.headings:
+            out.append('<ul class="sub">')
+            for depth, label, anchor in p.headings:
+                out.append(f'<li class="h{depth + 2}"><a href="#{esc(anchor)}">'
+                           f"{inline_label(label)}</a></li>")
+            out.append("</ul>")
+        out.append("</li>")
     out += ["</ul></li>"] * len(open_dirs) + ["</ul>"]
     return "".join(out)
 
