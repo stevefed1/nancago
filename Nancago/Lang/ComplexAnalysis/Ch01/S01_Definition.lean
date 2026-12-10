@@ -3,7 +3,7 @@ module
 public import Mathlib
 
 /-!
-# Lang, *Complex Analysis*, Chapter I, §1: Definition
+# Chapter I, §1. Definition
 
 *Lang, pp. 3–7.*
 

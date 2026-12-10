@@ -770,12 +770,20 @@ def inline_label(text: str) -> str:
     return "".join(out)
 
 
+def nav_title(title: str) -> str:
+    """A page's title for the sidebar, where it sits under its chapter:
+    `Chapter I, §6. The Cauchy–Riemann Equations` → `§6 The Cauchy–Riemann Equations`."""
+    m = re.match(r"Chapter [IVXLC]+, (§\d+)\. (.*)", title)
+    return f"{m[1]} {m[2]}" if m else title
+
+
 def nav(pages: list[tuple[Page, str]], current: Page) -> str:
     """The contents of the whole site, as a nested list."""
     out, open_dirs = ['<ul>'], []
     for p, title in pages:
         if p.src is None:
             continue
+        title = nav_title(title)
         dirs = list(p.src.relative_to(SRC).parent.parts)
         while open_dirs and open_dirs != dirs[: len(open_dirs)]:
             out.append("</ul></li>")

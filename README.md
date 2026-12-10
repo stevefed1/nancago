@@ -98,6 +98,11 @@ no record in the proof. We recover most of these from the goal states.
     holomorphic ⇒ the vector field $`(u, v)`$ is differentiable with a rotation-and-scaling
     Jacobian, the Cauchy–Riemann equations,
     $`\Delta_F = \lvert f'\rvert^2`$; the converse, and Exercise 1 via the mean value theorem.
+  - [§7 Angles under Holomorphic Maps](site/Lang/ComplexAnalysis/Ch01/S07_AnglesUnderHolomorphicMaps.html):
+    curves and the chain rule along them, the cosine and sine of an angle from the scalar
+    product (checked against polar form), Theorem 7.1 (holomorphic maps with
+    $`f'(z_0) \ne 0`$ preserve angles), conjugation reverses them, and $`z \mapsto z^2`$:
+    conformal but not invertible.
 - [What Lang assumes from calculus and real analysis](site/Lang/ComplexAnalysis/Prerequisites.html):
   the facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
   uses, as an interface (Mathlib implements it today; our own calculus could replace it),

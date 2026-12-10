@@ -77,6 +77,7 @@ elab_rules : command
 -- Lang I §5: `inv_eq_inv` and `hasDeriv_iff` are bridge lemmas to Mathlib's `x⁻¹` and
 -- `HasDerivAt`.
 -- Lang I §6: nothing exempt (the Mathlib's view aside is an `example`).
+-- Lang I §7: nothing exempt (the Mathlib's view asides are `example`s).
 #cited_theorems Nancago.Lang.ComplexAnalysis.Ch01 except
   mathlibModel repr_eq conj_eq cabs_eq ofReal_ofNat inv_one_add_I algHom_apply algHom_cases
   expi_eq cexp_eq inv_eq_inv hasDeriv_iff
