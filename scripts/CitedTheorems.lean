@@ -86,5 +86,6 @@ elab_rules : command
 -- power series (`commRing`, `toPS_pow`: Lang omits this "elementary algebra"). The
 -- examples `inv_cosT`, `sinT_eq`, `inv_sinT_div_T` cite `map_zero`/`map_one` for the map
 -- ℝ → C, which is Lang's condition 1 (as for `ofReal_ofNat` in Ch. I).
+-- Lang II §2: nothing exempt (the Mathlib's view asides are `example`s).
 #cited_theorems Nancago.Lang.ComplexAnalysis.Ch02 except
   commRing toPS_pow inv_cosT sinT_eq inv_sinT_div_T

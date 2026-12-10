@@ -115,9 +115,16 @@ no record in the proof. We recover most of these from the goal states.
     congruences mod $`T^N`$, composition and its rules (Lang's reduction to
     polynomials), quotients; $`1/\cos T`$ and $`1/\sin T`$ to order 4. The laws of
     arithmetic, which Lang omits, are carried over from Mathlib.
+  - [§2 Convergent Power Series](site/Lang/ComplexAnalysis/Ch02/S02_ConvergentPowerSeries.html):
+    absolute convergence, the sup norm and uniform convergence (Theorems 2.1–2.3), power
+    series on discs (Theorem 2.4), $`e^z`$, $`\sin z`$, $`\cos z`$ continuous everywhere;
+    the radius of convergence (Theorem 2.5), the lim sup and
+    $`1/r = \limsup \lvert a_n\rvert^{1/n}`$ (Theorem 2.6, Corollaries 2.7–2.8); three
+    examples from Stirling's formula, the ratio test and the binomial series.
 - [What Lang assumes from calculus and real analysis](site/Lang/ComplexAnalysis/Prerequisites.html):
   the facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
-  uses, as an interface (Mathlib implements it today; our own calculus could replace it),
+  uses (up to Stirling's formula, in II §2), as an interface (Mathlib implements it today;
+  our own calculus could replace it),
   and the facts about $`\mathbb R`$ it relies on: three forms of completeness and the
   mean value theorem.
 

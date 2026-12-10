@@ -26,6 +26,7 @@ assume it. The list grows as we read further into the book.
 | $\cos\theta$, $\sin\theta$ | `cos θ`, `sin θ` | the real functions |
 | $e^x$ ($x$ real) | `exp x` | the real exponential |
 | $\pi$ | `pi` | half the period of $\cos$ and $\sin$ |
+| $n! = n^ne^{-n}u_n$, $u_n^{1/n} \to 1$ | `stirling` | Stirling's formula, weak form (II §2) |
 
 Interfaces must be pinned down carefully. For instance, $\pi > 0$ does not follow from
 the other facts: replacing $\sin$ by $-\sin$ and $\pi$ by $-\pi$ satisfies all of them.
@@ -65,6 +66,11 @@ class Calculus where
   cos_eq_one : ∀ x, cos x = 1 → ∃ k : ℤ, x = 2 * pi * k
   -- e^(x + y) = e^x e^y
   exp_add : ∀ x y, exp (x + y) = exp x * exp y
+  -- e^x > 0 (II §2: the radius of convergence of Σ (n!/nⁿ) zⁿ is e)
+  exp_pos : ∀ x, 0 < exp x
+  -- Stirling's formula, weak form (II §2, p. 56): n! = nⁿ e⁻ⁿ uₙ with uₙ^(1/n) → 1
+  stirling : ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N,
+    |((Nat.factorial n : ℝ) / (n ^ n * exp (-n))) ^ ((n : ℝ)⁻¹) - 1| < ε
   -- polar coordinates: every point (x, y) is (r cos θ, r sin θ) for some angle θ,
   -- where r = √(x² + y²)
   polar : ∀ x y : ℝ, ∃ θ, x = √(x ^ 2 + y ^ 2) * cos θ ∧ y = √(x ^ 2 + y ^ 2) * sin θ
@@ -166,8 +172,91 @@ end Calculus
 /-! ## Today's implementation: Mathlib
 
 Mathlib defines $\cos$, $\sin$ and $\exp$ by power series and $\pi$ as twice the first
-positive zero of $\cos$, and proves every fact above. For polar coordinates we take
+positive zero of $\cos$, and proves every fact above. The weak form of Stirling's formula
+follows from Mathlib's Stirling formula. For polar coordinates we take
 $\theta$ to be Mathlib's argument of the complex number $x + iy$. -/
+
+/-- Bounds for $n!$, from Mathlib's Stirling formula: $e\,n^n \le n!\,e^n \le e\,n\cdot
+n^n$ for $n \ge 1$. (These are what Lang's Riemann sums give, p. 56.) -/
+theorem factorial_bounds (n : ℕ) (hn : 1 ≤ n) :
+    Real.exp 1 * (n : ℝ) ^ n ≤ n.factorial * Real.exp 1 ^ n ∧
+      (n.factorial : ℝ) * Real.exp 1 ^ n ≤ Real.exp 1 * n * n ^ n := by
+  have he : 0 < Real.exp 1 := Real.exp_pos 1
+  have hpow : (n / Real.exp 1 : ℝ) ^ n * Real.exp 1 ^ n = (n : ℝ) ^ n := by
+    rw [div_pow, div_mul_cancel₀ _ (pow_ne_zero _ he.ne')]
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  constructor
+  · rcases (show n = 1 ∨ 2 ≤ n by omega) with rfl | h2
+    · simp
+    · have hs := Stirling.le_factorial_stirling n
+      have h2' : (2 : ℝ) ≤ n := by exact_mod_cast h2
+      have hsq : Real.exp 1 ≤ √(2 * Real.pi * n) := by
+        rw [Real.le_sqrt he.le (by positivity)]
+        have := Real.exp_one_lt_d9
+        have := Real.pi_gt_three
+        nlinarith
+      calc Real.exp 1 * (n : ℝ) ^ n = Real.exp 1 * (n / Real.exp 1) ^ n * Real.exp 1 ^ n := by
+            rw [mul_assoc, hpow]
+        _ ≤ √(2 * Real.pi * n) * (n / Real.exp 1) ^ n * Real.exp 1 ^ n := by gcongr
+        _ ≤ n.factorial * Real.exp 1 ^ n := by gcongr
+  · have hanti := Stirling.stirlingSeq'_antitone (show 0 ≤ n - 1 by omega)
+    simp only [Function.comp, Nat.succ_eq_add_one, show n - 1 + 1 = n by omega, zero_add,
+      Stirling.stirlingSeq_one] at hanti
+    unfold Stirling.stirlingSeq at hanti
+    have hpos : 0 < √(2 * n : ℝ) * (n / Real.exp 1) ^ n := by positivity
+    have hf : (n.factorial : ℝ) ≤ Real.exp 1 / √2 * (√(2 * n : ℝ) * (n / Real.exp 1) ^ n) := by
+      rw [← div_le_iff₀ hpos]; exact hanti
+    have hsq : √(2 * n : ℝ) = √2 * √n := Real.sqrt_mul (by norm_num) _
+    have hs2 : 0 < √(2 : ℝ) := by positivity
+    have hsn : √(n : ℝ) ≤ n := by
+      rw [Real.sqrt_le_left (by positivity)]; nlinarith
+    calc (n.factorial : ℝ) * Real.exp 1 ^ n
+        ≤ Real.exp 1 / √2 * (√(2 * n : ℝ) * (n / Real.exp 1) ^ n) * Real.exp 1 ^ n := by
+          gcongr
+      _ = Real.exp 1 * √n * n ^ n := by
+          rw [hsq, mul_assoc, mul_assoc, hpow]; field_simp
+      _ ≤ Real.exp 1 * n * n ^ n := by gcongr
+
+/-- Stirling's formula in Lang's weak form, for Mathlib's $\exp$: by the bounds above,
+$e^{1/n} \le u_n^{1/n} \le e^{1/n} n^{1/n}$, and both sides tend to $1$. -/
+theorem stirling_weak (ε : ℝ) (hε : 0 < ε) : ∃ N : ℕ, ∀ n ≥ N,
+    |((n.factorial : ℝ) / (n ^ n * Real.exp (-n))) ^ ((n : ℝ)⁻¹) - 1| < ε := by
+  have he : 0 < Real.exp 1 := Real.exp_pos 1
+  set v : ℕ → ℝ := fun n => ((n.factorial : ℝ) / (n ^ n * Real.exp (-n))) ^ ((n : ℝ)⁻¹)
+  have hlow : ∀ n : ℕ, 1 ≤ n → Real.exp 1 ^ ((n : ℝ)⁻¹) ≤ v n := fun n hn => by
+    have hb := (factorial_bounds n hn).1
+    have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+    apply Real.rpow_le_rpow he.le _ (by positivity)
+    rw [Real.exp_neg, ← Real.exp_one_pow, le_div_iff₀ (by positivity)]
+    field_simp
+    linarith
+  have hup : ∀ n : ℕ, 1 ≤ n → v n ≤ Real.exp 1 ^ ((n : ℝ)⁻¹) * (n : ℝ) ^ ((n : ℝ)⁻¹) :=
+    fun n hn => by
+      have hb := (factorial_bounds n hn).2
+      have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+      rw [← Real.mul_rpow he.le hn0.le]
+      apply Real.rpow_le_rpow (by positivity) _ (by positivity)
+      rw [Real.exp_neg, ← Real.exp_one_pow, div_le_iff₀ (by positivity)]
+      field_simp
+      linarith
+  have hinv : Filter.Tendsto (fun n : ℕ => (n : ℝ)⁻¹) Filter.atTop (nhds 0) :=
+    tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
+  have h1 : Filter.Tendsto (fun n : ℕ => Real.exp 1 ^ ((n : ℝ)⁻¹)) Filter.atTop (nhds 1) := by
+    have := (Real.continuousAt_const_rpow he.ne').tendsto.comp hinv
+    rw [Real.rpow_zero] at this
+    exact this
+  have h2 : Filter.Tendsto (fun n : ℕ => (n : ℝ) ^ ((n : ℝ)⁻¹)) Filter.atTop (nhds 1) := by
+    have := tendsto_rpow_div.comp tendsto_natCast_atTop_atTop
+    simp only [one_div] at this
+    exact this
+  have hv : Filter.Tendsto v Filter.atTop (nhds 1) := by
+    have h12 := h1.mul h2
+    rw [mul_one] at h12
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' h1 h12 ?_ ?_
+    · filter_upwards [Filter.eventually_ge_atTop 1] with n hn using hlow n hn
+    · filter_upwards [Filter.eventually_ge_atTop 1] with n hn using hup n hn
+  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hv ε hε
+  exact ⟨N, fun n hn => by simpa only [Real.dist_eq] using hN n hn⟩
 
 /-- Mathlib's real analysis implements the interface. -/
 noncomputable instance mathlibCalculus : Calculus where
@@ -185,6 +274,8 @@ noncomputable instance mathlibCalculus : Calculus where
     obtain ⟨k, hk⟩ := (Real.cos_eq_one_iff x).mp h
     exact ⟨k, by rw [← hk]; ring⟩
   exp_add := Real.exp_add
+  exp_pos := Real.exp_pos
+  stirling := stirling_weak
   polar x y := by
     have hr : √(x ^ 2 + y ^ 2) = ‖(⟨x, y⟩ : ℂ)‖ := by
       rw [Complex.norm_def, Complex.normSq_mk]

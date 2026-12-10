@@ -11,3 +11,4 @@ public import Nancago.Lang.ComplexAnalysis.Ch01.S05_ComplexDifferentiability
 public import Nancago.Lang.ComplexAnalysis.Ch01.S06_CauchyRiemann
 public import Nancago.Lang.ComplexAnalysis.Ch01.S07_AnglesUnderHolomorphicMaps
 public import Nancago.Lang.ComplexAnalysis.Ch02.S01_FormalPowerSeries
+public import Nancago.Lang.ComplexAnalysis.Ch02.S02_ConvergentPowerSeries
