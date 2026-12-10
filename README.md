@@ -59,7 +59,9 @@ Under each declaration, links show how it fits into the book:
 | **Uses from Mathlib** | Mathlib results a proof cites by name |
 | **Used by**, **Used to build**, **Unfolded by**, **Results about it** | the same, in reverse |
 
-A link to another page is marked with its section (`§4`). These are read off what Lean checked (`scripts/Deps.lean`, `scripts/GoalStates.lean`), so
+A link to another page is marked with its section (`§4`). Each chapter also has a
+**map**: its definitions and named results as boxes, one band per section, with an arrow
+wherever one calls another directly; point at a box to light up its calls. These are read off what Lean checked (`scripts/Deps.lean`, `scripts/GoalStates.lean`), so
 the book's call graph is exact: you can follow a big theorem back to the axioms it rests
 on. One caveat: a proof can unfold a definition implicitly, by computation, which leaves
 no record in the proof. We recover most of these from the goal states.
@@ -75,6 +77,8 @@ no record in the proof. We recover most of these from the goal states.
 
 ### Serge Lang, *Complex Analysis* (GTM 103, 4th ed.)
 - **Chapter I. Complex Numbers and Functions**
+  - [Map of the chapter](site/Lang/ComplexAnalysis/Ch01/Map.html): every definition and
+    named result as a box, one band per section, with an arrow for each direct call.
   - [§1 Definition](site/Lang/ComplexAnalysis/Ch01/S01_Definition.html): Lang's axioms for
     the complex numbers as a Lean interface; conjugation, inverses, Theorems 1.1 and 1.2
     proved from the axioms alone; Mathlib's ℂ shown to be a model; and a coda proving
@@ -118,7 +122,8 @@ no record in the proof. We recover most of these from the goal states.
 ## Project documents
 - [Roadmap](docs/ROADMAP.md): phases, chapter-by-chapter Mathlib coverage, and audit targets.
 - [Survey: Lang *Complex Analysis* Ch. I–III vs Mathlib](docs/surveys/Lang-ComplexAnalysis-Ch01-03.md): section-by-section coverage and gaps.
-- [Contributor conventions](CLAUDE.md): file layout, proof style, and the literate format.
+- [Contributor conventions](CLAUDE.md) (also read by coding agents, as `AGENTS.md`): file
+  layout, proof style, the literate format, the workflow for a new section, and pitfalls.
 
 ## Building
 

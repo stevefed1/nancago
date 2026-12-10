@@ -256,7 +256,7 @@ Lang: "The proofs follow immediately from the definitions of addition, multiplic
 and the complex conjugate. We leave them as exercises (Exercises 3 and 4)." Here are the
 exercises done. Write $\alpha = a + bi$ and $\beta = c + di$, multiply out, and compare. -/
 
-/-- $\overline{\alpha\beta} = \bar\alpha\bar\beta$. Both sides equal
+/-- **Theorem 1.1, products:** $\overline{\alpha\beta} = \bar\alpha\bar\beta$. Both sides equal
 $(ac - bd) - (ad + bc)i$. -/
 theorem conj_mul (α β : C) : conj (α * β) = conj α * conj β := by
   obtain ⟨a, b, rfl⟩ := exists_repr α
@@ -265,7 +265,7 @@ theorem conj_mul (α β : C) : conj (α * β) = conj α * conj β := by
   push_cast
   linear_combination (-(b : C) * d) * i_mul_i (C := C)
 
-/-- $\overline{\alpha + \beta} = \bar\alpha + \bar\beta$. Both sides equal
+/-- **Theorem 1.1, sums:** $\overline{\alpha + \beta} = \bar\alpha + \bar\beta$. Both sides equal
 $(a + c) - (b + d)i$. -/
 theorem conj_add (α β : C) : conj (α + β) = conj α + conj β := by
   obtain ⟨a, b, rfl⟩ := exists_repr α
@@ -274,7 +274,8 @@ theorem conj_add (α β : C) : conj (α + β) = conj α + conj β := by
   push_cast
   ring
 
-/-- $\bar{\bar\alpha} = \alpha$: $\overline{a - bi} = \overline{a + (-b)i} = a + bi$. -/
+/-- **Theorem 1.1, conjugating twice:** $\bar{\bar\alpha} = \alpha$:
+$\overline{a - bi} = \overline{a + (-b)i} = a + bi$. -/
 theorem conj_conj (α : C) : conj (conj α) = α := by
   obtain ⟨a, b, rfl⟩ := exists_repr α
   have h : (a : C) - (b : C) * i = (a : C) + ((-b : ℝ) : C) * i := by push_cast; ring

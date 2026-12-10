@@ -429,14 +429,16 @@ def IsConformalAt (f : C → C) (z₀ : C) : Prop :=
     ∃ v' w', HasCurveDeriv (fun t => f (γ t)) t₀ v' ∧ HasCurveDeriv (fun t => f (η t)) t₁ w' ∧
       v' ≠ 0 ∧ w' ≠ 0 ∧ cosAngle v' w' = cosAngle v w ∧ sinAngle v' w' = sinAngle v w
 
-/-- "Thus we can say that a holomorphic map with non-zero derivative is conformal." -/
+/-- **Nonzero derivative means conformal.** "Thus we can say that a holomorphic map with
+non-zero derivative is conformal." -/
 theorem isConformalAt_of_hasDeriv {f : C → C} {z₀ α : C} (hf : HasDeriv f z₀ α)
     (hα : α ≠ 0) : IsConformalAt f z₀ := by
   intro γ η t₀ t₁ v w hγ₀ hη₁ hγ hη hv hw
   exact ⟨α * v, α * w, HasCurveDeriv.comp (hγ₀ ▸ hf) hγ, HasCurveDeriv.comp (hη₁ ▸ hf) hη,
     mul_ne_zero' hα hv, mul_ne_zero' hα hw, cosAngle_mul hα v w, sinAngle_mul hα v w⟩
 
-/-- "The complex conjugate of a holomorphic map also preserves angles, if we disregard
+/-- **Conjugation reverses angles.** "The complex conjugate of a holomorphic map also preserves
+angles, if we disregard
 the orientation of an angle." Conjugating $z$ and $w$ keeps the cosine and changes the
 sign of the sine: the angle $\theta$ becomes $-\theta$. -/
 theorem cosAngle_conj (z w : C) : cosAngle (conj z) (conj w) = cosAngle z w ∧
@@ -445,7 +447,8 @@ theorem cosAngle_conj (z w : C) : cosAngle (conj z) (conj w) = cosAngle z w ∧
     cabs_conj, cabs_conj, neg_div]
   exact ⟨rfl, rfl⟩
 
-/-- "A holomorphic isomorphism is conformal. The converse is false in general." Lang's
+/-- **Conformal but not injective.** "A holomorphic isomorphism is conformal. The converse is
+false in general." Lang's
 example: on $U = \mathbb C \setminus \{0\}$, $f(z) = z^2$ has the nonzero derivative $2z$
 everywhere, so it is conformal at every point of $U$, but it has no inverse, since
 $f(1) = f(-1)$. -/

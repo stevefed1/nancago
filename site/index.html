@@ -14,10 +14,10 @@
 <body>
 <header class="bar">
 <a class="home" href="index.html">Nancago</a>
-<span class="tools"><label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label></span>
+<span class="tools"></span>
 </header>
 <div class="layout">
-<nav class="side" aria-label="Contents of the site"><ul><li><a href="Primer.html">A Lean primer for mathematicians who know Haskell</a></li><li><a href="FAQ.html">Questions and answers</a></li><li class="dir"><span>Lang</span><ul><li class="dir"><span>Complex Analysis</span><ul><li><a href="Lang/ComplexAnalysis/Prerequisites.html">What Lang assumes from calculus and real analysis</a></li><li class="dir"><span>Chapter 1</span><ul><li><a href="Lang/ComplexAnalysis/Ch01/S01_Definition.html">§1 Definition</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S02_PolarForm.html">§2 Polar Form</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S03_ComplexValuedFunctions.html">§3 Complex Valued Functions</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S04_LimitsAndCompactSets.html">§4 Limits and Compact Sets</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.html">§5 Complex Differentiability</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.html">§6 The Cauchy–Riemann Equations</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S07_AnglesUnderHolomorphicMaps.html">§7 Angles under Holomorphic Maps</a></li></ul></li></ul></li></ul></li></ul></nav>
+<nav class="side" aria-label="Contents of the site"><ul><li><a href="Primer.html">A Lean primer for mathematicians who know Haskell</a></li><li><a href="FAQ.html">Questions and answers</a></li><li class="dir"><span>Lang</span><ul><li class="dir"><span>Complex Analysis</span><ul><li><a href="Lang/ComplexAnalysis/Prerequisites.html">What Lang assumes from calculus and real analysis</a></li><li class="dir"><span>Chapter 1</span><ul><li><a href="Lang/ComplexAnalysis/Ch01/Map.html">Map of the chapter</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S01_Definition.html">§1 Definition</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S02_PolarForm.html">§2 Polar Form</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S03_ComplexValuedFunctions.html">§3 Complex Valued Functions</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S04_LimitsAndCompactSets.html">§4 Limits and Compact Sets</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.html">§5 Complex Differentiability</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.html">§6 The Cauchy–Riemann Equations</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S07_AnglesUnderHolomorphicMaps.html">§7 Angles under Holomorphic Maps</a></li></ul></li></ul></li></ul></li></ul></nav>
 <main>
 <h1>Nancago</h1>
 <p><em>A neo-Bourbaki approach to formalizing mathematics with Lean and automated theorem proving.</em></p>
@@ -97,7 +97,9 @@ hover too.</p>
 </tr>
 </tbody>
 </table>
-<p>A link to another page is marked with its section (<code>§4</code>). These are read off what Lean checked (<code>scripts/Deps.lean</code>, <code>scripts/GoalStates.lean</code>), so
+<p>A link to another page is marked with its section (<code>§4</code>). Each chapter also has a
+<strong>map</strong>: its definitions and named results as boxes, one band per section, with an arrow
+wherever one calls another directly; point at a box to light up its calls. These are read off what Lean checked (<code>scripts/Deps.lean</code>, <code>scripts/GoalStates.lean</code>), so
 the book's call graph is exact: you can follow a big theorem back to the axioms it rests
 on. One caveat: a proof can unfold a definition implicitly, by computation, which leaves
 no record in the proof. We recover most of these from the goal states.</p>
@@ -114,6 +116,8 @@ answered with checked examples.</li>
 <ul>
 <li><strong>Chapter I. Complex Numbers and Functions</strong>
 <ul>
+<li><a href="Lang/ComplexAnalysis/Ch01/Map.html">Map of the chapter</a>: every definition and
+named result as a box, one band per section, with an arrow for each direct call.</li>
 <li><a href="Lang/ComplexAnalysis/Ch01/S01_Definition.html">§1 Definition</a>: Lang's axioms for
 the complex numbers as a Lean interface; conjugation, inverses, Theorems 1.1 and 1.2
 proved from the axioms alone; Mathlib's ℂ shown to be a model; and a coda proving
@@ -162,7 +166,8 @@ mean value theorem.</li>
 <ul>
 <li><a href="../docs/ROADMAP.html">Roadmap</a>: phases, chapter-by-chapter Mathlib coverage, and audit targets.</li>
 <li><a href="../docs/surveys/Lang-ComplexAnalysis-Ch01-03.html">Survey: Lang <em>Complex Analysis</em> Ch. I–III vs Mathlib</a>: section-by-section coverage and gaps.</li>
-<li><a href="../CLAUDE.html">Contributor conventions</a>: file layout, proof style, and the literate format.</li>
+<li><a href="../CLAUDE.html">Contributor conventions</a> (also read by coding agents, as <code>AGENTS.md</code>): file
+layout, proof style, the literate format, the workflow for a new section, and pitfalls.</li>
 </ul>
 <h2>Building</h2>
 <pre><code class="language-sh">lake exe cache get          # download prebuilt Mathlib (after every Mathlib bump)

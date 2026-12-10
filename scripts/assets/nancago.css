@@ -15,6 +15,8 @@
   --goal: #7d7a70;
   --tip-bg: #26251f;
   --tip-fg: #f4f2ea;
+  --thm: #dde8f7;
+  --caller: #8a2d6b;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -34,13 +36,15 @@
     --goal: #8f8c83;
     --tip-bg: #e6e4dc;
     --tip-fg: #17171a;
+    --thm: #223450;
+    --caller: #e08cc4;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #17171a; --fg: #e6e4dc; --muted: #9a978d; --rule: #34333a; --panel: #1e1e22;
   --link: #79aef0; --code-bg: #1f1f24; --kw: #e08cc4; --cm: #9cc684; --ext: #f0a35e; --core: #6cc8bb;
-  --var: #e6e4dc; --goal: #8f8c83; --tip-bg: #e6e4dc; --tip-fg: #17171a;
+  --var: #e6e4dc; --goal: #8f8c83; --tip-bg: #e6e4dc; --tip-fg: #17171a; --thm: #223450; --caller: #e08cc4;
   color-scheme: dark;
 }
 
@@ -157,3 +161,30 @@ details.deps > summary { cursor: pointer; }
   .side .sub { display: none; }
   main { padding: 0.5rem 16px 3rem; }
 }
+
+/* Chapter maps: SVG drawn by the weaver from Graphviz's layout. Its colours are set
+   here, so that they follow the theme. */
+.map-tools { margin: 0.5rem 0; font-size: 0.9rem; }
+.map { overflow: auto; margin: 0.5rem 0 1.5rem; }
+.map svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.map text { fill: var(--fg); font: 10px Helvetica, Arial, sans-serif; text-anchor: middle; }
+.map .def text { font-family: "Courier New", Courier, monospace; }
+.map .band rect { fill: var(--panel); stroke: var(--rule); }
+.map .band text { fill: var(--muted); font-size: 12px; text-anchor: start; }
+.map .node rect { fill: var(--bg); stroke: var(--muted); }
+.map .node.thm rect { fill: var(--thm); stroke: var(--link); stroke-width: 1.3; }
+.map .node a:hover text { text-decoration: underline; }
+.map .edge path { stroke: var(--muted); stroke-opacity: 0.4; fill: none; }
+.map .edge polygon { fill: var(--muted); fill-opacity: 0.55; }
+.map .edge.far path { stroke-opacity: 0.16; }
+.map .edge.far polygon { fill-opacity: 0.3; }
+.map.no-shortcuts .edge.short { display: none; }
+.map.focus .edge { opacity: 0.1; }
+.map.focus .node { opacity: 0.35; }
+.map.focus .node.on, .map.focus .node.near, .map.focus .edge.calls,
+.map.focus .edge.called { opacity: 1; }
+.map .edge.calls path { stroke: var(--link); stroke-opacity: 1; stroke-width: 1.5; }
+.map .edge.calls polygon { fill: var(--link); fill-opacity: 1; }
+.map .edge.called path { stroke: var(--caller); stroke-opacity: 1; stroke-width: 1.5; }
+.map .edge.called polygon { fill: var(--caller); fill-opacity: 1; }
+.map .node.on rect { stroke: var(--fg); stroke-width: 2; }

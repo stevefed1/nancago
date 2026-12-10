@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Copy buttons. What is copied follows the goal-states checkbox.
   const codeText = (pre) => {
     const copy = pre.cloneNode(true);
-    if (!box.checked) copy.querySelectorAll(".gs").forEach((g) => g.remove());
+    if (box && !box.checked) copy.querySelectorAll(".gs").forEach((g) => g.remove());
     return copy.textContent.replace(/\s+$/, "");
   };
   const copyButton = (label, title, text) => {
@@ -140,11 +140,58 @@ document.addEventListener("DOMContentLoaded", () => {
       + "to paste into a conversation with an LLM", markdown));
     h1.after(p);
   }
-  const apply = () => document.body.classList.toggle("hide-goals", !box.checked);
-  try { box.checked = localStorage.getItem("nancago.goals") !== "hidden"; } catch (e) {}
-  apply();
-  box.addEventListener("change", () => {
+  // Chapter maps: pointing at a box highlights what it calls and what calls it. Box
+  // `nK` is the source of the edges with class `fK` and the target of those with `tK`.
+  for (const map of document.querySelectorAll(".map")) {
+    const clear = () => {
+      map.classList.remove("focus");
+      for (const el of map.querySelectorAll(".on, .near, .calls, .called"))
+        el.classList.remove("on", "near", "calls", "called");
+    };
+    const focus = (node) => {
+      clear();
+      map.classList.add("focus");
+      node.classList.add("on");
+      const k = node.id.slice(1);
+      for (const e of map.querySelectorAll(`.edge.f${k}, .edge.t${k}`)) {
+        const out = e.classList.contains(`f${k}`);  // an arrow from this box: a caller
+        e.classList.add(out ? "called" : "calls");
+        const other = [...e.classList].find((c) => c[0] === (out ? "t" : "f") && /^\w\d+$/.test(c));
+        map.querySelector(`#n${other.slice(1)}`)?.classList.add("near");
+      }
+    };
+    map.addEventListener("mouseover", (e) => {
+      const node = e.target.closest("g.node");
+      if (node) focus(node); else clear();
+    });
+    map.addEventListener("focusin", (e) => {
+      const node = e.target.closest("g.node");
+      if (node) focus(node);
+    });
+    map.addEventListener("mouseleave", clear);
+  }
+  const shortcuts = document.getElementById("hide-shortcuts");
+  if (shortcuts) {
+    const hide = () => {
+      for (const map of document.querySelectorAll(".map"))
+        map.classList.toggle("no-shortcuts", shortcuts.checked);
+    };
+    try { shortcuts.checked = localStorage.getItem("nancago.shortcuts") === "hidden"; } catch (e) {}
+    hide();
+    shortcuts.addEventListener("change", () => {
+      hide();
+      try { localStorage.setItem("nancago.shortcuts", shortcuts.checked ? "hidden" : "shown"); }
+      catch (e) {}
+    });
+  }
+
+  if (box) {
+    const apply = () => document.body.classList.toggle("hide-goals", !box.checked);
+    try { box.checked = localStorage.getItem("nancago.goals") !== "hidden"; } catch (e) {}
     apply();
-    try { localStorage.setItem("nancago.goals", box.checked ? "shown" : "hidden"); } catch (e) {}
-  });
+    box.addEventListener("change", () => {
+      apply();
+      try { localStorage.setItem("nancago.goals", box.checked ? "shown" : "hidden"); } catch (e) {}
+    });
+  }
 });

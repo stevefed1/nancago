@@ -11,6 +11,9 @@ file, its line, and its relations to the book's other declarations:
 * **unfolds**: the definitions whose defining equations the proof uses (`rw [foo]`);
 * **uses**: the facts (theorems, axioms) the proof cites.
 
+It also records whether a declaration is an instance, and, for a structure's field, the
+structure (`fieldOf`).
+
 `scripts/weave.py` turns these into links in `site/`. Definitions unfolded silently, by
 `change` or `rfl`, leave no trace in the proof; the weaver recovers those from goal
 states.
@@ -81,8 +84,14 @@ run_cmd do
     -- A theorem is *about* the definitions in its statement, *unfolds* the ones whose
     -- defining equations its proof uses, and *uses* the facts its proof cites. A
     -- definition is *built from* the definitions in its type and body.
+    -- a structure's field belongs to the structure (`LangComplex.i` to `LangComplex`)
+    let field := match env.getProjectionFnInfo? n with
+      | some p => match env.find? p.ctorName with
+        | some (.ctorInfo c) => toJson (toString c.induct)
+        | _ => Json.null
+      | none => Json.null
     return Json.mkObj [("name", toString n), ("module", mod), ("line", line),
-      ("fact", isFact),
+      ("fact", isFact), ("fieldOf", field), ("instance", Meta.isInstanceCore env n),
       ("about", strs (if isFact then defsIn inType else {})),
       ("builtFrom", strs (if isFact then {} else defsIn (inType.union inValue))),
       ("unfolds", strs unfolds),

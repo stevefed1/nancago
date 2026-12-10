@@ -421,7 +421,7 @@ theorem hasDeriv_id (z : C) : HasDeriv (fun w => w) z 1 := by
   refine (HasLimit.const _ _ 1).congr one_pos fun h hh _ => ?_
   rw [newtonQuot, add_sub_cancel_left, mul_inv hh]
 
-/-- $\dfrac{d}{dz}z^n = nz^{n-1}$, "from the formula for a product and induction". -/
+/-- **Powers.** $\dfrac{d}{dz}z^n = nz^{n-1}$, "from the formula for a product and induction". -/
 theorem hasDeriv_pow (n : ℕ) (z : C) : HasDeriv (fun w => w ^ n) z (n * z ^ (n - 1)) := by
   induction n with
   | zero =>
@@ -483,7 +483,8 @@ $Q(z) \neq 0$. A polynomial is built from constants and $z$ by sums and products
 derivative exists by the rules above; we use Mathlib's polynomials, which come with the
 formal derivative $P'$. -/
 
-/-- Every polynomial is differentiable, with derivative its formal derivative $P'$. -/
+/-- **Polynomials.** Every polynomial is differentiable, with derivative its formal derivative
+$P'$. -/
 theorem hasDeriv_polynomial (P : Polynomial C) (z : C) :
     HasDeriv (fun w => P.eval w) z (P.derivative.eval z) := by
   induction P using Polynomial.induction_on' with

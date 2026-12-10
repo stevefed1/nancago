@@ -29,6 +29,7 @@ Usage:
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -315,6 +316,17 @@ class Graph:
                 chunk_cache[src] = code_anchors(src.read_text())
             anchor = next((a for lo, hi, a in chunk_cache[src] if lo <= d["line"] <= hi), None)
             self.where[d["name"]] = (src, d["line"], anchor)
+        self.decl = {d["name"]: d for d in decls}
+        # each declaration's docstring, if it has one
+        self.doc: dict[str, str] = {}
+        for src in chunk_cache:
+            prev = None
+            for kind, content, first in chunks(src.read_text()):
+                if kind == "code" and prev is not None:
+                    names = self.in_lines(src, first, first + content.count("\n"))
+                    if names:
+                        self.doc[names[0]] = prev
+                prev = content if kind == "doc" else None
         self.rel = {r: {d["name"]: [u for u in d[r] if u in self.where] for d in decls}
                     for r in self.FORWARD}
         # definitions unfolded silently, seen in the goal states
@@ -584,7 +596,9 @@ def first_sentence(doc: str) -> str:
     """The first sentence of a docstring, on one line, for the contents list."""
     para = " ".join(doc.split("\n\n")[0].split("$$")[0].split())
     for m in re.finditer(r"\.(\s|$)", para):
-        if para[: m.start()].count("$") % 2 == 0:  # not inside math
+        # not inside math, and not an abbreviation such as "(p. 6)" or "e.g."
+        if para[: m.start()].count("$") % 2 == 0 and \
+                not re.search(r"\b(pp?|e\.g|i\.e|cf|ed|Ch)$", para[: m.start()]):
             return para[: m.start() + 1]
     return para
 
@@ -713,6 +727,273 @@ def readme_page() -> tuple[Page, list[tuple[str, str]]]:
     return page, [("md", (ROOT / "README.md").read_text())]
 
 
+# ---------------------------------------------------------------- chapter maps
+
+TEX_PLAIN = {
+    "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "Delta": "Δ", "varepsilon": "ε",
+    "epsilon": "ε", "zeta": "ζ", "eta": "η", "theta": "θ", "lambda": "λ", "pi": "π",
+    "varphi": "φ", "phi": "φ", "lvert": "|", "rvert": "|", "neq": "≠", "ne": "≠",
+    "le": "≤", "ge": "≥", "leq": "≤", "geq": "≥", "to": "→", "mapsto": "↦", "infty": "∞",
+    "cdot": "·", "cdots": "⋯", "ldots": "…", "in": "∈", "supset": "⊃", "subset": "⊂",
+    "partial": "∂", "langle": "⟨", "rangle": "⟩", "sqrt": "√", "circ": "∘",
+}
+
+
+def plain_math(text: str) -> str:
+    r"""Prose with its `$…$` math turned into plain text, roughly, for labels and hover
+    text, which KaTeX does not typeset: `$\lvert z\rvert \le 1$` → `|z| ≤ 1`."""
+    def tex(m: re.Match) -> str:
+        s = re.sub(r"\\[,;! ]", " ", m[1])
+        s = re.sub(r"\\([A-Za-z]+)", lambda c: TEX_PLAIN.get(c[1], ""), s)
+        s = re.sub(r"\\(.)", r"\1", s)
+        return s.replace("{", "").replace("}", "").replace("  ", " ")
+    return re.sub(r"\$\$?([^$]*)\$\$?", tex, text).replace("**", "").replace("*", "")
+
+
+MAP_INTRO = """# Chapter {ch}: map of the chapter
+
+Each box is a definition (in `code` type) or a named result of this chapter: one whose
+explanation opens with its name in bold, such as **Theorem 4.1** or **Chain rule**.
+Lang's numbered theorems are shaded. An arrow from one box to another means the second
+**calls the first directly**: its proof cites it or unfolds it, or the definition is
+built from it. Lemmas without a name are folded into the results that call them. Lang's
+axioms for the complex numbers, and the calculus he assumes, are left out, since
+nearly everything rests on them.
+
+Point at a box to see what it calls (in blue, above it) and what calls it (in purple,
+below it); click it to read it. A call is a *shortcut* when a longer chain of calls already leads to the same
+place; the checkbox hides those.
+
+{counts}
+"""
+
+
+def map_label(name: str, doc: str) -> tuple[str, str]:
+    """A box's label, and its kind: `thm` (a numbered theorem), `fact`, or `def`."""
+    if doc.startswith("**"):
+        # the bold name, and a qualifier like ", cosine" or ", first part" after it
+        m = re.match(r"\*\*(.+?)\*\*(,[^:.$*]{1,20}(?=:))?", doc, re.S)
+        label = plain_math(m[1] + (m[2] or ""))
+        label = re.sub(r"\s+", " ", label).strip().rstrip(".:")
+        return label, "thm" if re.match(r"Theorem \d", label) else "fact"
+    return map_name(name), "def"
+
+
+def map_name(name: str) -> str:
+    """A name without the book's namespaces: `…Ch01.LangComplex.HasDeriv.add` →
+    `HasDeriv.add`."""
+    return re.sub(r"^Nancago\.(Lang\.ComplexAnalysis\.)?(Ch\d+\.)?(LangComplex\.)?", "", name)
+
+
+def wrap_label(label: str, width: int = 26) -> str:
+    """Graphviz label text, broken into lines of about `width` characters."""
+    lines, line = [], ""
+    for word in label.split():
+        if line and len(line) + 1 + len(word) > width:
+            lines.append(line)
+            line = word
+        else:
+            line = f"{line} {word}".strip()
+    return "\\n".join(lines + [line]).replace('"', '\\"')
+
+
+MAP_ROW = 5  # boxes in a row of a chapter map, at most, before it wraps
+
+
+def map_layout(bands, pages, boxes, ids, edges, band) -> list[dict]:
+    """Graphviz's layout of each band of a chapter map: its boxes, and the calls among
+    them. Calls between bands are drawn afterwards: Graphviz would route each one
+    around the bands in between, which makes the map very wide."""
+    graphs = []
+    for k, f in enumerate(bands):
+        dot = ['digraph band {', 'rankdir=TB; nodesep=0.18; ranksep=0.3;',
+               'node [shape=box, fontname="Helvetica", fontsize=10, height=0.28, '
+               'margin="0.08,0.04"];']
+        for n in pages[f]:
+            label, kind, _, _ = boxes[n]
+            font = ', fontname="Courier"' if kind == "def" else ""
+            dot.append(f'{ids[n]} [label="{label}"{font}];')
+        # boxes that would share a row (by their longest chain of calls within the
+        # band) wrap after MAP_ROW of them, as Graphviz's `unflatten` does
+        depth: dict[str, int] = {}
+        for n in pages[f]:  # in source order, so callers come after what they call
+            depth[n] = 1 + max((depth[a] for a, b in edges if b == n and a in depth),
+                               default=-1)
+        rows: dict[int, list[str]] = {}
+        for n in pages[f]:
+            rows.setdefault(depth[n], []).append(n)
+        for row in rows.values():
+            dot += [f"{ids[a]} -> {ids[b]} [style=invis];" for a, b in zip(row, row[MAP_ROW:])]
+        dot += [f"{ids[a]} -> {ids[b]};" for a, b in sorted(edges) if band[a] == band[b] == k]
+        graphs.append("\n".join(dot + ["}"]))
+    out = subprocess.run(["node", "graph.mjs"], cwd=NODE, check=True, capture_output=True,
+                         input=json.dumps(graphs), text=True).stdout
+    return json.loads(out)
+
+
+MAP_PAD, MAP_TITLE, MAP_GAP = 10.0, 22.0, 26.0  # band padding, title height, gap between
+
+
+def map_svg(layouts, titles, boxes, ids, edges, shortcuts, band) -> str:
+    """The map as SVG: the bands stacked in reading order and centred, from Graphviz's
+    layouts. Colours are left to the stylesheet."""
+    sizes = [tuple(float(v) for v in g["bb"].split(",")[2:]) for g in layouts]
+    width = max(w for w, _ in sizes) + 2 * MAP_PAD
+    fmt = lambda p: f"{p[0]:.1f},{p[1]:.1f}"
+    box = {}  # id -> (x, y, w, h): centre and size
+    routes = {}  # (tail id, head id) -> (spline points, arrow tip), within a band
+    bands_svg, top = [], 0.0
+    for k, (g, (w, h)) in enumerate(zip(layouts, sizes)):
+        ox, oy = (width - w) / 2, top + MAP_TITLE  # where the band's layout goes
+        pt = lambda x, y: (ox + float(x), oy + h - float(y))  # Graphviz's y axis points up
+        bands_svg.append(
+            f'<g class="band"><rect x="{ox - MAP_PAD:.1f}" y="{top:.1f}" '
+            f'width="{w + 2 * MAP_PAD:.1f}" height="{h + MAP_TITLE + MAP_PAD:.1f}" rx="6"/>'
+            f'<text x="{ox - MAP_PAD + 8:.1f}" y="{top + 15:.1f}">{esc(titles[k])}</text></g>')
+        names = [o["name"] for o in g["objects"]]
+        for o in g["objects"]:
+            x, y = pt(*o["pos"].split(","))
+            box[o["name"]] = (x, y, float(o["width"]) * 72, float(o["height"]) * 72)
+        for e in g.get("edges", []):
+            if "pos" not in e or e.get("style") == "invis":
+                continue
+            spec = e["pos"].split()
+            tip = pt(*spec[0][2:].split(",")) if spec[0].startswith("e,") else None
+            ps = [pt(*s.split(",")) for s in spec if not s[:2] in ("e,", "s,")]
+            routes[names[e["tail"]], names[e["head"]]] = (ps, tip)
+        top += h + MAP_TITLE + MAP_PAD + MAP_GAP
+    height = top - MAP_GAP
+
+    def arrow(tip, frm) -> str:
+        """An arrowhead at `tip`, pointing away from `frm`."""
+        dx, dy = tip[0] - frm[0], tip[1] - frm[1]
+        r = math.hypot(dx, dy) or 1
+        ux, uy, s = dx / r, dy / r, 5.5
+        bx, by = tip[0] - ux * s, tip[1] - uy * s
+        return (f'<polygon points="{fmt(tip)} {fmt((bx - uy * s / 2, by + ux * s / 2))} '
+                f'{fmt((bx + uy * s / 2, by - ux * s / 2))}"/>')
+
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.0f} {height:.0f}" '
+           f'width="{width:.0f}" height="{height:.0f}" role="img" '
+           f'aria-label="Map of the chapter">', *bands_svg, '<g class="calls">']
+    for a, b in sorted(edges, key=lambda e: (int(ids[e[0]][1:]), int(ids[e[1]][1:]))):
+        cls = f"edge f{ids[a][1:]} t{ids[b][1:]}" + (" short" if (a, b) in shortcuts else "")
+        if (ids[a], ids[b]) in routes:
+            ps, tip = routes[ids[a], ids[b]]
+            d = f"M{fmt(ps[0])}C" + " ".join(fmt(p) for p in ps[1:])
+            head = arrow(tip, ps[-1]) if tip else ""
+        else:  # between bands: from the bottom of one box to the top of the other
+            xa, ya, _, ha = box[ids[a]]
+            xb, yb, _, hb = box[ids[b]]
+            p0, p3 = (xa, ya + ha / 2), (xb, yb - hb / 2 - 5.5)
+            bend = max(24.0, (p3[1] - p0[1]) * 0.4)
+            d = (f"M{fmt(p0)}C{fmt((p0[0], p0[1] + bend))} {fmt((p3[0], p3[1] - bend))} "
+                 f"{fmt(p3)}")
+            head = arrow((xb, yb - hb / 2), p3)
+            cls += " far"
+        out.append(f'<g class="{cls}"><path d="{d}"/>{head}</g>')
+    out.append("</g>")
+    for n, (label, kind, href, hover) in boxes.items():
+        x, y, w, h = box[ids[n]]
+        lines = label.replace('\\"', '"').split("\\n")
+        text = "".join(f'<tspan x="{x:.1f}" y="{y + 3.5 + 12 * (i - (len(lines) - 1) / 2):.1f}">'
+                       f"{esc(line)}</tspan>" for i, line in enumerate(lines))
+        shape = (f'<rect x="{x - w / 2:.1f}" y="{y - h / 2:.1f}" width="{w:.1f}" '
+                 f'height="{h:.1f}" rx="{0 if kind == "def" else 6}"/><text>{text}</text>')
+        if href:
+            shape = f'<a href="{esc(href)}">{shape}</a>'
+        out.append(f'<g id="{ids[n]}" class="node {kind}" data-h="{hover}">{shape}</g>')
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+def chapter_map(chapter: Path, graph: Graph) -> tuple[Page, list[tuple[str, str]]]:
+    """A page showing which definitions and named results of a chapter call which."""
+    ch = roman(int(re.fullmatch(r"Ch(\d+)", chapter.name)[1]))
+    src = chapter / "Map.lean"  # no such file: the page sits beside the chapter's
+    page = Page(src, page_path(src))
+    interfaces = {d["fieldOf"] for d in graph.decl.values() if d["fieldOf"]}
+
+    def canon(n: str) -> str | None:
+        """A field stands for its structure; an interface, or an instance, for nothing."""
+        n = graph.decl[n]["fieldOf"] or n
+        return None if n in interfaces or graph.decl[n]["instance"] else n
+
+    def named(n: str) -> bool:
+        return not graph.decl[n]["fact"] or graph.doc.get(n, "").startswith("**")
+
+    calls = lambda n: {c for r in ("uses", "unfolds", "builtFrom") for u in graph.rel[r][n]
+                       if (c := canon(u)) and c != n}
+    home = [n for n, (f, _, _) in graph.where.items()
+            if f.parent == chapter and re.match(r"S\d+_", f.name) and canon(n) == n and named(n)]
+    nodes, edges = list(graph.order(home)), set()
+    for a in nodes[: len(home)]:  # foreign boxes are appended as found, not expanded
+        seen, todo = set(), list(calls(a))
+        while todo:
+            c = todo.pop()
+            if c in seen:
+                continue
+            seen.add(c)
+            if named(c):
+                edges.add((c, a))
+                if c not in nodes:
+                    nodes.append(c)
+            else:
+                todo.extend(calls(c))
+    # shortcuts: calls that a longer chain of calls also makes
+    out = {n: {b for a, b in edges if a == n} for n in nodes}
+    def reaches(a: str, b: str) -> bool:
+        todo, seen = [x for x in out[a] if x != b], set()
+        while todo:
+            x = todo.pop()
+            if x == b:
+                return True
+            if x not in seen:
+                seen.add(x)
+                todo.extend(out[x])
+        return False
+    shortcuts = {(a, b) for a, b in edges if reaches(a, b)}
+
+    # one band per page, in reading order: what the chapter builds on first
+    pages: dict[Path, list[str]] = {}
+    for n in nodes:
+        pages.setdefault(graph.where[n][0], []).append(n)
+    bands = sorted(pages, key=lambda f: (f.parent == chapter, page_order(f)))
+    ids = {n: f"n{k}" for k, n in enumerate(nodes)}
+    band = {n: k for k, f in enumerate(bands) for n in pages[f]}
+    titles, boxes = [], {}
+    for f in bands:
+        title = re.search(r"^# (.*)$", f.read_text(), re.M)[1]
+        titles.append(plain_math(nav_title(title) if f.parent == chapter else title))
+        for n in pages[f]:
+            label, kind = map_label(n, graph.doc.get(n, ""))
+            first = first_sentence(graph.doc[n]) if graph.doc.get(n) else ""
+            hover = f"{map_name(n)} ({graph.section_of(n, src)})"
+            boxes[n] = (wrap_label(label), kind, graph.href(n, src),
+                        page.hid(hover + (" · " + plain_math(first) if first else "")))
+    layouts = map_layout(bands, pages, boxes, ids, edges, band)
+    svg = map_svg(layouts, titles, boxes, ids, edges, shortcuts, band)
+
+    facts = sum(1 for n in nodes if graph.decl[n]["fact"])
+    counts = (f"{len(nodes) - facts} definitions and {facts} named results; "
+              f"{len(edges)} direct calls, of which {len(shortcuts)} are shortcuts.")
+    intro = MAP_INTRO.format(ch=ch, counts=counts)
+    toggle = ('<p class="map-tools"><label class="toggle"><input type="checkbox" '
+              'id="hide-shortcuts"> hide shortcuts</label></p>')
+    page.plain = [
+        f"> From Nancago, a literate formalization of textbook mathematics, checked by Lean 4 "
+        f"and Mathlib (`{toolchain_tag()}`). A map of Lang's *Complex Analysis*, Chapter "
+        f"{ch}, generated from Lean's record of which declaration calls which.",
+        intro,
+        "## Calls\n\n" + "\n".join(
+            f"- `{map_name(b)}` ({graph.section_of(b, src) or ''}) calls: " + ", ".join(
+                f"`{map_name(a)}`" + ("" if (a, b) not in shortcuts else " (shortcut)")
+                for a in graph.order(a for a, x in edges if x == b))
+            for b in nodes if any(x == b for _, x in edges)),
+    ]
+    return page, [("md", intro), ("html", toggle), ("html", f'<div class="map">{svg}</div>')]
+
+
 def title_of(parts: list[tuple[str, str]]) -> str:
     m = re.search(r"^# (.*)$", parts[0][1], re.M)
     return re.sub(r"[*`]", "", m[1]).strip() if m else "Nancago"
@@ -774,7 +1055,10 @@ def nav_title(title: str) -> str:
     """A page's title for the sidebar, where it sits under its chapter:
     `Chapter I, §6. The Cauchy–Riemann Equations` → `§6 The Cauchy–Riemann Equations`."""
     m = re.match(r"Chapter [IVXLC]+, (§\d+)\. (.*)", title)
-    return f"{m[1]} {m[2]}" if m else title
+    if m:
+        return f"{m[1]} {m[2]}"
+    m = re.match(r"Chapter [IVXLC]+: (.*)", title)
+    return m[1][0].upper() + m[1][1:] if m else title
 
 
 def nav(pages: list[tuple[Page, str]], current: Page) -> str:
@@ -816,7 +1100,9 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; "
 def html_page(page: Page, title: str, body: str, navigation: str) -> str:
     a = lambda f: esc(page.rel(OUT / "assets" / f))
     hovers = json.dumps(page.hovers, ensure_ascii=False).replace("</", "<\\/")
-    up = '<a class="up" href="#contents">↑ contents</a>' if page.src else ""
+    up = '<a class="up" href="#contents">↑ contents</a>' if 'id="contents"' in body else ""
+    goals = ('<label class="toggle"><input type="checkbox" id="show-goals" checked> goal states'
+             '</label>') if 'class="lean' in body else ""
     plain = ""
     if page.plain:
         data = json.dumps(page.plain, ensure_ascii=False).replace("</", "<\\/")
@@ -837,7 +1123,7 @@ def html_page(page: Page, title: str, body: str, navigation: str) -> str:
 <body>
 <header class="bar">
 <a class="home" href="{esc(page.rel(OUT / "index.html"))}">Nancago</a>
-<span class="tools">{up}<label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label></span>
+<span class="tools">{up}{goals}</span>
 </header>
 <div class="layout">
 <nav class="side" aria-label="Contents of the site">{navigation}</nav>
@@ -881,7 +1167,10 @@ def main() -> int:
     decls = dependencies()  # builds the book first, which elaboration needs
     sources = sorted(SRC.rglob("*.lean"), key=page_order)
     graph = Graph(decls, {src: elab_info(src) for src in sources})
-    woven = [readme_page()] + [weave(src, graph) for src in sources]
+    chapters = sorted({s.parent for s in sources if re.fullmatch(r"Ch\d+", s.parent.name)})
+    woven = [readme_page()] + sorted(
+        [weave(src, graph) for src in sources] + [chapter_map(ch, graph) for ch in chapters],
+        key=lambda w: page_order(w[0].src))
 
     # one Node run renders the Markdown of every page and checks every formula
     math: list[tuple[str, bool]] = []
