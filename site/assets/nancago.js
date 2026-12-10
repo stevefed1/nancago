@@ -46,6 +46,72 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Goal states: shown by default; the choice is remembered in this browser.
   const box = document.getElementById("show-goals");
+
+  // Copy buttons. What is copied follows the goal-states checkbox.
+  const codeText = (pre) => {
+    const copy = pre.cloneNode(true);
+    if (!box.checked) copy.querySelectorAll(".gs").forEach((g) => g.remove());
+    return copy.textContent.replace(/\s+$/, "");
+  };
+  const copyButton = (label, title, text) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.textContent = label;
+    button.title = title;
+    button.addEventListener("click", async () => {
+      const ok = await toClipboard(text());
+      button.textContent = ok ? "Copied" : "Copy failed";
+      setTimeout(() => { button.textContent = label; }, 1500);
+    });
+    return button;
+  };
+  const toClipboard = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      // older browsers, and pages not served over https or from localhost
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e2) {}
+      area.remove();
+      return ok;
+    }
+  };
+  const pres = [...document.querySelectorAll("main pre.lean")];
+  for (const pre of pres) {
+    const wrap = document.createElement("div");
+    wrap.className = "code";
+    pre.replaceWith(wrap);
+    wrap.append(pre, copyButton("Copy", "Copy this code (with goal states if they are shown)",
+                                () => codeText(pre)));
+  }
+  // The whole page as Markdown, for pasting into a conversation with an LLM: the prose
+  // as written in the source, and the code as shown.
+  const plain = document.getElementById("plain");
+  const h1 = document.querySelector("main h1");
+  if (plain && h1) {
+    const items = JSON.parse(plain.textContent);
+    const markdown = () => {
+      let n = 0;
+      return items.map((item) => item === null
+        ? "```lean\n" + codeText(pres[n++]) + "\n```"
+        : item).join("\n\n") + "\n";
+    };
+    const p = document.createElement("p");
+    p.className = "copy-page";
+    p.append(copyButton("Copy page as Markdown",
+      "The whole page as plain Markdown (with goal states if they are shown), "
+      + "to paste into a conversation with an LLM", markdown));
+    h1.after(p);
+  }
   const apply = () => document.body.classList.toggle("hide-goals", !box.checked);
   try { box.checked = localStorage.getItem("nancago.goals") !== "hidden"; } catch (e) {}
   apply();

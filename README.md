@@ -35,7 +35,10 @@ The site loads nothing from other servers.
 Tactic proofs are hard to read without seeing the *goal state*, meaning what is known and
 what remains to be proved at each step. An editor shows it in a side panel. The book
 prints it instead, in grey under each tactic line (the **goal states** checkbox at the
-top of each page hides them). Those comments are extracted from
+top of each page hides them). Each code block has a **Copy** button, and each page a **Copy
+page as Markdown** button that copies the whole section as plain Markdown, ready to paste
+into a conversation with an LLM; both include the goal states only when they are shown.
+Those comments are extracted from
 Lean when the book is built (`scripts/GoalStates.lean`), so they cannot drift from the
 code.
 

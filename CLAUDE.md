@@ -62,6 +62,10 @@
   `linarith only [h₁, h₂]`. To demonstrate that something *fails*, use
   `fail_if_success tac`, which Lean checks.
 - Links between chapters point at the woven `.html` pages, relative to the page.
+- Copy buttons (per code block, and "Copy page as Markdown") are added by
+  `scripts/assets/nancago.js`. The page copy joins the source's prose, which the weaver
+  stores in `<script type="application/json" id="plain">`, with each code block's text
+  as shown (`null` entries), so code is not stored twice.
 - Lemmas Lang uses without comment, which Lean needs before their first use, go in a
   section headed `## Appendix: …` near the top of the file. The weaver moves each such
   section (up to the next `##` heading) to the end of the page, so the page opens like

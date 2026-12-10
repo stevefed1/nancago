@@ -113,6 +113,16 @@ pre.lean var { color: var(--var); font-style: normal; }
 pre.lean b { color: var(--kw); font-weight: 600; }
 pre.lean i { color: var(--cm); font-style: italic; }
 pre.lean .gs { color: var(--goal); }
+.code { position: relative; }
+.code > .copy { position: absolute; top: 0.4rem; right: 0.4rem; opacity: 0.55; }
+.code:hover > .copy, .code > .copy:focus { opacity: 1; }
+button.copy {
+  font: 12px/1.4 system-ui, sans-serif; color: var(--muted);
+  background: var(--panel); border: 1px solid var(--rule); border-radius: 4px;
+  padding: 0.15rem 0.5rem; cursor: pointer;
+}
+button.copy:hover { color: var(--fg); }
+.copy-page { margin: -0.4rem 0 1rem; }
 body.hide-goals .gs { display: none; }
 [data-h] { cursor: help; }
 a[data-h] { cursor: pointer; }
