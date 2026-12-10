@@ -5,7 +5,7 @@
   "type": "module",
   "dependencies": {
     "@viz-js/viz": "3.31.0",
-    "katex": "0.16.47",
-    "markdown-it": "14.3.2"
+    "katex": "0.19.1",
+    "markdown-it": "15.0.3"
   }
 }
