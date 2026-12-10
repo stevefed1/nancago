@@ -14,7 +14,7 @@
 <body>
 <header class="bar">
 <a class="home" href="index.html">Nancago</a>
-<label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label>
+<span class="tools"><label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label></span>
 </header>
 <div class="layout">
 <nav class="side" aria-label="Contents of the site"><ul><li><a href="Primer.html">A Lean primer for mathematicians who know Haskell</a></li><li><a href="FAQ.html">Questions and answers</a></li><li class="dir"><span>Lang</span><ul><li class="dir"><span>Complex Analysis</span><ul><li><a href="Lang/ComplexAnalysis/Prerequisites.html">What Lang assumes from calculus and real analysis</a></li><li class="dir"><span>Chapter 1</span><ul><li><a href="Lang/ComplexAnalysis/Ch01/S01_Definition.html">Lang, Complex Analysis, Chapter I, §1: Definition</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S02_PolarForm.html">Chapter I, §2. Polar Form</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S03_ComplexValuedFunctions.html">Chapter I, §3. Complex Valued Functions</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S04_LimitsAndCompactSets.html">Chapter I, §4. Limits and Compact Sets</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.html">Chapter I, §5. Complex Differentiability</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.html">Chapter I, §6. The Cauchy–Riemann Equations</a></li></ul></li></ul></li></ul></li></ul></nav>
@@ -56,7 +56,9 @@ Lean when the book is built (<code>scripts/GoalStates.lean</code>), so they cann
 code.</p>
 <p><strong>The code is hyperlinked.</strong> Every name in a code block links to where it is defined: in
 this book, or at the exact line of Lean's or Mathlib's source, at the version we build
-against. Hover over a name to see its type. Local variables show their type on hover too.</p>
+against. The colour says which: the book's own names are blue, Mathlib's orange, and Lean's
+core library teal. Hover over a name to see its type. Local variables show their type on
+hover too.</p>
 <p>Under each declaration, links show how it fits into the book:</p>
 <table>
 <thead>
@@ -92,7 +94,7 @@ against. Hover over a name to see its type. Local variables show their type on h
 </tr>
 </tbody>
 </table>
-<p>These are read off what Lean checked (<code>scripts/Deps.lean</code>, <code>scripts/GoalStates.lean</code>), so
+<p>A link to another page is marked with its section (<code>§4</code>). These are read off what Lean checked (<code>scripts/Deps.lean</code>, <code>scripts/GoalStates.lean</code>), so
 the book's call graph is exact: you can follow a big theorem back to the axioms it rests
 on. One caveat: a proof can unfold a definition implicitly, by computation, which leaves
 no record in the proof. We recover most of these from the goal states.</p>

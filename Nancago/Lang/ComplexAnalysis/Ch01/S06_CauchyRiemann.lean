@@ -52,9 +52,15 @@ namespace LangComplex
 
 variable {C : Type*} [CommRing C] [Algebra ℝ C] [LangComplex C]
 
-/-! ## Real and imaginary parts of sums and products
+/-! ## Appendix: real and imaginary parts of sums and products
 
-Facts from §1 that the computation uses. -/
+§1 gives sums and products in coordinates,
+$(a + bi) + (c + di) = (a + c) + (b + d)i$ and
+$(a + bi)(c + di) = (ac - bd) + (ad + bc)i$ (`add_repr`, `mul_repr`). Lang reads
+$\mathrm{Re}(z + w) = \mathrm{Re}\,z + \mathrm{Re}\,w$ and the like straight off these
+formulas, and never states them; this is the first section whose proofs need them as
+separate facts, so we prove them here. Lean needs them before their first use, so they
+come first in the source file; on this page they are moved to the end. -/
 
 theorem re_add (z w : C) : re (z + w) = re z + re w := by
   obtain ⟨a, b, rfl⟩ := exists_repr z

@@ -266,6 +266,12 @@ def source_url(module: str, line: int) -> str | None:
     return None
 
 
+def library_class(module: str) -> str:
+    """The link class for something outside the book: `x` for Mathlib (and other
+    packages), `c` for Lean's own core library."""
+    return "c" if module.split(".")[0] in ("Init", "Std", "Lean", "Lake") else "x"
+
+
 def tidy_hover(text: str) -> str:
     """Hover text: drop the book's long namespace prefixes and universe levels."""
     text = re.sub(r"Nancago\.Lang\.ComplexAnalysis\.(Ch\d+\.)?", "", text)
@@ -273,6 +279,14 @@ def tidy_hover(text: str) -> str:
     text = re.sub(r"\.\{[^}]*\}", "", text)
     text = " ".join(text.split())
     return text if len(text) <= 300 else text[:297] + "…"
+
+
+def roman(n: int) -> str:
+    out = ""
+    for v, r in [(10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]:
+        while n >= v:
+            out, n = out + r, n - v
+    return out
 
 
 def short(name: str) -> str:
@@ -356,13 +370,29 @@ class Graph:
         h = f' data-h="{page.hid(tidy_hover(hover))}"' if hover else ""
         if target is None:
             return f"<span{h}>{label}</span>"
-        return f'<a class="r" href="{esc(target)}"{h}>{label}</a>'
+        where = self.section_of(name, page.src)
+        badge = f' <small class="sec">{esc(where)}</small>' if where else ""
+        return f'<a class="r" href="{esc(target)}"{h}>{label}{badge}</a>'
+
+    def section_of(self, name: str, from_src: Path) -> str | None:
+        """Where a declaration lives, as a short label (`§4`, or `II §4` from another
+        chapter, or the page's name), if that is not the page being read."""
+        src = self.where[name][0]
+        if src == from_src:
+            return None
+        sec = re.match(r"S(\d+)_", src.name)
+        if not sec:
+            return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", src.stem)
+        ch = re.fullmatch(r"Ch(\d+)", src.parent.name)
+        same = src.parent == from_src.parent
+        return f"§{int(sec[1])}" if same or not ch else f"{roman(int(ch[1]))} §{int(sec[1])}"
 
     def external_link(self, ref: dict, page: "Page") -> str:
         url = source_url(ref["module"], ref["defLine"])
         label = f"<code>{esc(ref['name'])}</code>"
         h = f' data-h="{page.hid(tidy_hover(ref["hover"]))}"'
-        return f'<a class="x" href="{esc(url)}"{h}>{label}</a>' if url else label
+        cls = library_class(ref["module"])
+        return f'<a class="{cls}" href="{esc(url)}"{h}>{label}</a>' if url else label
 
     def footer(self, page: "Page", lo: int, hi: int) -> str | None:
         """The links under a code block, for the declarations made in lines lo..hi."""
@@ -466,9 +496,9 @@ def code_line(line: str, refs: list[dict], graph: "Graph", page: Page) -> str:
         if r["name"].startswith("Nancago.") and r["name"] in graph.where:
             href, cls = graph.href(r["name"], page.src), "r"
         elif r["name"] and not r["name"].startswith("Nancago."):
-            href, cls = source_url(r["module"], r["defLine"]), "x"
+            href, cls = source_url(r["module"], r["defLine"]), library_class(r["module"])
         if href:
-            kind = ' class="x"' if cls == "x" else ""
+            kind = f' class="{cls}"' if cls != "r" else ""
             out.append(f'<a{kind} href="{esc(href)}"{data}>{word}</a>')
         else:
             out.append(f"<var{data}>{word}</var>")
@@ -505,7 +535,6 @@ DECL = re.compile(
     r"(?:theorem|lemma|def|abbrev|instance|structure|inductive|class)\s+([^\s:(\[{]+)",
     re.M,
 )
-BACK_TO_TOP = '<p class="top-link"><a href="#contents">↑ contents</a></p>'
 
 # Math in prose: `$…$`, `$$…$$`, and (in hand-written Markdown) GitHub's $`…`$ and
 # ```math fences. Code spans and other fences are left alone.
@@ -556,9 +585,9 @@ def first_sentence(doc: str) -> str:
     return para
 
 
-def with_headings(text: str, toc: list, after_contents: bool) -> str:
-    """Give each `##`/`###` heading an anchor (and, after the contents, a back-link),
-    and record it in `toc`. Headings inside fenced code are left alone."""
+def with_headings(text: str, toc: list) -> str:
+    """Give each `##`/`###` heading an anchor, and record it in `toc`. Headings inside
+    fenced code are left alone."""
     out, fenced = [], False
     for ln in text.split("\n"):
         if ln.startswith("```"):
@@ -566,8 +595,6 @@ def with_headings(text: str, toc: list, after_contents: bool) -> str:
         m = None if fenced else re.match(r"^(##|###) (.*)", ln)
         if m:
             anchor = slug(m[2])
-            if m[1] == "##" and after_contents:
-                out += [BACK_TO_TOP, ""]
             out += [f'<a id="{anchor}"></a>', ""]
             toc.append((len(m[1]) - 2, m[2], anchor))
         out.append(ln)
@@ -624,6 +651,15 @@ def weave(src: Path, graph: Graph) -> tuple[Page, list[tuple[str, str]]]:
     # title should come first when reading, so swap them.
     if len(body) >= 2 and body[0][0] == "code" and body[1][0] == "prose":
         body[0], body[1] = body[1], body[0]
+    # A `## Appendix: …` section (the lemmas Lang uses without comment) must come
+    # before its uses in Lean, but reads better after the section, so move each such
+    # section (up to the next `##` heading) to the end of the page.
+    main_body, appendix, moving = body[:1], [], False
+    for b in body[1:]:
+        if b[0] == "prose" and re.search(r"^## ", b[1], re.M):
+            moving = b[1].lstrip().startswith("## Appendix")
+        (appendix if moving else main_body).append(b)
+    body = main_body + appendix
 
     # Anchors for headings and named declarations, collected into a contents list
     # that goes before the first `##` heading of the opening prose.
@@ -632,10 +668,10 @@ def weave(src: Path, graph: Graph) -> tuple[Page, list[tuple[str, str]]]:
     toc: list = []
     parts: list[tuple[str, str]] = []
     if head_rest:
-        parts.append(("md", with_headings(head_rest, toc, after_contents=False)))
+        parts.append(("md", with_headings(head_rest, toc)))
     for i, (kind, content, decl) in enumerate(body[1:], start=1):
         if kind in ("prose", "doc"):
-            parts.append(("md", with_headings(content, toc, after_contents=True)))
+            parts.append(("md", with_headings(content, toc)))
         else:
             if decl:
                 anchor = "decl-" + slug(decl)
@@ -653,8 +689,7 @@ def weave(src: Path, graph: Graph) -> tuple[Page, list[tuple[str, str]]]:
     footer = (f'<hr><p class="source">Source: <a href="{esc(page.rel(src))}"><code>{rel_src}'
               "</code></a>, checked by Lean. Under each tactic line, in grey, is the goal "
               "state Lean computed there.</p>")
-    return page, [("md", intro), ("md", contents(toc)), *parts, ("html", BACK_TO_TOP),
-                  ("html", footer)]
+    return page, [("md", intro), ("md", contents(toc)), *parts, ("html", footer)]
 
 
 def readme_page() -> tuple[Page, list[tuple[str, str]]]:
@@ -734,6 +769,7 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; "
 def html_page(page: Page, title: str, body: str, navigation: str) -> str:
     a = lambda f: esc(page.rel(OUT / "assets" / f))
     hovers = json.dumps(page.hovers, ensure_ascii=False).replace("</", "<\\/")
+    up = '<a class="up" href="#contents">↑ contents</a>' if page.src else ""
     return f"""<!doctype html>
 <!-- Generated by scripts/weave.py. Edit the source, not this file. -->
 <html lang="en">
@@ -750,7 +786,7 @@ def html_page(page: Page, title: str, body: str, navigation: str) -> str:
 <body>
 <header class="bar">
 <a class="home" href="{esc(page.rel(OUT / "index.html"))}">Nancago</a>
-<label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label>
+<span class="tools">{up}<label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label></span>
 </header>
 <div class="layout">
 <nav class="side" aria-label="Contents of the site">{navigation}</nav>

@@ -14,7 +14,7 @@
 <body>
 <header class="bar">
 <a class="home" href="index.html">Nancago</a>
-<label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label>
+<span class="tools"><a class="up" href="#contents">↑ contents</a><label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label></span>
 </header>
 <div class="layout">
 <nav class="side" aria-label="Contents of the site"><ul><li class="here"><a href="Primer.html">A Lean primer for mathematicians who know Haskell</a></li><li><a href="FAQ.html">Questions and answers</a></li><li class="dir"><span>Lang</span><ul><li class="dir"><span>Complex Analysis</span><ul><li><a href="Lang/ComplexAnalysis/Prerequisites.html">What Lang assumes from calculus and real analysis</a></li><li class="dir"><span>Chapter 1</span><ul><li><a href="Lang/ComplexAnalysis/Ch01/S01_Definition.html">Lang, Complex Analysis, Chapter I, §1: Definition</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S02_PolarForm.html">Chapter I, §2. Polar Form</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S03_ComplexValuedFunctions.html">Chapter I, §3. Complex Valued Functions</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S04_LimitsAndCompactSets.html">Chapter I, §4. Limits and Compact Sets</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.html">Chapter I, §5. Complex Differentiability</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.html">Chapter I, §6. The Cauchy–Riemann Equations</a></li></ul></li></ul></li></ul></li></ul></nav>
@@ -77,7 +77,6 @@ when it is a program?</strong></p>
 <b>namespace</b> Nancago.Primer
 
 <b>open</b> Filter Topology Polynomial</pre>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="1-propositions-are-types-proofs-are-programs"></a></p>
 <h2>1. Propositions are types, proofs are programs</h2>
 <p>In Haskell, <code>const :: a -&gt; b -&gt; a</code> is a program. Under the Curry–Howard
@@ -121,7 +120,7 @@ that is ignored. <code>→</code> is <code>-&gt;</code>, and it associates to th
 <code>False</code> is the empty type <code>Void</code>, and <code>¬A</code> is <em>defined</em> as <code>A → False</code>. A proof by
 cases is pattern matching:</p>
 
-<pre class="lean"><b>example</b> (<var data-h="1">A</var> <var data-h="2">B</var> : Prop) : <var data-h="1">A</var> ∧ <var data-h="2">B</var> → <var data-h="2">B</var> ∧ <var data-h="1">A</var> := <b>fun</b> ⟨<var data-h="3">a</var>, <var data-h="4">b</var>⟩ =&gt; <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" data-h="5">⟨</a><var data-h="4">b</var>, <var data-h="3">a</var><a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" data-h="5">⟩</a>
+<pre class="lean"><b>example</b> (<var data-h="1">A</var> <var data-h="2">B</var> : Prop) : <var data-h="1">A</var> ∧ <var data-h="2">B</var> → <var data-h="2">B</var> ∧ <var data-h="1">A</var> := <b>fun</b> ⟨<var data-h="3">a</var>, <var data-h="4">b</var>⟩ =&gt; <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" data-h="5">⟨</a><var data-h="4">b</var>, <var data-h="3">a</var><a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" data-h="5">⟩</a>
 
 <b>example</b> (<var data-h="1">A</var> <var data-h="2">B</var> : Prop) : <var data-h="1">A</var> ∨ <var data-h="2">B</var> → <var data-h="2">B</var> ∨ <var data-h="1">A</var>
   | .inl <var data-h="3">a</var> =&gt; .inr <var data-h="3">a</var>
@@ -152,7 +151,7 @@ proposition are equal, and Lean knows it definitionally. The kernel cares <em>th
 proof exists, never <em>which</em> one. (This project cares which one, because our second goal
 is explanation.)</p>
 
-<pre class="lean"><b>example</b> (<var data-h="7">p</var> : Prop) (<var data-h="8">h₁</var> <var data-h="9">h₂</var> : <var data-h="7">p</var>) : <var data-h="8">h₁</var> = <var data-h="9">h₂</var> := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a></pre>
+<pre class="lean"><b>example</b> (<var data-h="7">p</var> : Prop) (<var data-h="8">h₁</var> <var data-h="9">h₂</var> : <var data-h="7">p</var>) : <var data-h="8">h₁</var> = <var data-h="9">h₂</var> := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a></pre>
 <p><strong>Reading the code.</strong></p>
 <ul>
 <li><strong><code>rfl</code></strong> (&quot;reflexivity&quot;) is the proof that <code>a = a</code>. In Haskell terms it is
@@ -180,7 +179,6 @@ definitionally equal.</li>
 <code>h\1</code> in the editor). By convention, <code>h</code> names a hypothesis.</li>
 </ul>
 
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="2-dependent-types-quantifiers-as-functions-and-pairs"></a></p>
 <h2>2. Dependent types: quantifiers as functions and pairs</h2>
 <p>Haskell's types can mention other types; Lean's types can mention <em>values</em>. That
@@ -195,11 +193,11 @@ dependent function type, written <code>(n : ℕ) → P n</code> or <code>∀ n, 
 </ul>
 
 <a id="decl-add-zero"></a>
-<pre class="lean"><b>theorem</b> <a href="#decl-add-zero" data-h="11">add_zero'</a> : ∀ <var data-h="12">n</var> : ℕ, <var data-h="12">n</var> + 0 = <var data-h="12">n</var> := <b>fun</b> _ =&gt; <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a>
+<pre class="lean"><b>theorem</b> <a href="#decl-add-zero" data-h="11">add_zero'</a> : ∀ <var data-h="12">n</var> : ℕ, <var data-h="12">n</var> + 0 = <var data-h="12">n</var> := <b>fun</b> _ =&gt; <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a>
 
-<b>example</b> : ∃ <var data-h="12">n</var> : ℕ, <var data-h="12">n</var> * <var data-h="12">n</var> = 49 := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="13">⟨</a>7, <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a><a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="13">⟩</a>
+<b>example</b> : ∃ <var data-h="12">n</var> : ℕ, <var data-h="12">n</var> * <var data-h="12">n</var> = 49 := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="13">⟨</a>7, <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a><a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="13">⟩</a>
 
-<b>example</b> : ∃ <var data-h="12">n</var> : ℕ, <var data-h="12">n</var> * <var data-h="12">n</var> = 49 := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="13">Exists.intro</a> 7 <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a></pre>
+<b>example</b> : ∃ <var data-h="12">n</var> : ℕ, <var data-h="12">n</var> * <var data-h="12">n</var> = 49 := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="13">Exists.intro</a> 7 <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a></pre>
 <p><strong>Reading the code.</strong></p>
 <ul>
 <li>
@@ -234,7 +232,7 @@ Here is <span class="math">2 \sum_{i=0}^{n} i = n(n+1)</span>, written as a recu
 
 <a id="decl-gauss"></a>
 <pre class="lean"><b>theorem</b> <a href="#decl-gauss" data-h="14">gauss</a> : ∀ <var data-h="12">n</var> : ℕ, 2 * (∑ <var data-h="15">i</var> ∈ <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Range.lean#L52" data-h="16">Finset.range</a> (<var data-h="12">n</var> + 1), <var data-h="15">i</var>) = <var data-h="12">n</var> * (<var data-h="12">n</var> + 1)
-  | 0 =&gt; <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a>
+  | 0 =&gt; <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a>
   | <var data-h="17">k</var> + 1 =&gt; <b>by</b>
 <span class="gs">    -- k : ℕ
     -- ⊢ 2 * ∑ i ∈ Finset.range (k + 1 + 1), i = (k + 1) * (k + 1 + 1)
@@ -300,7 +298,6 @@ can fail, but it cannot get a false proof past the kernel.</p>
 </li>
 </ul>
 
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="3-tactics-writing-proofs-interactively"></a></p>
 <h2>3. Tactics: writing proofs interactively</h2>
 <p>Writing proof terms by hand gets impractical fast. After <code>by</code>, you write a <strong>tactic
@@ -444,7 +441,6 @@ arithmetic. Part of learning Lean is learning which tool fits which goal.</li>
 <li><strong><code>--</code></strong> starts a line comment.</li>
 </ul>
 
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="4-typeclasses-and-the-algebraic-hierarchy"></a></p>
 <h2>4. Typeclasses and the algebraic hierarchy</h2>
 <p>Lean's typeclasses work like Haskell's, but Mathlib uses them to encode Bourbaki's
@@ -480,7 +476,6 @@ generality.</strong> Liouville's theorem is not about <code>ℂ → ℂ</code>. 
 version is the special case <code>E = F = ℂ</code>, which is why so many of our &quot;bridge&quot; files
 start by specialising a Mathlib statement.</p>
 
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="5-coercions"></a></p>
 <h2>5. Coercions: <span class="math">\mathbb N \subset \mathbb Z \subset \mathbb Q \subset \mathbb R \subset \mathbb C</span></h2>
 <p>On paper, <span class="math">\mathbb N \subset \mathbb R</span>. In Lean, <code>ℕ</code> and <code>ℝ</code> are different types, and
@@ -505,7 +500,6 @@ turning <span class="math">\uparrow(a+b)</span> into <span class="math">\uparrow
 identical and <code>rfl</code> closes the goal.</li>
 </ul>
 
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="6-total-functions-and-junk-values"></a></p>
 <h2>6. Total functions and junk values</h2>
 <p>Every Lean function is total. So what is <span class="math">1/0</span>? Mathlib's answer: <strong>it is <span class="math">0</span></strong>. Likewise
@@ -513,7 +507,7 @@ identical and <code>rfl</code> closes the goal.</li>
 
 <pre class="lean"><b>example</b> : (1 : ℝ) / 0 = 0 := <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Basic.lean#L400" data-h="44">div_zero</a> 1
 <b>example</b> : <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Real/Sqrt.lean#L111" data-h="45">Real.sqrt</a> (-1) = 0 := <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Real/Sqrt.lean#L141" data-h="46">Real.sqrt_eq_zero_of_nonpos</a> (<b>by</b> norm_num)
-<b>example</b> : (3 : ℕ) - 5 = 0 := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a></pre>
+<b>example</b> : (3 : ℕ) - 5 = 0 := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a></pre>
 <p><strong>Reading the code.</strong></p>
 <ul>
 <li><strong>A lemma is a function.</strong> <code>div_zero : ∀ a, a / 0 = 0</code>, so <code>div_zero 1</code> is its
@@ -547,7 +541,6 @@ hypothesis. When you translate Lang, check that hypothesis is there.</p>
 leaves its hypothesis as the new goal, <code>¬ DifferentiableAt ℝ (fun x =&gt; |x|) 0</code>. <code>exact</code>
 closes that goal with a Mathlib lemma.</p>
 
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="7-sets-subtypes-and-structures"></a></p>
 <h2>7. Sets, subtypes and structures</h2>
 <p>A set of <code>α</code>s is just a predicate: <code>Set α</code> is defined as <code>α → Prop</code>, and membership in
@@ -558,11 +551,11 @@ closes that goal with a Mathlib lemma.</p>
 multiplication, and so does Mathlib: <code>ℂ</code> is the structure <code>Complex</code> with fields
 <code>re : ℝ</code> and <code>im : ℝ</code>.</p>
 
-<pre class="lean"><b>example</b> (<var data-h="54">P</var> : ℂ → Prop) (<var data-h="33">z</var> : ℂ) : <var data-h="33">z</var> ∈ {<var data-h="34">w</var> | <var data-h="54">P</var> <var data-h="34">w</var>} ↔ <var data-h="54">P</var> <var data-h="33">z</var> := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L1028" data-h="55">Iff.rfl</a>
+<pre class="lean"><b>example</b> (<var data-h="54">P</var> : ℂ → Prop) (<var data-h="33">z</var> : ℂ) : <var data-h="33">z</var> ∈ {<var data-h="34">w</var> | <var data-h="54">P</var> <var data-h="34">w</var>} ↔ <var data-h="54">P</var> <var data-h="33">z</var> := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L1028" data-h="55">Iff.rfl</a>
 
 <b>example</b> (<var data-h="33">z</var> : ℂ) : <var data-h="33">z</var> ∈ <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Defs.lean#L369" data-h="56">Metric.ball</a> (0 : ℂ) 1 ↔ ‖<var data-h="33">z</var>‖ &lt; 1 := <b>by</b> simp
 
-<b>example</b> : (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L35" data-h="57">⟨</a>3, 4<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L35" data-h="57">⟩</a> : ℂ).re = 3 := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a></pre>
+<b>example</b> : (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L35" data-h="57">⟨</a>3, 4<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Complex/Basic.lean#L35" data-h="57">⟩</a> : ℂ).re = 3 := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="10">rfl</a></pre>
 <p><strong>Reading the code.</strong></p>
 <ul>
 <li><strong><code>{w | P w}</code></strong> is set-builder notation. <strong><code>Iff.rfl</code></strong> is <code>rfl</code> for <code>↔</code>: both sides
@@ -618,7 +611,6 @@ Chapter II–III) that Mathlib proves via Cauchy's integral formula:</p>
 <code>hf : DifferentiableOn ℂ f U</code>, it means <code>DifferentiableOn.analyticOnNhd hf hU</code>, a Mathlib
 lemma applied to our two hypotheses. §10 says more.</p>
 
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="8-filters-how-mathlib-says-limit"></a></p>
 <h2>8. Filters: how Mathlib says &quot;limit&quot;</h2>
 <p>This is the idea that most surprises newcomers. Lang has many notions of limit:
@@ -686,7 +678,6 @@ division in <code>ℕ</code> would round down.</li>
 <code>∀ᶠ z in 𝓝 z₀, …</code>, and Lang uses that phrase constantly.</p>
 <p>(For Haskell readers: <code>Filter</code> is a monad, and <code>Tendsto</code> is monotonicity of <code>map</code>.)</p>
 
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="9-classical-logic-noncomputable-and-axioms"></a></p>
 <h2>9. Classical logic, <code>noncomputable</code>, and axioms</h2>
 <p>Lean's core logic is constructive, but Mathlib freely uses the law of excluded middle
@@ -700,7 +691,6 @@ their validity.</p>
 first audit check on any claimed proof: anything beyond those three (a <code>sorryAx</code>, or a
 custom <code>axiom</code>) means the proof is incomplete or rests on assumptions.</p>
 
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="10-reading-real-mathlib-the-fundamental-theorem-of-algebra"></a></p>
 <h2>10. Reading real Mathlib: the Fundamental Theorem of Algebra</h2>
 <p>Here is Mathlib's proof, verbatim from <code>Mathlib/Analysis/Complex/Polynomial/Basic.lean</code>:</p>
@@ -785,7 +775,6 @@ care which we use. Choosing the clearer one is our job.</li>
 that reduces to a few reusable facts.</li>
 </ul>
 
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="11-finding-your-way-around-mathlib"></a></p>
 <h2>11. Finding your way around Mathlib</h2>
 <ul>
@@ -804,7 +793,6 @@ docstring, with source links.</li>
 <li><strong>Commands:</strong> <code>#check t</code> shows a type, <code>#print t</code> a definition, <code>#print axioms t</code> the
 axioms used.</li>
 </ul>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="12-what-all-of-mathematics-looks-like-as-a-codebase"></a></p>
 <h2>12. What &quot;all of mathematics&quot; looks like as a codebase</h2>
 <p>Mathlib has roughly 8,700 files and a quarter of a million declarations, organised as one
@@ -824,7 +812,6 @@ point at the library at each step, and write proofs a person can follow.</p>
 <pre class="lean"><b>end</b> Nancago.Primer
 
 <b>end</b></pre>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <hr><p class="source">Source: <a href="../Nancago/Primer.lean"><code>Nancago/Primer.lean</code></a>, checked by Lean. Under each tactic line, in grey, is the goal state Lean computed there.</p>
 </main>
 </div>

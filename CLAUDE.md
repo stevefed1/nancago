@@ -62,6 +62,13 @@
   `linarith only [h₁, h₂]`. To demonstrate that something *fails*, use
   `fail_if_success tac`, which Lean checks.
 - Links between chapters point at the woven `.html` pages, relative to the page.
+- Lemmas Lang uses without comment, which Lean needs before their first use, go in a
+  section headed `## Appendix: …` near the top of the file. The weaver moves each such
+  section (up to the next `##` heading) to the end of the page, so the page opens like
+  Lang's section.
+- In code and dependency links, colours tell the source apart: the book's own names in
+  blue, Mathlib's in orange (class `x`), Lean core's in teal (class `c`). Dependency links
+  to another page carry a small section label (`§4`, `II §4`, `Prerequisites`).
 - When adding a chapter, import it in `Nancago.lean` and link it from the README's "The book".
 
 ## Source texts

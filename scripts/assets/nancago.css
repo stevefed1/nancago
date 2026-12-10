@@ -9,7 +9,8 @@
   --code-bg: #f6f4ec;
   --kw: #8a2d6b;
   --cm: #4f7a3a;
-  --ext: #6a4fa0;
+  --ext: #b0560f;
+  --core: #2a7d74;
   --var: #1d1d1b;
   --goal: #7d7a70;
   --tip-bg: #26251f;
@@ -27,7 +28,8 @@
     --code-bg: #1f1f24;
     --kw: #e08cc4;
     --cm: #9cc684;
-    --ext: #b9a2ec;
+    --ext: #f0a35e;
+    --core: #6cc8bb;
     --var: #e6e4dc;
     --goal: #8f8c83;
     --tip-bg: #e6e4dc;
@@ -37,7 +39,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #17171a; --fg: #e6e4dc; --muted: #9a978d; --rule: #34333a; --panel: #1e1e22;
-  --link: #79aef0; --code-bg: #1f1f24; --kw: #e08cc4; --cm: #9cc684; --ext: #b9a2ec;
+  --link: #79aef0; --code-bg: #1f1f24; --kw: #e08cc4; --cm: #9cc684; --ext: #f0a35e; --core: #6cc8bb;
   --var: #e6e4dc; --goal: #8f8c83; --tip-bg: #e6e4dc; --tip-fg: #17171a;
   color-scheme: dark;
 }
@@ -64,6 +66,9 @@ code { font-size: 0.88em; }
   font: 15px/1.4 system-ui, sans-serif;
 }
 .bar .home { font-weight: 600; color: var(--fg); }
+.bar .tools { display: flex; gap: 1.2rem; align-items: center; }
+.bar .up { color: var(--muted); }
+[id] { scroll-margin-top: 3rem; }
 .toggle { color: var(--muted); cursor: pointer; user-select: none; }
 
 .layout { display: flex; max-width: 1400px; margin: 0 auto; }
@@ -90,7 +95,6 @@ main th, main td { border: 1px solid var(--rule); padding: 0.3rem 0.6rem; vertic
 main th { background: var(--panel); }
 main details { margin: 0.8rem 0; }
 main summary { cursor: pointer; }
-.top-link { font-size: 0.8rem; margin: 1.5rem 0 0; }
 .source { color: var(--muted); font-size: 0.9rem; }
 span.math.display { display: block; overflow-x: auto; overflow-y: hidden; margin: 0.6rem 0; }
 
@@ -103,7 +107,8 @@ pre.lean {
   font-size: 14px; line-height: 1.5;
 }
 pre.lean a { color: var(--link); }
-pre.lean a.x { color: var(--ext); }
+a.x, a.x code, pre.lean a.x { color: var(--ext); }
+a.c, a.c code, pre.lean a.c { color: var(--core); }
 pre.lean var { color: var(--var); font-style: normal; }
 pre.lean b { color: var(--kw); font-weight: 600; }
 pre.lean i { color: var(--cm); font-style: italic; }
@@ -114,6 +119,9 @@ a[data-h] { cursor: pointer; }
 
 .deps { font: 13px/1.5 system-ui, sans-serif; color: var(--muted); margin: -0.4rem 0 1rem; }
 .deps code { font-size: 12px; }
+.deps .sec { color: var(--muted); font-size: 10.5px; margin-left: 0.15em; white-space: nowrap; }
+.deps a:hover .sec { text-decoration: none; }
+.deps a.r code { color: var(--link); }
 details.deps > summary { cursor: pointer; }
 
 .tip {

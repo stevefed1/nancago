@@ -14,7 +14,7 @@
 <body>
 <header class="bar">
 <a class="home" href="index.html">Nancago</a>
-<label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label>
+<span class="tools"><a class="up" href="#contents">↑ contents</a><label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label></span>
 </header>
 <div class="layout">
 <nav class="side" aria-label="Contents of the site"><ul><li><a href="Primer.html">A Lean primer for mathematicians who know Haskell</a></li><li class="here"><a href="FAQ.html">Questions and answers</a></li><li class="dir"><span>Lang</span><ul><li class="dir"><span>Complex Analysis</span><ul><li><a href="Lang/ComplexAnalysis/Prerequisites.html">What Lang assumes from calculus and real analysis</a></li><li class="dir"><span>Chapter 1</span><ul><li><a href="Lang/ComplexAnalysis/Ch01/S01_Definition.html">Lang, Complex Analysis, Chapter I, §1: Definition</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S02_PolarForm.html">Chapter I, §2. Polar Form</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S03_ComplexValuedFunctions.html">Chapter I, §3. Complex Valued Functions</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S04_LimitsAndCompactSets.html">Chapter I, §4. Limits and Compact Sets</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.html">Chapter I, §5. Complex Differentiability</a></li><li><a href="Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.html">Chapter I, §6. The Cauchy–Riemann Equations</a></li></ul></li></ul></li></ul></li></ul></nav>
@@ -68,7 +68,6 @@ verify that a tactic fails.</p>
 <b>namespace</b> Nancago.FAQ
 
 <b>open</b> Finset</pre>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="syntax"></a></p>
 <h2>Syntax</h2>
 <p><a id="1-what-do-and-mean"></a></p>
@@ -79,7 +78,7 @@ and the proof is a value of that type. Lean writes a signature and its definitio
 line. <code>example</code> is a nameless <code>theorem</code>.</p>
 
 <a id="decl-two-plus-two"></a>
-<pre class="lean"><b>theorem</b> <a href="#decl-two-plus-two" data-h="0">two_plus_two</a> : 2 + 2 = 4 := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a></pre>
+<pre class="lean"><b>theorem</b> <a href="#decl-two-plus-two" data-h="0">two_plus_two</a> : 2 + 2 = 4 := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a></pre>
 <p><a id="2-what-are-inl-and-inr-and-why-does-mean-so-many-things"></a></p>
 <h3>2. What are <code>.inl</code> and <code>.inr</code>, and why does <code>.</code> mean so many things?</h3>
 <p><code>Or.inl : A → A ∨ B</code> and <code>Or.inr : B → A ∨ B</code> are the two constructors of <code>Or</code>, Lean's
@@ -117,8 +116,8 @@ version of <code>Left</code> and <code>Right</code> for <code>Either</code>. The
 </table>
 
 <pre class="lean"><b>example</b> (<var data-h="2">A</var> <var data-h="3">B</var> : Prop) (<var data-h="4">a</var> : <var data-h="2">A</var>) : <var data-h="2">A</var> ∨ <var data-h="3">B</var> := .inl <var data-h="4">a</var>
-<b>example</b> (<var data-h="2">A</var> <var data-h="3">B</var> : Prop) (<var data-h="4">a</var> : <var data-h="2">A</var>) : <var data-h="2">A</var> ∨ <var data-h="3">B</var> := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L669" data-h="5">Or.inl</a> <var data-h="4">a</var>
-<b>example</b> : (<b>fun</b> <var data-h="6">x</var> : ℕ =&gt; <var data-h="6">x</var> + 1) = (<var data-h="7">·</var> + 1) := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a></pre>
+<b>example</b> (<var data-h="2">A</var> <var data-h="3">B</var> : Prop) (<var data-h="4">a</var> : <var data-h="2">A</var>) : <var data-h="2">A</var> ∨ <var data-h="3">B</var> := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L669" data-h="5">Or.inl</a> <var data-h="4">a</var>
+<b>example</b> : (<b>fun</b> <var data-h="6">x</var> : ℕ =&gt; <var data-h="6">x</var> + 1) = (<var data-h="7">·</var> + 1) := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a></pre>
 <p><a id="3-what-do-sort-u-and-the-comma-in-sort-u-a-a-a-mean"></a></p>
 <h3>3. What do <code>@</code>, <code>Sort u</code>, and the comma in <code>∀ {α : Sort u} {a : α}, a = a</code> mean?</h3>
 <p>That is the full type of <code>rfl</code>, printed by <code>#check @rfl</code>.</p>
@@ -134,8 +133,8 @@ contains itself; <code>Type : Type</code> would allow Russell's paradox. Lemmas 
 <code>Sort u</code> work for propositions and data alike.</li>
 </ul>
 
-<pre class="lean"><b>example</b> : Prop = Sort 0 := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a>
-<b>example</b> : Type = Sort 1 := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a></pre>
+<pre class="lean"><b>example</b> : Prop = Sort 0 := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a>
+<b>example</b> : Type = Sort 1 := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a></pre>
 <p><a id="4-is-i-finset-range-n-1-i-a-tuple"></a></p>
 <h3>4. Is <code>∑ i ∈ Finset.range (n + 1), i</code> a tuple?</h3>
 <p>No. It is <em>binder notation</em> for <span class="math">\sum_{i=0}^{n} i</span>: &quot;sum over <code>i</code> in <code>range (n + 1)</code>
@@ -143,10 +142,9 @@ of <code>i</code>&quot;. The comma ends the binder, and the summand follows. Und
 call: a finite set, and a function to sum over it.</p>
 
 <pre class="lean"><b>example</b> (<var data-h="8">n</var> : ℕ) :
-    ∑ <var data-h="9">i</var> ∈ <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Range.lean#L52" data-h="10">range</a> (<var data-h="8">n</var> + 1), <var data-h="9">i</var> = <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Defs.lean#L61" data-h="11">Finset.sum</a> (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Range.lean#L52" data-h="10">range</a> (<var data-h="8">n</var> + 1)) (<b>fun</b> <var data-h="9">i</var> =&gt; <var data-h="9">i</var>) := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a>
+    ∑ <var data-h="9">i</var> ∈ <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Range.lean#L52" data-h="10">range</a> (<var data-h="8">n</var> + 1), <var data-h="9">i</var> = <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Defs.lean#L61" data-h="11">Finset.sum</a> (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Range.lean#L52" data-h="10">range</a> (<var data-h="8">n</var> + 1)) (<b>fun</b> <var data-h="9">i</var> =&gt; <var data-h="9">i</var>) := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a>
 
 <b>example</b> : <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Range.lean#L52" data-h="10">range</a> 4 = {0, 1, 2, 3} := <b>by</b> decide</pre>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="proofs-as-programs"></a></p>
 <h2>Proofs as programs</h2>
 <p><a id="5-propositions-are-types-and-proofs-are-values-how-should-i-think-about-that"></a></p>
@@ -203,7 +201,7 @@ Mathlib, and why we can audit a claimed proof mechanically.</p>
 unfolding definitions and computing makes them identical. <code>+</code> on <code>ℕ</code> recurses on its
 second argument, so <code>n + 0</code> computes to <code>n</code>, but <code>0 + n</code> is stuck when <code>n</code> is a variable.</p>
 
-<pre class="lean"><b>example</b> (<var data-h="8">n</var> : ℕ) : <var data-h="8">n</var> + 0 = <var data-h="8">n</var> := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a>
+<pre class="lean"><b>example</b> (<var data-h="8">n</var> : ℕ) : <var data-h="8">n</var> + 0 = <var data-h="8">n</var> := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a>
 
 <b>example</b> (<var data-h="8">n</var> : ℕ) : 0 + <var data-h="8">n</var> = <var data-h="8">n</var> := <b>by</b>
 <span class="gs">  -- n : ℕ
@@ -219,9 +217,8 @@ consists of a witness and evidence about that witness. <code>⟨…⟩</code> is
 constructor of the expected type&quot;, so <code>⟨7, rfl⟩</code> is <code>Exists.intro 7 rfl</code>. It is a
 <em>dependent</em> pair, because the type of <code>rfl</code> here, <code>7 * 7 = 49</code>, depends on the value <code>7</code>.</p>
 
-<pre class="lean"><b>example</b> : ∃ <var data-h="8">n</var> : ℕ, <var data-h="8">n</var> * <var data-h="8">n</var> = 49 := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="13">⟨</a>7, <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a><a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="13">⟩</a>
-<b>example</b> : ∃ <var data-h="8">n</var> : ℕ, <var data-h="8">n</var> * <var data-h="8">n</var> = 49 := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="13">Exists.intro</a> 7 <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a></pre>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
+<pre class="lean"><b>example</b> : ∃ <var data-h="8">n</var> : ℕ, <var data-h="8">n</var> * <var data-h="8">n</var> = 49 := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="13">⟨</a>7, <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a><a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="13">⟩</a>
+<b>example</b> : ∃ <var data-h="8">n</var> : ℕ, <var data-h="8">n</var> * <var data-h="8">n</var> = 49 := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="13">Exists.intro</a> 7 <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="1">rfl</a></pre>
 <p><a id="tactics"></a></p>
 <h2>Tactics</h2>
 <p><a id="8-without-an-editor-how-do-i-see-what-a-tactic-proof-is-doing"></a></p>
@@ -254,7 +251,7 @@ is <code>rw [e₁]</code> followed by <code>rw [e₂]</code>, and the book shows
   -- h₁ : a = b
   -- h₂ : b = c
   -- ⊢ a + 0 = c
-</span>  rw [<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L745" data-h="20">Nat.add_zero</a>, <var data-h="18">h₁</var>, <var data-h="19">h₂</var>]
+</span>  rw [<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L745" data-h="20">Nat.add_zero</a>, <var data-h="18">h₁</var>, <var data-h="19">h₂</var>]
 <span class="gs">  -- after rewriting with `Nat.add_zero`:
   --   ⊢ a = c
   -- after rewriting with `h₁`:
@@ -406,7 +403,6 @@ arithmetic. A rough guide:</p>
 <b>end</b> Nancago.FAQ
 
 <b>end</b></pre>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <hr><p class="source">Source: <a href="../Nancago/FAQ.lean"><code>Nancago/FAQ.lean</code></a>, checked by Lean. Under each tactic line, in grey, is the goal state Lean computed there.</p>
 </main>
 </div>

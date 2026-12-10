@@ -14,7 +14,7 @@
 <body>
 <header class="bar">
 <a class="home" href="../../../index.html">Nancago</a>
-<label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label>
+<span class="tools"><a class="up" href="#contents">↑ contents</a><label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label></span>
 </header>
 <div class="layout">
 <nav class="side" aria-label="Contents of the site"><ul><li><a href="../../../Primer.html">A Lean primer for mathematicians who know Haskell</a></li><li><a href="../../../FAQ.html">Questions and answers</a></li><li class="dir"><span>Lang</span><ul><li class="dir"><span>Complex Analysis</span><ul><li><a href="../Prerequisites.html">What Lang assumes from calculus and real analysis</a></li><li class="dir"><span>Chapter 1</span><ul><li><a href="S01_Definition.html">Lang, Complex Analysis, Chapter I, §1: Definition</a></li><li><a href="S02_PolarForm.html">Chapter I, §2. Polar Form</a></li><li><a href="S03_ComplexValuedFunctions.html">Chapter I, §3. Complex Valued Functions</a></li><li><a href="S04_LimitsAndCompactSets.html">Chapter I, §4. Limits and Compact Sets</a></li><li><a href="S05_ComplexDifferentiability.html">Chapter I, §5. Complex Differentiability</a></li><li class="here"><a href="S06_CauchyRiemann.html">Chapter I, §6. The Cauchy–Riemann Equations</a></li></ul></li></ul></li></ul></li></ul></nav>
@@ -76,14 +76,6 @@ for <span class="math">h, k</span> small enough.</p>
 <p><a id="contents"></a></p>
 <h2>Contents</h2>
 <ul>
-<li><a href="#real-and-imaginary-parts-of-sums-and-products">Real and imaginary parts of sums and products</a>
-<ul>
-<li><a href="#decl-re-add"><code>re_add</code></a></li>
-<li><a href="#decl-re-mul"><code>re_mul</code></a>: <span class="math">\mathrm{Re}(cw) = \mathrm{Re}\,c\,\mathrm{Re}\,w - \mathrm{Im}\,c\,\mathrm{Im}\,w</span>.</li>
-<li><a href="#decl-im-mul"><code>im_mul</code></a>: <span class="math">\mathrm{Im}(cw) = \mathrm{Re}\,c\,\mathrm{Im}\,w + \mathrm{Im}\,c\,\mathrm{Re}\,w</span>.</li>
-<li><a href="#decl-add-shift"><code>add_shift</code></a>: Moving from <span class="math">z = x + iy</span> by <span class="math">w = h + ik</span> lands at <span class="math">(x + h) + i(y + k)</span>.</li>
-</ul>
-</li>
 <li><a href="#real-differentiability-and-partial-derivatives">Real differentiability and partial derivatives</a>
 <ul>
 <li><a href="#decl-hasrealdiff"><code>HasRealDiff</code></a>: <span class="math">u</span> is <strong>differentiable</strong> at <span class="math">(x, y)</span> in the sense of real variables, with partial derivatives <span class="math">p</span> and <span class="math">q</span>: given <span class="math">\varepsilon &gt; 0</span>, for all small enough <span class="math">h, k</span>,</li>
@@ -115,6 +107,14 @@ for <span class="math">h, k</span> small enough.</p>
 </ul>
 </li>
 <li><a href="#mathlib-s-view">Mathlib's view</a></li>
+<li><a href="#appendix-real-and-imaginary-parts-of-sums-and-products">Appendix: real and imaginary parts of sums and products</a>
+<ul>
+<li><a href="#decl-re-add"><code>re_add</code></a></li>
+<li><a href="#decl-re-mul"><code>re_mul</code></a>: <span class="math">\mathrm{Re}(cw) = \mathrm{Re}\,c\,\mathrm{Re}\,w - \mathrm{Im}\,c\,\mathrm{Im}\,w</span>.</li>
+<li><a href="#decl-im-mul"><code>im_mul</code></a>: <span class="math">\mathrm{Im}(cw) = \mathrm{Re}\,c\,\mathrm{Im}\,w + \mathrm{Im}\,c\,\mathrm{Re}\,w</span>.</li>
+<li><a href="#decl-add-shift"><code>add_shift</code></a>: Moving from <span class="math">z = x + iy</span> by <span class="math">w = h + ik</span> lands at <span class="math">(x + h) + i(y + k)</span>.</li>
+</ul>
+</li>
 </ul>
 
 <pre class="lean"><b>module</b>
@@ -131,142 +131,6 @@ for <span class="math">h, k</span> small enough.</p>
 <b>namespace</b> LangComplex
 
 <b>variable</b> {<var data-h="0">C</var> : Type*} [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Defs.lean#L413" data-h="1">CommRing</a> <var data-h="0">C</var>] [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Algebra/Defs.lean#L94" data-h="2">Algebra</a> ℝ <var data-h="0">C</var>] [<a href="S01_Definition.html#decl-langcomplex" data-h="3">LangComplex</a> <var data-h="0">C</var>]</pre>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
-<p><a id="real-and-imaginary-parts-of-sums-and-products"></a></p>
-<h2>Real and imaginary parts of sums and products</h2>
-<p>Facts from §1 that the computation uses.</p>
-
-<a id="decl-re-add"></a>
-<pre class="lean"><b>theorem</b> <a href="#decl-re-add" data-h="4">re_add</a> (<var data-h="5">z</var> <var data-h="6">w</var> : <var data-h="0">C</var>) : <a href="S01_Definition.html#decl-re" data-h="7">re</a> (<var data-h="5">z</var> + <var data-h="6">w</var>) = <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="5">z</var> + <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="6">w</var> := <b>by</b>
-<span class="gs">  -- C : Type u_1
-  -- z w : C
-  -- ⊢ re (z + w) = re z + re w
-</span>  obtain ⟨<var data-h="8">a</var>, <var data-h="9">b</var>, <var data-h="10">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="5">z</var>
-<span class="gs">  -- w : C
-  -- a b : ℝ
-  -- ⊢ re (↑a + ↑b * i + w) = re (↑a + ↑b * i) + re w
-</span>  obtain ⟨<var data-h="12">c</var>, <var data-h="13">d</var>, <var data-h="14">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="6">w</var>
-<span class="gs">  -- a b c d : ℝ
-  -- ⊢ re (↑a + ↑b * i + (↑c + ↑d * i)) = re (↑a + ↑b * i) + re (↑c + ↑d * i)
-</span>  rw [<a href="S01_Definition.html#decl-add-repr" data-h="15">add_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>]
-<span class="gs">  -- after rewriting with `add_repr`:
-  --   ⊢ re (↑(a + c) + ↑(b + d) * i) = re (↑a + ↑b * i) + re (↑c + ↑d * i)
-  -- after rewriting with `re_repr`:
-  --   ⊢ a + c = re (↑a + ↑b * i) + re (↑c + ↑d * i)
-  -- after rewriting with `re_repr`:
-  --   ⊢ a + c = a + re (↑c + ↑d * i)
-  -- after rewriting with `re_repr`:
-  --   ⊢ a + c = a + c
-  -- ✓ goal closed (`rw` finishes by trying `rfl`)
-</span>
-<b>theorem</b> <a href="#decl-re-add" data-h="17">im_add</a> (<var data-h="5">z</var> <var data-h="6">w</var> : <var data-h="0">C</var>) : <a href="S01_Definition.html#decl-im" data-h="18">im</a> (<var data-h="5">z</var> + <var data-h="6">w</var>) = <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="5">z</var> + <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="6">w</var> := <b>by</b>
-<span class="gs">  -- C : Type u_1
-  -- z w : C
-  -- ⊢ im (z + w) = im z + im w
-</span>  obtain ⟨<var data-h="8">a</var>, <var data-h="9">b</var>, <var data-h="19">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="5">z</var>
-<span class="gs">  -- w : C
-  -- a b : ℝ
-  -- ⊢ im (↑a + ↑b * i + w) = im (↑a + ↑b * i) + im w
-</span>  obtain ⟨<var data-h="12">c</var>, <var data-h="13">d</var>, <var data-h="20">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="6">w</var>
-<span class="gs">  -- a b c d : ℝ
-  -- ⊢ im (↑a + ↑b * i + (↑c + ↑d * i)) = im (↑a + ↑b * i) + im (↑c + ↑d * i)
-</span>  rw [<a href="S01_Definition.html#decl-add-repr" data-h="15">add_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>]
-<span class="gs">  -- after rewriting with `add_repr`:
-  --   ⊢ im (↑(a + c) + ↑(b + d) * i) = im (↑a + ↑b * i) + im (↑c + ↑d * i)
-  -- after rewriting with `im_repr`:
-  --   ⊢ b + d = im (↑a + ↑b * i) + im (↑c + ↑d * i)
-  -- after rewriting with `im_repr`:
-  --   ⊢ b + d = b + im (↑c + ↑d * i)
-  -- after rewriting with `im_repr`:
-  --   ⊢ b + d = b + d
-  -- ✓ goal closed (`rw` finishes by trying `rfl`)
-</span></pre>
-<div class="deps"><code>re_add</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-re" data-h="7"><code>re</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-exists-repr" data-h="11"><code>exists_repr</code></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code></a>, <a class="r" href="S01_Definition.html#decl-add-repr" data-h="15"><code>add_repr</code></a></div>
-<div class="deps"><code>im_add</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-im" data-h="18"><code>im</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-exists-repr" data-h="11"><code>exists_repr</code></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code></a>, <a class="r" href="S01_Definition.html#decl-add-repr" data-h="15"><code>add_repr</code></a></div>
-<a id="decl-re-mul"></a>
-<p><span class="math">\mathrm{Re}(cw) = \mathrm{Re}\,c\,\mathrm{Re}\,w - \mathrm{Im}\,c\,\mathrm{Im}\,w</span>.</p>
-
-<pre class="lean"><b>theorem</b> <a href="#decl-re-mul" data-h="22">re_mul</a> (<var data-h="23">c</var> <var data-h="6">w</var> : <var data-h="0">C</var>) : <a href="S01_Definition.html#decl-re" data-h="7">re</a> (<var data-h="23">c</var> * <var data-h="6">w</var>) = <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="23">c</var> * <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="6">w</var> - <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="23">c</var> * <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="6">w</var> := <b>by</b>
-<span class="gs">  -- C : Type u_1
-  -- c w : C
-  -- ⊢ re (c * w) = re c * re w - im c * im w
-</span>  obtain ⟨<var data-h="8">a</var>, <var data-h="9">b</var>, <var data-h="24">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="23">c</var>
-<span class="gs">  -- w : C
-  -- a b : ℝ
-  -- ⊢ re ((↑a + ↑b * i) * w) = re (↑a + ↑b * i) * re w - im (↑a + ↑b * i) * im w
-</span>  obtain ⟨<var data-h="25">h</var>, <var data-h="26">k</var>, <var data-h="27">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="6">w</var>
-<span class="gs">  -- a b h k : ℝ
-  -- ⊢ re ((↑a + ↑b * i) * (↑h + ↑k * i)) =
-  --     re (↑a + ↑b * i) * re (↑h + ↑k * i) - im (↑a + ↑b * i) * im (↑h + ↑k * i)
-</span>  rw [<a href="S01_Definition.html#decl-mul-repr" data-h="28">mul_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>]
-<span class="gs">  -- after rewriting with `mul_repr`:
-  --   ⊢ re (↑(a * h - b * k) + ↑(a * k + b * h) * i) =
-  --       re (↑a + ↑b * i) * re (↑h + ↑k * i) - im (↑a + ↑b * i) * im (↑h + ↑k * i)
-  -- after rewriting with `re_repr`:
-  --   ⊢ a * h - b * k =
-  --       re (↑a + ↑b * i) * re (↑h + ↑k * i) - im (↑a + ↑b * i) * im (↑h + ↑k * i)
-  -- after rewriting with `re_repr`:
-  --   ⊢ a * h - b * k = a * re (↑h + ↑k * i) - im (↑a + ↑b * i) * im (↑h + ↑k * i)
-  -- after rewriting with `re_repr`:
-  --   ⊢ a * h - b * k = a * h - im (↑a + ↑b * i) * im (↑h + ↑k * i)
-  -- after rewriting with `im_repr`:
-  --   ⊢ a * h - b * k = a * h - b * im (↑h + ↑k * i)
-  -- after rewriting with `im_repr`:
-  --   ⊢ a * h - b * k = a * h - b * k
-  -- ✓ goal closed (`rw` finishes by trying `rfl`)
-</span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-re" data-h="7"><code>re</code></a>, <a class="r" href="S01_Definition.html#decl-im" data-h="18"><code>im</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-exists-repr" data-h="11"><code>exists_repr</code></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code></a>, <a class="r" href="S01_Definition.html#decl-mul-repr" data-h="28"><code>mul_repr</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasrealdiff-of-hasderiv" data-h="29"><code>hasRealDiff_of_hasDeriv</code></a>, <a class="r" href="#decl-hasderiv-of-hasrealdiff" data-h="30"><code>hasDeriv_of_hasRealDiff</code></a></div>
-<a id="decl-im-mul"></a>
-<p><span class="math">\mathrm{Im}(cw) = \mathrm{Re}\,c\,\mathrm{Im}\,w + \mathrm{Im}\,c\,\mathrm{Re}\,w</span>.</p>
-
-<pre class="lean"><b>theorem</b> <a href="#decl-im-mul" data-h="31">im_mul</a> (<var data-h="23">c</var> <var data-h="6">w</var> : <var data-h="0">C</var>) : <a href="S01_Definition.html#decl-im" data-h="18">im</a> (<var data-h="23">c</var> * <var data-h="6">w</var>) = <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="23">c</var> * <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="6">w</var> + <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="23">c</var> * <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="6">w</var> := <b>by</b>
-<span class="gs">  -- C : Type u_1
-  -- c w : C
-  -- ⊢ im (c * w) = re c * im w + im c * re w
-</span>  obtain ⟨<var data-h="8">a</var>, <var data-h="9">b</var>, <var data-h="32">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="23">c</var>
-<span class="gs">  -- w : C
-  -- a b : ℝ
-  -- ⊢ im ((↑a + ↑b * i) * w) = re (↑a + ↑b * i) * im w + im (↑a + ↑b * i) * re w
-</span>  obtain ⟨<var data-h="25">h</var>, <var data-h="26">k</var>, <var data-h="33">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="6">w</var>
-<span class="gs">  -- a b h k : ℝ
-  -- ⊢ im ((↑a + ↑b * i) * (↑h + ↑k * i)) =
-  --     re (↑a + ↑b * i) * im (↑h + ↑k * i) + im (↑a + ↑b * i) * re (↑h + ↑k * i)
-</span>  rw [<a href="S01_Definition.html#decl-mul-repr" data-h="28">mul_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>]
-<span class="gs">  -- after rewriting with `mul_repr`:
-  --   ⊢ im (↑(a * h - b * k) + ↑(a * k + b * h) * i) =
-  --       re (↑a + ↑b * i) * im (↑h + ↑k * i) + im (↑a + ↑b * i) * re (↑h + ↑k * i)
-  -- after rewriting with `im_repr`:
-  --   ⊢ a * k + b * h =
-  --       re (↑a + ↑b * i) * im (↑h + ↑k * i) + im (↑a + ↑b * i) * re (↑h + ↑k * i)
-  -- after rewriting with `re_repr`:
-  --   ⊢ a * k + b * h = a * im (↑h + ↑k * i) + im (↑a + ↑b * i) * re (↑h + ↑k * i)
-  -- after rewriting with `re_repr`:
-  --   ⊢ a * k + b * h = a * im (↑h + ↑k * i) + im (↑a + ↑b * i) * h
-  -- after rewriting with `im_repr`:
-  --   ⊢ a * k + b * h = a * k + im (↑a + ↑b * i) * h
-  -- after rewriting with `im_repr`:
-  --   ⊢ a * k + b * h = a * k + b * h
-  -- ✓ goal closed (`rw` finishes by trying `rfl`)
-</span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-re" data-h="7"><code>re</code></a>, <a class="r" href="S01_Definition.html#decl-im" data-h="18"><code>im</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-exists-repr" data-h="11"><code>exists_repr</code></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code></a>, <a class="r" href="S01_Definition.html#decl-mul-repr" data-h="28"><code>mul_repr</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasrealdiff-of-hasderiv" data-h="29"><code>hasRealDiff_of_hasDeriv</code></a>, <a class="r" href="#decl-hasderiv-of-hasrealdiff" data-h="30"><code>hasDeriv_of_hasRealDiff</code></a></div>
-<a id="decl-add-shift"></a>
-<p>Moving from <span class="math">z = x + iy</span> by <span class="math">w = h + ik</span> lands at <span class="math">(x + h) + i(y + k)</span>.</p>
-
-<pre class="lean"><b>theorem</b> <a href="#decl-add-shift" data-h="34">add_shift</a> (<var data-h="35">x</var> <var data-h="36">y</var> : ℝ) (<var data-h="6">w</var> : <var data-h="0">C</var>) :
-    (<var data-h="35">x</var> : <var data-h="0">C</var>) + (<var data-h="36">y</var> : <var data-h="0">C</var>) * <a href="S01_Definition.html#decl-langcomplex" data-h="37">i</a> + <var data-h="6">w</var> = ((<var data-h="35">x</var> + <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="6">w</var> : ℝ) : <var data-h="0">C</var>) + ((<var data-h="36">y</var> + <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="6">w</var> : ℝ) : <var data-h="0">C</var>) * <a href="S01_Definition.html#decl-langcomplex" data-h="37">i</a> := <b>by</b>
-<span class="gs">  -- C : Type u_1
-  -- x y : ℝ
-  -- w : C
-  -- ⊢ ↑x + ↑y * i + w = ↑(x + re w) + ↑(y + im w) * i
-</span>  conv_lhs =&gt; rw [<a href="S01_Definition.html#decl-re-add-im" data-h="38">re_add_im</a> <var data-h="6">w</var>]
-<span class="gs">  -- ⊢ ↑x + ↑y * i + (↑(re w) + ↑(im w) * i) = ↑(x + re w) + ↑(y + im w) * i
-</span>  push_cast
-<span class="gs">  -- ⊢ ↑x + ↑y * i + (↑(re w) + ↑(im w) * i) = ↑x + ↑(re w) + (↑y + ↑(im w)) * i
-</span>  ring
-<span class="gs">  -- ✓ goal closed
-</span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code></a>, <a class="r" href="S01_Definition.html#decl-re" data-h="7"><code>re</code></a>, <a class="r" href="S01_Definition.html#decl-im" data-h="18"><code>im</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-re-add-im" data-h="38"><code>re_add_im</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasrealdiff-of-hasderiv" data-h="29"><code>hasRealDiff_of_hasDeriv</code></a>, <a class="r" href="#decl-hasderiv-of-hasrealdiff" data-h="30"><code>hasDeriv_of_hasRealDiff</code></a></div>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="real-differentiability-and-partial-derivatives"></a></p>
 <h2>Real differentiability and partial derivatives</h2>
 
@@ -284,13 +148,13 @@ derivatives <span class="math">p</span> and <span class="math">q</span>: given <
 <span class="math">x</span>.</p>
 
 <pre class="lean"><b>def</b> <a href="#decl-haspartialx" data-h="48">HasPartialX</a> (<var data-h="40">u</var> : ℝ → ℝ → ℝ) (<var data-h="35">x</var> <var data-h="36">y</var> <var data-h="41">p</var> : ℝ) : Prop := <a href="../Prerequisites.html#decl-hasderivr" data-h="49">HasDerivR</a> (<b>fun</b> <var data-h="50">t</var> =&gt; <var data-h="40">u</var> <var data-h="50">t</var> <var data-h="36">y</var>) <var data-h="35">x</var> <var data-h="41">p</var></pre>
-<div class="deps"><b>Built from:</b> <a class="r" href="../Prerequisites.html#decl-hasderivr" data-h="49"><code>HasDerivR</code></a><br><b>Used to build:</b> <a class="r" href="#decl-isc1on" data-h="51"><code>IsC1On</code></a> · <b>Results about it:</b> <a class="r" href="#decl-hasrealdiff-partialx" data-h="45"><code>partialX</code></a>, <a class="r" href="#decl-cauchy-riemann" data-h="52"><code>cauchy_riemann</code></a>, <a class="r" href="#decl-jacobian-det" data-h="53"><code>jacobian_det</code></a>, <a class="r" href="#decl-hasrealdiff-of-continuous-partials" data-h="47"><code>hasRealDiff_of_continuous_partials</code></a></div>
+<div class="deps"><b>Built from:</b> <a class="r" href="../Prerequisites.html#decl-hasderivr" data-h="49"><code>HasDerivR</code> <small class="sec">Prerequisites</small></a><br><b>Used to build:</b> <a class="r" href="#decl-isc1on" data-h="51"><code>IsC1On</code></a> · <b>Results about it:</b> <a class="r" href="#decl-hasrealdiff-partialx" data-h="45"><code>partialX</code></a>, <a class="r" href="#decl-cauchy-riemann" data-h="52"><code>cauchy_riemann</code></a>, <a class="r" href="#decl-jacobian-det" data-h="53"><code>jacobian_det</code></a>, <a class="r" href="#decl-hasrealdiff-of-continuous-partials" data-h="47"><code>hasRealDiff_of_continuous_partials</code></a></div>
 <a id="decl-haspartialy"></a>
 <p><span class="math">\partial u/\partial y = q</span> at <span class="math">(x, y)</span>: the derivative of <span class="math">t \mapsto u(x, t)</span> at
 <span class="math">y</span>.</p>
 
 <pre class="lean"><b>def</b> <a href="#decl-haspartialy" data-h="54">HasPartialY</a> (<var data-h="40">u</var> : ℝ → ℝ → ℝ) (<var data-h="35">x</var> <var data-h="36">y</var> <var data-h="42">q</var> : ℝ) : Prop := <a href="../Prerequisites.html#decl-hasderivr" data-h="49">HasDerivR</a> (<b>fun</b> <var data-h="50">t</var> =&gt; <var data-h="40">u</var> <var data-h="35">x</var> <var data-h="50">t</var>) <var data-h="36">y</var> <var data-h="42">q</var></pre>
-<div class="deps"><b>Built from:</b> <a class="r" href="../Prerequisites.html#decl-hasderivr" data-h="49"><code>HasDerivR</code></a><br><b>Used to build:</b> <a class="r" href="#decl-isc1on" data-h="51"><code>IsC1On</code></a> · <b>Results about it:</b> <a class="r" href="#decl-hasrealdiff-partialx" data-h="46"><code>partialY</code></a>, <a class="r" href="#decl-cauchy-riemann" data-h="52"><code>cauchy_riemann</code></a>, <a class="r" href="#decl-jacobian-det" data-h="53"><code>jacobian_det</code></a>, <a class="r" href="#decl-hasrealdiff-of-continuous-partials" data-h="47"><code>hasRealDiff_of_continuous_partials</code></a></div>
+<div class="deps"><b>Built from:</b> <a class="r" href="../Prerequisites.html#decl-hasderivr" data-h="49"><code>HasDerivR</code> <small class="sec">Prerequisites</small></a><br><b>Used to build:</b> <a class="r" href="#decl-isc1on" data-h="51"><code>IsC1On</code></a> · <b>Results about it:</b> <a class="r" href="#decl-hasrealdiff-partialx" data-h="46"><code>partialY</code></a>, <a class="r" href="#decl-cauchy-riemann" data-h="52"><code>cauchy_riemann</code></a>, <a class="r" href="#decl-jacobian-det" data-h="53"><code>jacobian_det</code></a>, <a class="r" href="#decl-hasrealdiff-of-continuous-partials" data-h="47"><code>hasRealDiff_of_continuous_partials</code></a></div>
 <a id="decl-hasderivr-unique"></a>
 <p>A real derivative is unique: <span class="math">h = \delta/2</span> is a nonzero number below any <span class="math">\delta</span>.</p>
 
@@ -317,13 +181,13 @@ derivatives <span class="math">p</span> and <span class="math">q</span>: given <
   -- hδ' : δ' &gt; 0
   -- hg' : ∀ (h : ℝ), h ≠ 0 → |h| &lt; δ' → |(g (x + h) - g x) / h - d'| &lt; |d - d'| / 2
   -- ⊢ False
-</span>  set <var data-h="50">t</var> := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="70">min</a> <var data-h="44">δ</var> <var data-h="67">δ'</var> / 2
+</span>  set <var data-h="50">t</var> := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="70">min</a> <var data-h="44">δ</var> <var data-h="67">δ'</var> / 2
 <span class="gs">  -- t : ℝ := min δ δ' / 2
   -- ⊢ False
 </span>  <b>have</b> <var data-h="71">ht</var> : 0 &lt; <var data-h="50">t</var> := <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Field/Basic.lean#L112" data-h="66">half_pos</a> (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="72">lt_min</a> <var data-h="64">hδ</var> <var data-h="68">hδ'</var>)
 <span class="gs">  -- ht : 0 &lt; t
   -- ⊢ False
-</span>  <b>have</b> <var data-h="73">htδ</var> : |<var data-h="50">t</var>| &lt; <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="70">min</a> <var data-h="44">δ</var> <var data-h="67">δ'</var> := <b>by</b> rw [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean#L91" data-h="74">abs_of_pos</a> <var data-h="71">ht</var>]; exact <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Field/Basic.lean#L128" data-h="75">half_lt_self</a> (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="72">lt_min</a> <var data-h="64">hδ</var> <var data-h="68">hδ'</var>)
+</span>  <b>have</b> <var data-h="73">htδ</var> : |<var data-h="50">t</var>| &lt; <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="70">min</a> <var data-h="44">δ</var> <var data-h="67">δ'</var> := <b>by</b> rw [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean#L91" data-h="74">abs_of_pos</a> <var data-h="71">ht</var>]; exact <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Field/Basic.lean#L128" data-h="75">half_lt_self</a> (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="72">lt_min</a> <var data-h="64">hδ</var> <var data-h="68">hδ'</var>)
 <span class="gs">  -- htδ : |t| &lt; min δ δ'
   -- ⊢ False
 </span>  <b>have</b> <var data-h="76">h1</var> := <var data-h="65">hg</var> <var data-h="50">t</var> <var data-h="71">ht</var>.ne' (<var data-h="73">htδ</var>.trans_le (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L162" data-h="77">min_le_left</a> _ _))
@@ -341,7 +205,7 @@ derivatives <span class="math">p</span> and <span class="math">q</span>: given <
 </span>  linarith only [<var data-h="83">this</var>, <var data-h="76">h1</var>, <var data-h="78">h2</var>]
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="../Prerequisites.html#decl-hasderivr" data-h="49"><code>HasDerivR</code></a><br><b>Used by:</b> <a class="r" href="#decl-cauchy-riemann" data-h="52"><code>cauchy_riemann</code></a>, <a class="r" href="#decl-jacobian-det" data-h="53"><code>jacobian_det</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="../Prerequisites.html#decl-hasderivr" data-h="49"><code>HasDerivR</code> <small class="sec">Prerequisites</small></a><br><b>Used by:</b> <a class="r" href="#decl-cauchy-riemann" data-h="52"><code>cauchy_riemann</code></a>, <a class="r" href="#decl-jacobian-det" data-h="53"><code>jacobian_det</code></a></div>
 <a id="decl-hasrealdiff-partialx"></a>
 <p><strong>Real differentiability gives the partial derivatives</strong>: take <span class="math">k = 0</span>, then <span class="math">h = 0</span>.</p>
 
@@ -367,7 +231,7 @@ derivatives <span class="math">p</span> and <span class="math">q</span>: given <
   -- ⊢ ∃ δ &gt; 0,
   --     ∀ (h : ℝ),
   --       h ≠ 0 → |h| &lt; δ → |((fun t =&gt; u t y) (x + h) - (fun t =&gt; u t y) x) / h - p| &lt; ε
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><var data-h="44">δ</var>, <var data-h="64">hδ</var>, <b>fun</b> <var data-h="25">h</var> <var data-h="88">hh</var> <var data-h="89">hhδ</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><var data-h="44">δ</var>, <var data-h="64">hδ</var>, <b>fun</b> <var data-h="25">h</var> <var data-h="88">hh</var> <var data-h="89">hhδ</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
 <span class="gs">  -- h : ℝ
   -- hh : h ≠ 0
   -- hhδ : |h| &lt; δ
@@ -430,7 +294,7 @@ derivatives <span class="math">p</span> and <span class="math">q</span>: given <
   -- ⊢ ∃ δ &gt; 0,
   --     ∀ (h : ℝ),
   --       h ≠ 0 → |h| &lt; δ → |((fun t =&gt; u x t) (y + h) - (fun t =&gt; u x t) y) / h - q| &lt; ε
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><var data-h="44">δ</var>, <var data-h="64">hδ</var>, <b>fun</b> <var data-h="26">k</var> <var data-h="97">hk</var> <var data-h="98">hkδ</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><var data-h="44">δ</var>, <var data-h="64">hδ</var>, <b>fun</b> <var data-h="26">k</var> <var data-h="97">hk</var> <var data-h="98">hkδ</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
 <span class="gs">  -- k : ℝ
   -- hk : k ≠ 0
   -- hkδ : |k| &lt; δ
@@ -473,7 +337,6 @@ derivatives <span class="math">p</span> and <span class="math">q</span>: given <
 </span></pre>
 <div class="deps"><code>partialX</code> <b>About:</b> <a class="r" href="#decl-hasrealdiff" data-h="39"><code>HasRealDiff</code></a>, <a class="r" href="#decl-haspartialx" data-h="48"><code>HasPartialX</code></a><br><b>Used by:</b> <a class="r" href="#decl-cauchy-riemann" data-h="52"><code>cauchy_riemann</code></a>, <a class="r" href="#decl-jacobian-det" data-h="53"><code>jacobian_det</code></a></div>
 <div class="deps"><code>partialY</code> <b>About:</b> <a class="r" href="#decl-hasrealdiff" data-h="39"><code>HasRealDiff</code></a>, <a class="r" href="#decl-haspartialy" data-h="54"><code>HasPartialY</code></a><br><b>Used by:</b> <a class="r" href="#decl-cauchy-riemann" data-h="52"><code>cauchy_riemann</code></a>, <a class="r" href="#decl-jacobian-det" data-h="53"><code>jacobian_det</code></a></div>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="holomorphic-the-cauchy-riemann-equations-pp-31-32"></a></p>
 <h2>Holomorphic ⇒ the Cauchy–Riemann equations (pp. 31–32)</h2>
 <p>Fix <span class="math">z = x + iy</span> and suppose <span class="math">f'(z) = c = a + bi</span>.</p>
@@ -494,7 +357,7 @@ derivatives <span class="math">p</span> and <span class="math">q</span>: given <
 </span>  ring
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S05_ComplexDifferentiability.html#decl-newtonquot" data-h="106"><code>newtonQuot</code></a> · <b>Uses:</b> <a class="r" href="S05_ComplexDifferentiability.html#decl-newtonquot-mul" data-h="107"><code>newtonQuot_mul</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasrealdiff-of-hasderiv" data-h="29"><code>hasRealDiff_of_hasDeriv</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S05_ComplexDifferentiability.html#decl-newtonquot" data-h="106"><code>newtonQuot</code> <small class="sec">§5</small></a> · <b>Uses:</b> <a class="r" href="S05_ComplexDifferentiability.html#decl-newtonquot-mul" data-h="107"><code>newtonQuot_mul</code> <small class="sec">§5</small></a><br><b>Used by:</b> <a class="r" href="#decl-hasrealdiff-of-hasderiv" data-h="29"><code>hasRealDiff_of_hasDeriv</code></a></div>
 <a id="decl-hasrealdiff-of-hasderiv"></a>
 <p><strong>Theorem 6.1.</strong> If <span class="math">f'(z) = a + bi</span>, then the vector field <span class="math">F = (u, v)</span> is
 differentiable at <span class="math">(x, y)</span> in the sense of real variables, with Jacobian matrix
@@ -540,7 +403,7 @@ and <span class="math">\varphi(w) \to 0</span>.</p>
     --     ∀ (h k : ℝ),
     --       |h| &lt; δ →
     --         |k| &lt; δ → cabs (f (z + (↑h + ↑k * i)) - f z - c * (↑h + ↑k * i)) ≤ ε * (|h| + |k|)
-</span>    refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><var data-h="44">δ</var> / 2, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Field/Basic.lean#L112" data-h="66">half_pos</a> <var data-h="64">hδ</var>, <b>fun</b> <var data-h="25">h</var> <var data-h="26">k</var> <var data-h="116">hh</var> <var data-h="117">hk</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
+</span>    refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><var data-h="44">δ</var> / 2, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Field/Basic.lean#L112" data-h="66">half_pos</a> <var data-h="64">hδ</var>, <b>fun</b> <var data-h="25">h</var> <var data-h="26">k</var> <var data-h="116">hh</var> <var data-h="117">hk</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
 <span class="gs">    -- h k : ℝ
     -- hh : |h| &lt; δ / 2
     -- hk : |k| &lt; δ / 2
@@ -745,7 +608,7 @@ and <span class="math">\varphi(w) \to 0</span>.</p>
     --         |k| &lt; δ →
     --           |realPartXY f (x + h) (y + k) - realPartXY f x y - (re c * h + -im c * k)| ≤
     --             ε * (|h| + |k|)
-</span>    refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><var data-h="44">δ</var>, <var data-h="64">hδ</var>, <b>fun</b> <var data-h="25">h</var> <var data-h="26">k</var> <var data-h="134">hh</var> <var data-h="135">hk</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
+</span>    refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><var data-h="44">δ</var>, <var data-h="64">hδ</var>, <b>fun</b> <var data-h="25">h</var> <var data-h="26">k</var> <var data-h="134">hh</var> <var data-h="135">hk</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
 <span class="gs">    -- case left
     -- h k : ℝ
     -- hh : |h| &lt; δ
@@ -782,7 +645,7 @@ and <span class="math">\varphi(w) \to 0</span>.</p>
     --         |k| &lt; δ →
     --           |imagPartXY f (x + h) (y + k) - imagPartXY f x y - (im c * h + re c * k)| ≤
     --             ε * (|h| + |k|)
-</span>    refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><var data-h="44">δ</var>, <var data-h="64">hδ</var>, <b>fun</b> <var data-h="25">h</var> <var data-h="26">k</var> <var data-h="134">hh</var> <var data-h="135">hk</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
+</span>    refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><var data-h="44">δ</var>, <var data-h="64">hδ</var>, <b>fun</b> <var data-h="25">h</var> <var data-h="26">k</var> <var data-h="134">hh</var> <var data-h="135">hk</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
 <span class="gs">    -- case right
     -- h k : ℝ
     -- hh : |h| &lt; δ
@@ -795,7 +658,7 @@ and <span class="math">\varphi(w) \to 0</span>.</p>
 </span>    exact (<a href="S04_LimitsAndCompactSets.html#decl-abs-re-le-cabs" data-h="137">abs_im_le_cabs</a> _).trans (<var data-h="133">hδf</var> <var data-h="25">h</var> <var data-h="26">k</var> <var data-h="134">hh</var> <var data-h="135">hk</var>)
 <span class="gs">    -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code></a>, <a class="r" href="S01_Definition.html#decl-re" data-h="7"><code>re</code></a>, <a class="r" href="S01_Definition.html#decl-im" data-h="18"><code>im</code></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-hasderiv" data-h="109"><code>HasDeriv</code></a>, <a class="r" href="#decl-hasrealdiff" data-h="39"><code>HasRealDiff</code></a> · <b>Unfolds:</b> <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code></a>, <a class="r" href="S01_Definition.html#decl-cabs" data-h="128"><code>cabs_nonneg</code></a>, <a class="r" href="S01_Definition.html#decl-cabs-mul" data-h="126"><code>cabs_mul</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="124"><code>cabs_zero</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="131"><code>re_sub</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="132"><code>im_sub</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-abs-re-le-cabs" data-h="136"><code>abs_re_le_cabs</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-abs-re-le-cabs" data-h="137"><code>abs_im_le_cabs</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-le-abs-re-add-abs-im" data-h="120"><code>cabs_le_abs_re_add_abs_im</code></a>, <a class="r" href="#decl-re-mul" data-h="22"><code>re_mul</code></a>, <a class="r" href="#decl-im-mul" data-h="31"><code>im_mul</code></a>, <a class="r" href="#decl-add-shift" data-h="34"><code>add_shift</code></a>, <a class="r" href="#decl-error-eq" data-h="103"><code>error_eq</code></a><br><b>Used by:</b> <a class="r" href="#decl-cauchy-riemann" data-h="52"><code>cauchy_riemann</code></a>, <a class="r" href="#decl-jacobian-det" data-h="53"><code>jacobian_det</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-re" data-h="7"><code>re</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-im" data-h="18"><code>im</code> <small class="sec">§1</small></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code> <small class="sec">§3</small></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code> <small class="sec">§3</small></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-hasderiv" data-h="109"><code>HasDeriv</code> <small class="sec">§5</small></a>, <a class="r" href="#decl-hasrealdiff" data-h="39"><code>HasRealDiff</code></a> · <b>Unfolds:</b> <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code> <small class="sec">§3</small></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code> <small class="sec">§3</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-cabs" data-h="128"><code>cabs_nonneg</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-cabs-mul" data-h="126"><code>cabs_mul</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="124"><code>cabs_zero</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="131"><code>re_sub</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="132"><code>im_sub</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-abs-re-le-cabs" data-h="136"><code>abs_re_le_cabs</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-abs-re-le-cabs" data-h="137"><code>abs_im_le_cabs</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-le-abs-re-add-abs-im" data-h="120"><code>cabs_le_abs_re_add_abs_im</code> <small class="sec">§4</small></a>, <a class="r" href="#decl-re-mul" data-h="22"><code>re_mul</code></a>, <a class="r" href="#decl-im-mul" data-h="31"><code>im_mul</code></a>, <a class="r" href="#decl-add-shift" data-h="34"><code>add_shift</code></a>, <a class="r" href="#decl-error-eq" data-h="103"><code>error_eq</code></a><br><b>Used by:</b> <a class="r" href="#decl-cauchy-riemann" data-h="52"><code>cauchy_riemann</code></a>, <a class="r" href="#decl-jacobian-det" data-h="53"><code>jacobian_det</code></a></div>
 <a id="decl-cauchy-riemann"></a>
 <p><strong>The Cauchy–Riemann equations.</strong> If <span class="math">f</span> is differentiable at <span class="math">z = x + iy</span> and <span class="math">u, v</span>
 have partial derivatives there, then
@@ -835,7 +698,7 @@ we are given are the entries <span class="math">a, -b, b, a</span> of the Jacobi
 </span>  <b>have</b> <var data-h="151">e4</var> : <var data-h="141">vy</var> = <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="23">c</var> := <a href="#decl-hasderivr-unique" data-h="55">hasDerivR_unique</a> <var data-h="145">hvy</var> <var data-h="147">hv</var>.partialY
 <span class="gs">  -- e4 : vy = re c
   -- ⊢ ux = vy ∧ uy = -vx ∧ c = ↑ux - ↑uy * i
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" data-h="152">⟨</a><b>by</b> rw [<var data-h="148">e1</var>, <var data-h="151">e4</var>], <b>by</b> rw [<var data-h="149">e2</var>, <var data-h="150">e3</var>], ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" data-h="152">⟩</a>
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" data-h="152">⟨</a><b>by</b> rw [<var data-h="148">e1</var>, <var data-h="151">e4</var>], <b>by</b> rw [<var data-h="149">e2</var>, <var data-h="150">e3</var>], ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L653" data-h="152">⟩</a>
 <span class="gs">  -- ⊢ c = ↑ux - ↑uy * i
 </span>  rw [<var data-h="148">e1</var>, <var data-h="149">e2</var>, <a href="S01_Definition.html#decl-re-add-im" data-h="38">re_add_im</a> <var data-h="23">c</var>]
 <span class="gs">  -- after rewriting with `e1`:
@@ -855,7 +718,7 @@ we are given are the entries <span class="math">a, -b, b, a</span> of the Jacobi
 </span>  ring
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-hasderiv" data-h="109"><code>HasDeriv</code></a>, <a class="r" href="#decl-haspartialx" data-h="48"><code>HasPartialX</code></a>, <a class="r" href="#decl-haspartialy" data-h="54"><code>HasPartialY</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-re-add-im" data-h="38"><code>re_add_im</code></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code></a>, <a class="r" href="#decl-hasderivr-unique" data-h="55"><code>hasDerivR_unique</code></a>, <a class="r" href="#decl-hasrealdiff-partialx" data-h="45"><code>partialX</code></a>, <a class="r" href="#decl-hasrealdiff-partialx" data-h="46"><code>partialY</code></a>, <a class="r" href="#decl-hasrealdiff-of-hasderiv" data-h="29"><code>hasRealDiff_of_hasDeriv</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code> <small class="sec">§1</small></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code> <small class="sec">§3</small></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code> <small class="sec">§3</small></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-hasderiv" data-h="109"><code>HasDeriv</code> <small class="sec">§5</small></a>, <a class="r" href="#decl-haspartialx" data-h="48"><code>HasPartialX</code></a>, <a class="r" href="#decl-haspartialy" data-h="54"><code>HasPartialY</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-re-add-im" data-h="38"><code>re_add_im</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-hasderivr-unique" data-h="55"><code>hasDerivR_unique</code></a>, <a class="r" href="#decl-hasrealdiff-partialx" data-h="45"><code>partialX</code></a>, <a class="r" href="#decl-hasrealdiff-partialx" data-h="46"><code>partialY</code></a>, <a class="r" href="#decl-hasrealdiff-of-hasderiv" data-h="29"><code>hasRealDiff_of_hasDeriv</code></a></div>
 <a id="decl-jacobian-det"></a>
 <p><strong>The Jacobian determinant</strong> is <span class="math">\Delta_F = a^2 + b^2 = \lvert f'(z)\rvert^2</span> (p. 33).
 So <span class="math">\Delta_F \ge 0</span>, and <span class="math">\Delta_F \neq 0</span> exactly when <span class="math">f'(z) \neq 0</span>.</p>
@@ -886,8 +749,7 @@ So <span class="math">\Delta_F \ge 0</span>, and <span class="math">\Delta_F \ne
 </span>  ring
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code></a>, <a class="r" href="S01_Definition.html#decl-cabs" data-h="113"><code>cabs</code></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-hasderiv" data-h="109"><code>HasDeriv</code></a>, <a class="r" href="#decl-haspartialx" data-h="48"><code>HasPartialX</code></a>, <a class="r" href="#decl-haspartialy" data-h="54"><code>HasPartialY</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-cabs-sq" data-h="153"><code>cabs_sq</code></a>, <a class="r" href="#decl-hasderivr-unique" data-h="55"><code>hasDerivR_unique</code></a>, <a class="r" href="#decl-hasrealdiff-partialx" data-h="45"><code>partialX</code></a>, <a class="r" href="#decl-hasrealdiff-partialx" data-h="46"><code>partialY</code></a>, <a class="r" href="#decl-hasrealdiff-of-hasderiv" data-h="29"><code>hasRealDiff_of_hasDeriv</code></a></div>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-cabs" data-h="113"><code>cabs</code> <small class="sec">§1</small></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code> <small class="sec">§3</small></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code> <small class="sec">§3</small></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-hasderiv" data-h="109"><code>HasDeriv</code> <small class="sec">§5</small></a>, <a class="r" href="#decl-haspartialx" data-h="48"><code>HasPartialX</code></a>, <a class="r" href="#decl-haspartialy" data-h="54"><code>HasPartialY</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-cabs-sq" data-h="153"><code>cabs_sq</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-hasderivr-unique" data-h="55"><code>hasDerivR_unique</code></a>, <a class="r" href="#decl-hasrealdiff-partialx" data-h="45"><code>partialX</code></a>, <a class="r" href="#decl-hasrealdiff-partialx" data-h="46"><code>partialY</code></a>, <a class="r" href="#decl-hasrealdiff-of-hasderiv" data-h="29"><code>hasRealDiff_of_hasDeriv</code></a></div>
 <p><a id="the-converse-p-32"></a></p>
 <h2>The converse (p. 32)</h2>
 <p>&quot;Conversely, let <span class="math">u(x, y)</span> and <span class="math">v(x, y)</span> be two functions satisfying the Cauchy–Riemann
@@ -952,7 +814,7 @@ by <span class="math">\lvert E\rvert/\lvert w\rvert \le 4\varepsilon</span>.</p>
   --         |imagPartXY f (x + h) (y + k) - imagPartXY f x y - (vx * h + vy * k)| ≤
   --           ε / 8 * (|h| + |k|)
   -- ⊢ ∃ δ &gt; 0, ∀ z_1 ∈ {h | h ≠ 0}, cabs (z_1 - 0) &lt; δ → cabs (newtonQuot f z z_1 - c) &lt; ε
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="70">min</a> <var data-h="44">δ</var> <var data-h="67">δ'</var>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="72">lt_min</a> <var data-h="64">hδ</var> <var data-h="68">hδ'</var>, <b>fun</b> <var data-h="6">w</var> <var data-h="161">hw</var> <var data-h="162">hwδ</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="70">min</a> <var data-h="44">δ</var> <var data-h="67">δ'</var>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="72">lt_min</a> <var data-h="64">hδ</var> <var data-h="68">hδ'</var>, <b>fun</b> <var data-h="6">w</var> <var data-h="161">hw</var> <var data-h="162">hwδ</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
 <span class="gs">  -- w : C
   -- hw : w ∈ {h | h ≠ 0}
   -- hwδ : cabs (w - 0) &lt; min δ δ'
@@ -1096,7 +958,7 @@ by <span class="math">\lvert E\rvert/\lvert w\rvert \le 4\varepsilon</span>.</p>
     -- ⊢ 0 &lt; cabs w
 </span>    · exact <var data-h="175">h'</var>
 <span class="gs">      -- ✓ goal closed
-</span>    · exact <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L330" data-h="177">absurd</a> (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="178">eq_zero_of_cabs_eq_zero</a> <var data-h="176">h'</var>.symm) <var data-h="105">hw</var>
+</span>    · exact <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L330" data-h="177">absurd</a> (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="178">eq_zero_of_cabs_eq_zero</a> <var data-h="176">h'</var>.symm) <var data-h="105">hw</var>
 <span class="gs">  -- hwpos : 0 &lt; cabs w
   -- ⊢ cabs (newtonQuot f z w - c) &lt; ε
 </span>  <i>-- the Newton quotient minus c is E/w</i>
@@ -1120,8 +982,7 @@ by <span class="math">\lvert E\rvert/\lvert w\rvert \le 4\varepsilon</span>.</p>
     _ &lt; <var data-h="43">ε</var> := <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Field/Basic.lean#L128" data-h="75">half_lt_self</a> <var data-h="85">hε</var>
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-hasderiv" data-h="109"><code>HasDeriv</code></a>, <a class="r" href="#decl-hasrealdiff" data-h="39"><code>HasRealDiff</code></a> · <b>Unfolds:</b> <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-newtonquot" data-h="106"><code>newtonQuot</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code></a>, <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="181"><code>mul_inv</code></a>, <a class="r" href="S01_Definition.html#decl-cabs" data-h="128"><code>cabs_nonneg</code></a>, <a class="r" href="S01_Definition.html#decl-cabs-mul" data-h="126"><code>cabs_mul</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="178"><code>eq_zero_of_cabs_eq_zero</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="131"><code>re_sub</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="132"><code>im_sub</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-abs-re-le-cabs" data-h="136"><code>abs_re_le_cabs</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-abs-re-le-cabs" data-h="137"><code>abs_im_le_cabs</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-le-abs-re-add-abs-im" data-h="120"><code>cabs_le_abs_re_add_abs_im</code></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-cabs-inv" data-h="182"><code>cabs_inv</code></a>, <a class="r" href="#decl-re-mul" data-h="22"><code>re_mul</code></a>, <a class="r" href="#decl-im-mul" data-h="31"><code>im_mul</code></a>, <a class="r" href="#decl-add-shift" data-h="34"><code>add_shift</code></a><br><b>Used by:</b> <a class="r" href="#decl-holomorphic-of-cauchy-riemann" data-h="183"><code>holomorphic_of_cauchy_riemann</code></a></div>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code> <small class="sec">§1</small></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code> <small class="sec">§3</small></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code> <small class="sec">§3</small></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-hasderiv" data-h="109"><code>HasDeriv</code> <small class="sec">§5</small></a>, <a class="r" href="#decl-hasrealdiff" data-h="39"><code>HasRealDiff</code></a> · <b>Unfolds:</b> <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code> <small class="sec">§3</small></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code> <small class="sec">§3</small></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-newtonquot" data-h="106"><code>newtonQuot</code> <small class="sec">§5</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="181"><code>mul_inv</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-cabs" data-h="128"><code>cabs_nonneg</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-cabs-mul" data-h="126"><code>cabs_mul</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="178"><code>eq_zero_of_cabs_eq_zero</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="131"><code>re_sub</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="132"><code>im_sub</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-abs-re-le-cabs" data-h="136"><code>abs_re_le_cabs</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-abs-re-le-cabs" data-h="137"><code>abs_im_le_cabs</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-le-abs-re-add-abs-im" data-h="120"><code>cabs_le_abs_re_add_abs_im</code> <small class="sec">§4</small></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-cabs-inv" data-h="182"><code>cabs_inv</code> <small class="sec">§5</small></a>, <a class="r" href="#decl-re-mul" data-h="22"><code>re_mul</code></a>, <a class="r" href="#decl-im-mul" data-h="31"><code>im_mul</code></a>, <a class="r" href="#decl-add-shift" data-h="34"><code>add_shift</code></a><br><b>Used by:</b> <a class="r" href="#decl-holomorphic-of-cauchy-riemann" data-h="183"><code>holomorphic_of_cauchy_riemann</code></a></div>
 <p><a id="exercise-1-p-33"></a></p>
 <h2>Exercise 1 (p. 33)</h2>
 <p>&quot;Prove in detail that if <span class="math">u, v</span> satisfy the Cauchy–Riemann equations, then the function
@@ -1188,7 +1049,7 @@ for some <span class="math">s</span> between <span class="math">x</span> and <sp
   --       |h| &lt; δ →
   --         |k| &lt; δ →
   --           |u (x + h) (y + k) - u x y - (ux x y * h + uy x y * k)| ≤ ε * (|h| + |k|)
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="70">min</a> <var data-h="190">δ₀</var> (<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="70">min</a> <var data-h="197">δ₁</var> <var data-h="200">δ₂</var>), <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="72">lt_min</a> <var data-h="191">hδ₀</var> (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="72">lt_min</a> <var data-h="198">hδ₁</var> <var data-h="201">hδ₂</var>), <b>fun</b> <var data-h="25">h</var> <var data-h="26">k</var> <var data-h="203">hh</var> <var data-h="204">hk</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a><a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="70">min</a> <var data-h="190">δ₀</var> (<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="70">min</a> <var data-h="197">δ₁</var> <var data-h="200">δ₂</var>), <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="72">lt_min</a> <var data-h="191">hδ₀</var> (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="72">lt_min</a> <var data-h="198">hδ₁</var> <var data-h="201">hδ₂</var>), <b>fun</b> <var data-h="25">h</var> <var data-h="26">k</var> <var data-h="203">hh</var> <var data-h="204">hk</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
 <span class="gs">  -- h k : ℝ
   -- hh : |h| &lt; min δ₀ (min δ₁ δ₂)
   -- hk : |k| &lt; min δ₀ (min δ₁ δ₂)
@@ -1275,7 +1136,7 @@ for some <span class="math">s</span> between <span class="math">x</span> and <sp
     _ = <var data-h="43">ε</var> * (|<var data-h="25">h</var>| + |<var data-h="26">k</var>|) := <b>by</b> ring
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="#decl-hasrealdiff" data-h="39"><code>HasRealDiff</code></a>, <a class="r" href="#decl-haspartialx" data-h="48"><code>HasPartialX</code></a>, <a class="r" href="#decl-haspartialy" data-h="54"><code>HasPartialY</code></a>, <a class="r" href="#decl-continuousat" data-h="184"><code>ContinuousAt₂</code></a> · <b>Uses:</b> <a class="r" href="../Prerequisites.html#decl-mean-value" data-h="212"><code>mean_value</code></a><br><b>Used by:</b> <a class="r" href="#decl-holomorphic-of-cauchy-riemann" data-h="183"><code>holomorphic_of_cauchy_riemann</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="#decl-hasrealdiff" data-h="39"><code>HasRealDiff</code></a>, <a class="r" href="#decl-haspartialx" data-h="48"><code>HasPartialX</code></a>, <a class="r" href="#decl-haspartialy" data-h="54"><code>HasPartialY</code></a>, <a class="r" href="#decl-continuousat" data-h="184"><code>ContinuousAt₂</code></a> · <b>Uses:</b> <a class="r" href="../Prerequisites.html#decl-mean-value" data-h="212"><code>mean_value</code> <small class="sec">Prerequisites</small></a><br><b>Used by:</b> <a class="r" href="#decl-holomorphic-of-cauchy-riemann" data-h="183"><code>holomorphic_of_cauchy_riemann</code></a></div>
 <a id="decl-isc1on"></a>
 <p><span class="math">u</span> is <strong>continuously differentiable</strong> on <span class="math">U</span>: at every <span class="math">x + iy \in U</span> its partial
 derivatives are <span class="math">u_x(x, y)</span> and <span class="math">u_y(x, y)</span>, and these are continuous.</p>
@@ -1284,7 +1145,7 @@ derivatives are <span class="math">u_x(x, y)</span> and <span class="math">u_y(x
   ∀ <var data-h="35">x</var> <var data-h="36">y</var> : ℝ, (<var data-h="35">x</var> : <var data-h="0">C</var>) + (<var data-h="36">y</var> : <var data-h="0">C</var>) * <a href="S01_Definition.html#decl-langcomplex" data-h="37">i</a> ∈ <var data-h="234">U</var> →
     <a href="#decl-haspartialx" data-h="48">HasPartialX</a> <var data-h="40">u</var> <var data-h="35">x</var> <var data-h="36">y</var> (<var data-h="188">ux</var> <var data-h="35">x</var> <var data-h="36">y</var>) ∧ <a href="#decl-haspartialy" data-h="54">HasPartialY</a> <var data-h="40">u</var> <var data-h="35">x</var> <var data-h="36">y</var> (<var data-h="189">uy</var> <var data-h="35">x</var> <var data-h="36">y</var>) ∧
       <a href="#decl-continuousat" data-h="184">ContinuousAt₂</a> <var data-h="188">ux</var> <var data-h="35">x</var> <var data-h="36">y</var> ∧ <a href="#decl-continuousat" data-h="184">ContinuousAt₂</a> <var data-h="189">uy</var> <var data-h="35">x</var> <var data-h="36">y</var></pre>
-<div class="deps"><b>Built from:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code></a>, <a class="r" href="#decl-haspartialx" data-h="48"><code>HasPartialX</code></a>, <a class="r" href="#decl-haspartialy" data-h="54"><code>HasPartialY</code></a>, <a class="r" href="#decl-continuousat" data-h="184"><code>ContinuousAt₂</code></a><br><b>Results about it:</b> <a class="r" href="#decl-holomorphic-of-cauchy-riemann" data-h="183"><code>holomorphic_of_cauchy_riemann</code></a></div>
+<div class="deps"><b>Built from:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-haspartialx" data-h="48"><code>HasPartialX</code></a>, <a class="r" href="#decl-haspartialy" data-h="54"><code>HasPartialY</code></a>, <a class="r" href="#decl-continuousat" data-h="184"><code>ContinuousAt₂</code></a><br><b>Results about it:</b> <a class="r" href="#decl-holomorphic-of-cauchy-riemann" data-h="183"><code>holomorphic_of_cauchy_riemann</code></a></div>
 <a id="decl-holomorphic-of-cauchy-riemann"></a>
 <p><strong>Exercise 1.</strong> If <span class="math">u</span> and <span class="math">v</span> are continuously differentiable on the open set <span class="math">U</span>
 and satisfy the Cauchy–Riemann equations there, then <span class="math">f = u + iv</span> is holomorphic on <span class="math">U</span>.</p>
@@ -1364,13 +1225,12 @@ Theorem 6.2 finishes.</p>
     (<b>fun</b> <var data-h="193">s</var> <var data-h="50">t</var> <var data-h="250">hs</var> <var data-h="251">ht</var> =&gt; (<var data-h="241">hv</var> <var data-h="193">s</var> <var data-h="50">t</var> (<var data-h="249">square</var> <var data-h="193">s</var> <var data-h="50">t</var> <var data-h="250">hs</var> <var data-h="251">ht</var>)).2.1) (<var data-h="241">hv</var> <var data-h="35">x</var> <var data-h="36">y</var> <var data-h="248">hz</var>).2.2.1 (<var data-h="241">hv</var> <var data-h="35">x</var> <var data-h="36">y</var> <var data-h="248">hz</var>).2.2.2
 <span class="gs">  -- hv' : HasRealDiff (imagPartXY f) x y (vx x y) (vy x y)
   -- ⊢ ∃ a, HasDeriv f (↑x + ↑y * i) a
-</span>  exact <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a>_, <a href="#decl-hasderiv-of-hasrealdiff" data-h="30">hasDeriv_of_hasRealDiff</a> <var data-h="256">hu'</var> <var data-h="257">hv'</var> (<var data-h="242">cr</var> <var data-h="35">x</var> <var data-h="36">y</var> <var data-h="248">hz</var>).1 (<var data-h="242">cr</var> <var data-h="35">x</var> <var data-h="36">y</var> <var data-h="248">hz</var>).2<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
+</span>  exact <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟨</a>_, <a href="#decl-hasderiv-of-hasrealdiff" data-h="30">hasDeriv_of_hasRealDiff</a> <var data-h="256">hu'</var> <var data-h="257">hv'</var> (<var data-h="242">cr</var> <var data-h="35">x</var> <var data-h="36">y</var> <var data-h="248">hz</var>).1 (<var data-h="242">cr</var> <var data-h="35">x</var> <var data-h="36">y</var> <var data-h="248">hz</var>).2<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="87">⟩</a>
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-isopenset" data-h="237"><code>IsOpenSet</code></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-holomorphic" data-h="243"><code>Holomorphic</code></a>, <a class="r" href="#decl-isc1on" data-h="51"><code>IsC1On</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-exists-repr" data-h="11"><code>exists_repr</code></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-le-abs-re-add-abs-im" data-h="120"><code>cabs_le_abs_re_add_abs_im</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-closeddisc" data-h="253"><code>mem_disc</code></a>, <a class="r" href="#decl-hasderiv-of-hasrealdiff" data-h="30"><code>hasDeriv_of_hasRealDiff</code></a>, <a class="r" href="#decl-hasrealdiff-of-continuous-partials" data-h="47"><code>hasRealDiff_of_continuous_partials</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code> <small class="sec">§1</small></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-realpartxy" data-h="110"><code>realPartXY</code> <small class="sec">§3</small></a>, <a class="r" href="S03_ComplexValuedFunctions.html#decl-imagpartxy" data-h="111"><code>imagPartXY</code> <small class="sec">§3</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-isopenset" data-h="237"><code>IsOpenSet</code> <small class="sec">§4</small></a>, <a class="r" href="S05_ComplexDifferentiability.html#decl-holomorphic" data-h="243"><code>Holomorphic</code> <small class="sec">§5</small></a>, <a class="r" href="#decl-isc1on" data-h="51"><code>IsC1On</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-exists-repr" data-h="11"><code>exists_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-le-abs-re-add-abs-im" data-h="120"><code>cabs_le_abs_re_add_abs_im</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-closeddisc" data-h="253"><code>mem_disc</code> <small class="sec">§4</small></a>, <a class="r" href="#decl-hasderiv-of-hasrealdiff" data-h="30"><code>hasDeriv_of_hasRealDiff</code></a>, <a class="r" href="#decl-hasrealdiff-of-continuous-partials" data-h="47"><code>hasRealDiff_of_continuous_partials</code></a></div>
 </details>
 <pre class="lean"><b>end</b> LangComplex</pre>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="mathlib-s-view"></a></p>
 <h2>Mathlib's view</h2>
 <p>Mathlib states Theorem 6.1 without coordinates: the real derivative of a complex
@@ -1386,7 +1246,146 @@ which is the Cauchy–Riemann form.</p>
 <b>end</b> Nancago.Lang.ComplexAnalysis.Ch01
 
 <b>end</b></pre>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
+<p><a id="appendix-real-and-imaginary-parts-of-sums-and-products"></a></p>
+<h2>Appendix: real and imaginary parts of sums and products</h2>
+<p>§1 gives sums and products in coordinates,
+<span class="math">(a + bi) + (c + di) = (a + c) + (b + d)i</span> and
+<span class="math">(a + bi)(c + di) = (ac - bd) + (ad + bc)i</span> (<code>add_repr</code>, <code>mul_repr</code>). Lang reads
+<span class="math">\mathrm{Re}(z + w) = \mathrm{Re}\,z + \mathrm{Re}\,w</span> and the like straight off these
+formulas, and never states them; this is the first section whose proofs need them as
+separate facts, so we prove them here. Lean needs them before their first use, so they
+come first in the source file; on this page they are moved to the end.</p>
+
+<a id="decl-re-add"></a>
+<pre class="lean"><b>theorem</b> <a href="#decl-re-add" data-h="4">re_add</a> (<var data-h="5">z</var> <var data-h="6">w</var> : <var data-h="0">C</var>) : <a href="S01_Definition.html#decl-re" data-h="7">re</a> (<var data-h="5">z</var> + <var data-h="6">w</var>) = <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="5">z</var> + <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="6">w</var> := <b>by</b>
+<span class="gs">  -- C : Type u_1
+  -- z w : C
+  -- ⊢ re (z + w) = re z + re w
+</span>  obtain ⟨<var data-h="8">a</var>, <var data-h="9">b</var>, <var data-h="10">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="5">z</var>
+<span class="gs">  -- w : C
+  -- a b : ℝ
+  -- ⊢ re (↑a + ↑b * i + w) = re (↑a + ↑b * i) + re w
+</span>  obtain ⟨<var data-h="12">c</var>, <var data-h="13">d</var>, <var data-h="14">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="6">w</var>
+<span class="gs">  -- a b c d : ℝ
+  -- ⊢ re (↑a + ↑b * i + (↑c + ↑d * i)) = re (↑a + ↑b * i) + re (↑c + ↑d * i)
+</span>  rw [<a href="S01_Definition.html#decl-add-repr" data-h="15">add_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>]
+<span class="gs">  -- after rewriting with `add_repr`:
+  --   ⊢ re (↑(a + c) + ↑(b + d) * i) = re (↑a + ↑b * i) + re (↑c + ↑d * i)
+  -- after rewriting with `re_repr`:
+  --   ⊢ a + c = re (↑a + ↑b * i) + re (↑c + ↑d * i)
+  -- after rewriting with `re_repr`:
+  --   ⊢ a + c = a + re (↑c + ↑d * i)
+  -- after rewriting with `re_repr`:
+  --   ⊢ a + c = a + c
+  -- ✓ goal closed (`rw` finishes by trying `rfl`)
+</span>
+<b>theorem</b> <a href="#decl-re-add" data-h="17">im_add</a> (<var data-h="5">z</var> <var data-h="6">w</var> : <var data-h="0">C</var>) : <a href="S01_Definition.html#decl-im" data-h="18">im</a> (<var data-h="5">z</var> + <var data-h="6">w</var>) = <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="5">z</var> + <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="6">w</var> := <b>by</b>
+<span class="gs">  -- C : Type u_1
+  -- z w : C
+  -- ⊢ im (z + w) = im z + im w
+</span>  obtain ⟨<var data-h="8">a</var>, <var data-h="9">b</var>, <var data-h="19">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="5">z</var>
+<span class="gs">  -- w : C
+  -- a b : ℝ
+  -- ⊢ im (↑a + ↑b * i + w) = im (↑a + ↑b * i) + im w
+</span>  obtain ⟨<var data-h="12">c</var>, <var data-h="13">d</var>, <var data-h="20">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="6">w</var>
+<span class="gs">  -- a b c d : ℝ
+  -- ⊢ im (↑a + ↑b * i + (↑c + ↑d * i)) = im (↑a + ↑b * i) + im (↑c + ↑d * i)
+</span>  rw [<a href="S01_Definition.html#decl-add-repr" data-h="15">add_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>]
+<span class="gs">  -- after rewriting with `add_repr`:
+  --   ⊢ im (↑(a + c) + ↑(b + d) * i) = im (↑a + ↑b * i) + im (↑c + ↑d * i)
+  -- after rewriting with `im_repr`:
+  --   ⊢ b + d = im (↑a + ↑b * i) + im (↑c + ↑d * i)
+  -- after rewriting with `im_repr`:
+  --   ⊢ b + d = b + im (↑c + ↑d * i)
+  -- after rewriting with `im_repr`:
+  --   ⊢ b + d = b + d
+  -- ✓ goal closed (`rw` finishes by trying `rfl`)
+</span></pre>
+<div class="deps"><code>re_add</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-re" data-h="7"><code>re</code> <small class="sec">§1</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-exists-repr" data-h="11"><code>exists_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-add-repr" data-h="15"><code>add_repr</code> <small class="sec">§1</small></a></div>
+<div class="deps"><code>im_add</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-im" data-h="18"><code>im</code> <small class="sec">§1</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-exists-repr" data-h="11"><code>exists_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-add-repr" data-h="15"><code>add_repr</code> <small class="sec">§1</small></a></div>
+<a id="decl-re-mul"></a>
+<p><span class="math">\mathrm{Re}(cw) = \mathrm{Re}\,c\,\mathrm{Re}\,w - \mathrm{Im}\,c\,\mathrm{Im}\,w</span>.</p>
+
+<pre class="lean"><b>theorem</b> <a href="#decl-re-mul" data-h="22">re_mul</a> (<var data-h="23">c</var> <var data-h="6">w</var> : <var data-h="0">C</var>) : <a href="S01_Definition.html#decl-re" data-h="7">re</a> (<var data-h="23">c</var> * <var data-h="6">w</var>) = <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="23">c</var> * <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="6">w</var> - <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="23">c</var> * <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="6">w</var> := <b>by</b>
+<span class="gs">  -- C : Type u_1
+  -- c w : C
+  -- ⊢ re (c * w) = re c * re w - im c * im w
+</span>  obtain ⟨<var data-h="8">a</var>, <var data-h="9">b</var>, <var data-h="24">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="23">c</var>
+<span class="gs">  -- w : C
+  -- a b : ℝ
+  -- ⊢ re ((↑a + ↑b * i) * w) = re (↑a + ↑b * i) * re w - im (↑a + ↑b * i) * im w
+</span>  obtain ⟨<var data-h="25">h</var>, <var data-h="26">k</var>, <var data-h="27">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="6">w</var>
+<span class="gs">  -- a b h k : ℝ
+  -- ⊢ re ((↑a + ↑b * i) * (↑h + ↑k * i)) =
+  --     re (↑a + ↑b * i) * re (↑h + ↑k * i) - im (↑a + ↑b * i) * im (↑h + ↑k * i)
+</span>  rw [<a href="S01_Definition.html#decl-mul-repr" data-h="28">mul_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>]
+<span class="gs">  -- after rewriting with `mul_repr`:
+  --   ⊢ re (↑(a * h - b * k) + ↑(a * k + b * h) * i) =
+  --       re (↑a + ↑b * i) * re (↑h + ↑k * i) - im (↑a + ↑b * i) * im (↑h + ↑k * i)
+  -- after rewriting with `re_repr`:
+  --   ⊢ a * h - b * k =
+  --       re (↑a + ↑b * i) * re (↑h + ↑k * i) - im (↑a + ↑b * i) * im (↑h + ↑k * i)
+  -- after rewriting with `re_repr`:
+  --   ⊢ a * h - b * k = a * re (↑h + ↑k * i) - im (↑a + ↑b * i) * im (↑h + ↑k * i)
+  -- after rewriting with `re_repr`:
+  --   ⊢ a * h - b * k = a * h - im (↑a + ↑b * i) * im (↑h + ↑k * i)
+  -- after rewriting with `im_repr`:
+  --   ⊢ a * h - b * k = a * h - b * im (↑h + ↑k * i)
+  -- after rewriting with `im_repr`:
+  --   ⊢ a * h - b * k = a * h - b * k
+  -- ✓ goal closed (`rw` finishes by trying `rfl`)
+</span></pre>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-re" data-h="7"><code>re</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-im" data-h="18"><code>im</code> <small class="sec">§1</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-exists-repr" data-h="11"><code>exists_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-mul-repr" data-h="28"><code>mul_repr</code> <small class="sec">§1</small></a><br><b>Used by:</b> <a class="r" href="#decl-hasrealdiff-of-hasderiv" data-h="29"><code>hasRealDiff_of_hasDeriv</code></a>, <a class="r" href="#decl-hasderiv-of-hasrealdiff" data-h="30"><code>hasDeriv_of_hasRealDiff</code></a></div>
+<a id="decl-im-mul"></a>
+<p><span class="math">\mathrm{Im}(cw) = \mathrm{Re}\,c\,\mathrm{Im}\,w + \mathrm{Im}\,c\,\mathrm{Re}\,w</span>.</p>
+
+<pre class="lean"><b>theorem</b> <a href="#decl-im-mul" data-h="31">im_mul</a> (<var data-h="23">c</var> <var data-h="6">w</var> : <var data-h="0">C</var>) : <a href="S01_Definition.html#decl-im" data-h="18">im</a> (<var data-h="23">c</var> * <var data-h="6">w</var>) = <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="23">c</var> * <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="6">w</var> + <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="23">c</var> * <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="6">w</var> := <b>by</b>
+<span class="gs">  -- C : Type u_1
+  -- c w : C
+  -- ⊢ im (c * w) = re c * im w + im c * re w
+</span>  obtain ⟨<var data-h="8">a</var>, <var data-h="9">b</var>, <var data-h="32">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="23">c</var>
+<span class="gs">  -- w : C
+  -- a b : ℝ
+  -- ⊢ im ((↑a + ↑b * i) * w) = re (↑a + ↑b * i) * im w + im (↑a + ↑b * i) * re w
+</span>  obtain ⟨<var data-h="25">h</var>, <var data-h="26">k</var>, <var data-h="33">rfl</var>⟩ := <a href="S01_Definition.html#decl-exists-repr" data-h="11">exists_repr</a> <var data-h="6">w</var>
+<span class="gs">  -- a b h k : ℝ
+  -- ⊢ im ((↑a + ↑b * i) * (↑h + ↑k * i)) =
+  --     re (↑a + ↑b * i) * im (↑h + ↑k * i) + im (↑a + ↑b * i) * re (↑h + ↑k * i)
+</span>  rw [<a href="S01_Definition.html#decl-mul-repr" data-h="28">mul_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="16">re_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>, <a href="S01_Definition.html#decl-eq-of-repr" data-h="21">im_repr</a>]
+<span class="gs">  -- after rewriting with `mul_repr`:
+  --   ⊢ im (↑(a * h - b * k) + ↑(a * k + b * h) * i) =
+  --       re (↑a + ↑b * i) * im (↑h + ↑k * i) + im (↑a + ↑b * i) * re (↑h + ↑k * i)
+  -- after rewriting with `im_repr`:
+  --   ⊢ a * k + b * h =
+  --       re (↑a + ↑b * i) * im (↑h + ↑k * i) + im (↑a + ↑b * i) * re (↑h + ↑k * i)
+  -- after rewriting with `re_repr`:
+  --   ⊢ a * k + b * h = a * im (↑h + ↑k * i) + im (↑a + ↑b * i) * re (↑h + ↑k * i)
+  -- after rewriting with `re_repr`:
+  --   ⊢ a * k + b * h = a * im (↑h + ↑k * i) + im (↑a + ↑b * i) * h
+  -- after rewriting with `im_repr`:
+  --   ⊢ a * k + b * h = a * k + im (↑a + ↑b * i) * h
+  -- after rewriting with `im_repr`:
+  --   ⊢ a * k + b * h = a * k + b * h
+  -- ✓ goal closed (`rw` finishes by trying `rfl`)
+</span></pre>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-re" data-h="7"><code>re</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-im" data-h="18"><code>im</code> <small class="sec">§1</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-exists-repr" data-h="11"><code>exists_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="16"><code>re_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-of-repr" data-h="21"><code>im_repr</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-mul-repr" data-h="28"><code>mul_repr</code> <small class="sec">§1</small></a><br><b>Used by:</b> <a class="r" href="#decl-hasrealdiff-of-hasderiv" data-h="29"><code>hasRealDiff_of_hasDeriv</code></a>, <a class="r" href="#decl-hasderiv-of-hasrealdiff" data-h="30"><code>hasDeriv_of_hasRealDiff</code></a></div>
+<a id="decl-add-shift"></a>
+<p>Moving from <span class="math">z = x + iy</span> by <span class="math">w = h + ik</span> lands at <span class="math">(x + h) + i(y + k)</span>.</p>
+
+<pre class="lean"><b>theorem</b> <a href="#decl-add-shift" data-h="34">add_shift</a> (<var data-h="35">x</var> <var data-h="36">y</var> : ℝ) (<var data-h="6">w</var> : <var data-h="0">C</var>) :
+    (<var data-h="35">x</var> : <var data-h="0">C</var>) + (<var data-h="36">y</var> : <var data-h="0">C</var>) * <a href="S01_Definition.html#decl-langcomplex" data-h="37">i</a> + <var data-h="6">w</var> = ((<var data-h="35">x</var> + <a href="S01_Definition.html#decl-re" data-h="7">re</a> <var data-h="6">w</var> : ℝ) : <var data-h="0">C</var>) + ((<var data-h="36">y</var> + <a href="S01_Definition.html#decl-im" data-h="18">im</a> <var data-h="6">w</var> : ℝ) : <var data-h="0">C</var>) * <a href="S01_Definition.html#decl-langcomplex" data-h="37">i</a> := <b>by</b>
+<span class="gs">  -- C : Type u_1
+  -- x y : ℝ
+  -- w : C
+  -- ⊢ ↑x + ↑y * i + w = ↑(x + re w) + ↑(y + im w) * i
+</span>  conv_lhs =&gt; rw [<a href="S01_Definition.html#decl-re-add-im" data-h="38">re_add_im</a> <var data-h="6">w</var>]
+<span class="gs">  -- ⊢ ↑x + ↑y * i + (↑(re w) + ↑(im w) * i) = ↑(x + re w) + ↑(y + im w) * i
+</span>  push_cast
+<span class="gs">  -- ⊢ ↑x + ↑y * i + (↑(re w) + ↑(im w) * i) = ↑x + ↑(re w) + (↑y + ↑(im w)) * i
+</span>  ring
+<span class="gs">  -- ✓ goal closed
+</span></pre>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-langcomplex" data-h="37"><code>i</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-re" data-h="7"><code>re</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-im" data-h="18"><code>im</code> <small class="sec">§1</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-re-add-im" data-h="38"><code>re_add_im</code> <small class="sec">§1</small></a><br><b>Used by:</b> <a class="r" href="#decl-hasrealdiff-of-hasderiv" data-h="29"><code>hasRealDiff_of_hasDeriv</code></a>, <a class="r" href="#decl-hasderiv-of-hasrealdiff" data-h="30"><code>hasDeriv_of_hasRealDiff</code></a></div>
 <hr><p class="source">Source: <a href="../../../../Nancago/Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.lean"><code>Nancago/Lang/ComplexAnalysis/Ch01/S06_CauchyRiemann.lean</code></a>, checked by Lean. Under each tactic line, in grey, is the goal state Lean computed there.</p>
 </main>
 </div>

@@ -50,9 +50,11 @@ namespace LangComplex
 
 variable {C : Type*} [CommRing C] [Algebra ℝ C] [LangComplex C]
 
-/-! ## The absolute value of $1/w$
+/-! ## Appendix: the absolute value of $1/w$, and zero divisors
 
-Two facts from §1 that Lang uses without comment. -/
+Facts that Lang uses in this section without comment; each follows from §1. Lean needs
+them before their first use, so they come first in the source file; on this page they
+are moved to the end. -/
 
 theorem cabs_one : cabs (1 : C) = 1 := by
   have h := cabs_ofReal (C := C) 1

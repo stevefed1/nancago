@@ -51,9 +51,12 @@ namespace LangComplex
 
 variable {C : Type*} [CommRing C] [Algebra ℝ C] [LangComplex C]
 
-/-! ## Distances
+/-! ## Appendix: distances
 
-Facts about $\lvert z - w\rvert$ that Lang uses without comment. Each follows from §1. -/
+Facts about $\lvert z - w\rvert$, and about real and imaginary parts, that Lang uses in
+this section without comment; each follows from §1. Lean needs them before their first
+use, so they come first in the source file; on this page they are moved to the end. The
+last three are the two inequalities Lang does state, on p. 20. -/
 
 /-- $\lvert z - w\rvert = \lvert w - z\rvert$. -/
 theorem cabs_sub_comm (z w : C) : cabs (z - w) = cabs (w - z) := by

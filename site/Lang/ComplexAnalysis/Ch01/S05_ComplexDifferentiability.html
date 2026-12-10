@@ -14,7 +14,7 @@
 <body>
 <header class="bar">
 <a class="home" href="../../../index.html">Nancago</a>
-<label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label>
+<span class="tools"><a class="up" href="#contents">↑ contents</a><label class="toggle"><input type="checkbox" id="show-goals" checked> goal states</label></span>
 </header>
 <div class="layout">
 <nav class="side" aria-label="Contents of the site"><ul><li><a href="../../../Primer.html">A Lean primer for mathematicians who know Haskell</a></li><li><a href="../../../FAQ.html">Questions and answers</a></li><li class="dir"><span>Lang</span><ul><li class="dir"><span>Complex Analysis</span><ul><li><a href="../Prerequisites.html">What Lang assumes from calculus and real analysis</a></li><li class="dir"><span>Chapter 1</span><ul><li><a href="S01_Definition.html">Lang, Complex Analysis, Chapter I, §1: Definition</a></li><li><a href="S02_PolarForm.html">Chapter I, §2. Polar Form</a></li><li><a href="S03_ComplexValuedFunctions.html">Chapter I, §3. Complex Valued Functions</a></li><li><a href="S04_LimitsAndCompactSets.html">Chapter I, §4. Limits and Compact Sets</a></li><li class="here"><a href="S05_ComplexDifferentiability.html">Chapter I, §5. Complex Differentiability</a></li><li><a href="S06_CauchyRiemann.html">Chapter I, §6. The Cauchy–Riemann Equations</a></li></ul></li></ul></li></ul></li></ul></nav>
@@ -75,14 +75,6 @@ thing.</p>
 <p><a id="contents"></a></p>
 <h2>Contents</h2>
 <ul>
-<li><a href="#the-absolute-value-of">The absolute value of <span class="math">1/w</span></a>
-<ul>
-<li><a href="#decl-cabs-one"><code>cabs_one</code></a></li>
-<li><a href="#decl-cabs-inv"><code>cabs_inv</code></a>: <span class="math">\lvert 1/w\rvert = 1/\lvert w\rvert</span>, because <span class="math">\lvert 1/w\rvert\,\lvert w\rvert = \lvert (1/w) w\rvert = 1</span>.</li>
-<li><a href="#decl-mul-ne-zero"><code>mul_ne_zero'</code></a>: <span class="math">\mathbb C</span> has no zero divisors: if <span class="math">v, w \neq 0</span> then <span class="math">\lvert vw\rvert = \lvert v\rvert\lvert w\rvert \neq 0</span>.</li>
-<li><a href="#decl-inv-sub-inv"><code>inv_sub_inv</code></a>: <span class="math">1/v - 1/w = (w - v)/(vw)</span>.</li>
-</ul>
-</li>
 <li><a href="#the-rules-for-limits-4-p-20">The rules for limits (§4, p. 20)</a>
 <ul>
 <li><a href="#decl-haslimit-const"><code>HasLimit.const</code></a>: A constant has itself as its limit.</li>
@@ -146,6 +138,14 @@ thing.</p>
 <li><a href="#decl-inv-eq-inv"><code>inv_eq_inv</code></a></li>
 </ul>
 </li>
+<li><a href="#appendix-the-absolute-value-of-and-zero-divisors">Appendix: the absolute value of <span class="math">1/w</span>, and zero divisors</a>
+<ul>
+<li><a href="#decl-cabs-one"><code>cabs_one</code></a></li>
+<li><a href="#decl-cabs-inv"><code>cabs_inv</code></a>: <span class="math">\lvert 1/w\rvert = 1/\lvert w\rvert</span>, because <span class="math">\lvert 1/w\rvert\,\lvert w\rvert = \lvert (1/w) w\rvert = 1</span>.</li>
+<li><a href="#decl-mul-ne-zero"><code>mul_ne_zero'</code></a>: <span class="math">\mathbb C</span> has no zero divisors: if <span class="math">v, w \neq 0</span> then <span class="math">\lvert vw\rvert = \lvert v\rvert\lvert w\rvert \neq 0</span>.</li>
+<li><a href="#decl-inv-sub-inv"><code>inv_sub_inv</code></a>: <span class="math">1/v - 1/w = (w - v)/(vw)</span>.</li>
+</ul>
+</li>
 </ul>
 
 <pre class="lean"><b>module</b>
@@ -160,132 +160,6 @@ thing.</p>
 <b>namespace</b> LangComplex
 
 <b>variable</b> {<var data-h="0">C</var> : Type*} [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Defs.lean#L413" data-h="1">CommRing</a> <var data-h="0">C</var>] [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Algebra/Defs.lean#L94" data-h="2">Algebra</a> ℝ <var data-h="0">C</var>] [<a href="S01_Definition.html#decl-langcomplex" data-h="3">LangComplex</a> <var data-h="0">C</var>]</pre>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
-<p><a id="the-absolute-value-of"></a></p>
-<h2>The absolute value of <span class="math">1/w</span></h2>
-<p>Two facts from §1 that Lang uses without comment.</p>
-
-<a id="decl-cabs-one"></a>
-<pre class="lean"><b>theorem</b> <a href="#decl-cabs-one" data-h="4">cabs_one</a> : <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> (1 : <var data-h="0">C</var>) = 1 := <b>by</b>
-<span class="gs">  -- C : Type u_1
-  -- ⊢ cabs 1 = 1
-</span>  <b>have</b> <var data-h="6">h</var> := <a href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="7">cabs_ofReal</a> (C := <var data-h="0">C</var>) 1
-<span class="gs">  -- h : cabs ↑1 = |1|
-  -- ⊢ cabs 1 = 1
-</span>  rwa [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Algebra/Defs.lean#L126" data-h="8">algebraMap.coe_one</a>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Ring/Abs.lean#L47" data-h="9">abs_one</a>] <b>at</b> <var data-h="6">h</var>
-<span class="gs">  -- ✓ goal closed
-</span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-cabs" data-h="5"><code>cabs</code></a> · <b>Uses:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="7"><code>cabs_ofReal</code></a><br><b>Used by:</b> <a class="r" href="#decl-cabs-inv" data-h="10"><code>cabs_inv</code></a></div>
-<a id="decl-cabs-inv"></a>
-<p><span class="math">\lvert 1/w\rvert = 1/\lvert w\rvert</span>, because
-<span class="math">\lvert 1/w\rvert\,\lvert w\rvert = \lvert (1/w) w\rvert = 1</span>.</p>
-
-<pre class="lean"><b>theorem</b> <a href="#decl-cabs-inv" data-h="10">cabs_inv</a> {<var data-h="11">w</var> : <var data-h="0">C</var>} (<var data-h="12">hw</var> : <var data-h="11">w</var> ≠ 0) : <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> (<a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var>) = (<a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="11">w</var>)⁻¹ := <b>by</b>
-<span class="gs">  -- C : Type u_1
-  -- w : C
-  -- hw : w ≠ 0
-  -- ⊢ cabs (inv w) = (cabs w)⁻¹
-</span>  <b>have</b> <var data-h="14">h</var> : <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> (<a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var>) * <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="11">w</var> = 1 := <b>by</b> rw [← <a href="S01_Definition.html#decl-cabs-mul" data-h="15">cabs_mul</a>, <a href="S01_Definition.html#decl-inv-mul" data-h="16">inv_mul</a> <var data-h="12">hw</var>, <a href="#decl-cabs-one" data-h="4">cabs_one</a>]
-<span class="gs">  -- h : cabs (inv w) * cabs w = 1
-  -- ⊢ cabs (inv w) = (cabs w)⁻¹
-</span>  exact <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/DivInvMonoid.lean#L339" data-h="17">eq_inv_of_mul_eq_one_left</a> <var data-h="14">h</var>
-<span class="gs">  -- ✓ goal closed
-</span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code></a>, <a class="r" href="S01_Definition.html#decl-cabs" data-h="5"><code>cabs</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-inv-mul" data-h="16"><code>inv_mul</code></a>, <a class="r" href="S01_Definition.html#decl-cabs-mul" data-h="15"><code>cabs_mul</code></a>, <a class="r" href="#decl-cabs-one" data-h="4"><code>cabs_one</code></a><br><b>Used by:</b> <a class="r" href="#decl-continuousat-inv" data-h="18"><code>continuousAt_inv</code></a>, <a class="r" href="S06_CauchyRiemann.html#decl-hasderiv-of-hasrealdiff" data-h="19"><code>hasDeriv_of_hasRealDiff</code></a></div>
-<a id="decl-mul-ne-zero"></a>
-<p><span class="math">\mathbb C</span> has no zero divisors: if <span class="math">v, w \neq 0</span> then
-<span class="math">\lvert vw\rvert = \lvert v\rvert\lvert w\rvert \neq 0</span>.</p>
-
-<pre class="lean"><b>theorem</b> <a href="#decl-mul-ne-zero" data-h="20">mul_ne_zero'</a> {<var data-h="21">v</var> <var data-h="11">w</var> : <var data-h="0">C</var>} (<var data-h="22">hv</var> : <var data-h="21">v</var> ≠ 0) (<var data-h="12">hw</var> : <var data-h="11">w</var> ≠ 0) : <var data-h="21">v</var> * <var data-h="11">w</var> ≠ 0 := <b>by</b>
-<span class="gs">  -- C : Type u_1
-  -- v w : C
-  -- hv : v ≠ 0
-  -- hw : w ≠ 0
-  -- ⊢ v * w ≠ 0
-</span>  intro <var data-h="23">h</var>
-<span class="gs">  -- h : v * w = 0
-  -- ⊢ False
-</span>  <b>have</b> <var data-h="24">h'</var> : <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="21">v</var> * <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="11">w</var> = 0 := <b>by</b> rw [← <a href="S01_Definition.html#decl-cabs-mul" data-h="15">cabs_mul</a>, <var data-h="23">h</var>, <a href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25">cabs_zero</a>]
-<span class="gs">  -- h' : cabs v * cabs w = 0
-  -- ⊢ False
-</span>  rcases <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Defs.lean#L293" data-h="26">mul_eq_zero</a>.mp <var data-h="24">h'</var> <b>with</b> <var data-h="27">h0</var> | <var data-h="28">h0</var>
-<span class="gs">  -- case inl
-  -- h0 : cabs v = 0
-  -- ⊢ False
-  --
-  -- case inr
-  -- h0 : cabs w = 0
-  -- ⊢ False
-</span>  · exact <var data-h="22">hv</var> (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29">eq_zero_of_cabs_eq_zero</a> <var data-h="27">h0</var>)
-<span class="gs">    -- ✓ goal closed
-</span>  · exact <var data-h="12">hw</var> (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29">eq_zero_of_cabs_eq_zero</a> <var data-h="28">h0</var>)
-<span class="gs">    -- ✓ goal closed
-</span>
-<b>theorem</b> <a href="#decl-mul-ne-zero" data-h="30">pow_ne_zero'</a> {<var data-h="11">w</var> : <var data-h="0">C</var>} (<var data-h="31">n</var> : ℕ) (<var data-h="12">hw</var> : <var data-h="11">w</var> ≠ 0) : <var data-h="11">w</var> ^ <var data-h="31">n</var> ≠ 0 := <b>by</b>
-<span class="gs">  -- C : Type u_1
-  -- w : C
-  -- n : ℕ
-  -- hw : w ≠ 0
-  -- ⊢ w ^ n ≠ 0
-</span>  induction <var data-h="31">n</var> <b>with</b>
-  | <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1364" data-h="32">zero</a> =&gt;
-    rw [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L407" data-h="33">pow_zero</a>]
-<span class="gs">    -- case zero
-    -- ⊢ 1 ≠ 0
-</span>    exact <a href="S01_Definition.html#decl-zero-ne-one" data-h="34">zero_ne_one'</a>.symm
-<span class="gs">    -- ✓ goal closed
-</span>  | <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1371" data-h="35">succ</a> <var data-h="31">n</var> <var data-h="36">ih</var> =&gt;
-    rw [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L411" data-h="37">pow_succ</a>]
-<span class="gs">    -- case succ
-    -- ⊢ w ^ n * w ≠ 0
-</span>    exact <a href="#decl-mul-ne-zero" data-h="20">mul_ne_zero'</a> <var data-h="36">ih</var> <var data-h="12">hw</var>
-<span class="gs">  -- ✓ goal closed
-</span>
-<b>theorem</b> <a href="#decl-mul-ne-zero" data-h="38">inv_ne_zero</a> {<var data-h="11">w</var> : <var data-h="0">C</var>} (<var data-h="12">hw</var> : <var data-h="11">w</var> ≠ 0) : <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var> ≠ 0 := <b>by</b>
-<span class="gs">  -- C : Type u_1
-  -- w : C
-  -- hw : w ≠ 0
-  -- ⊢ inv w ≠ 0
-</span>  intro <var data-h="39">h</var>
-<span class="gs">  -- h : inv w = 0
-  -- ⊢ False
-</span>  <b>have</b> <var data-h="40"></var>:= <a href="S01_Definition.html#decl-inv-mul" data-h="16">inv_mul</a> <var data-h="12">hw</var>
-<span class="gs">  -- this : inv w * w = 1
-  -- ⊢ False
-</span>  rw [<var data-h="39">h</var>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Defs.lean#L40" data-h="41">zero_mul</a>] <b>at</b> <var data-h="40">this</var>
-<span class="gs">  -- after rewriting with `h`:
-  --   this : 0 * w = 1
-  --   ⊢ False
-  -- after rewriting with `zero_mul`:
-  --   this : 0 = 1
-  --   ⊢ False
-</span>  exact <a href="S01_Definition.html#decl-zero-ne-one" data-h="34">zero_ne_one'</a> <var data-h="42">this</var>
-<span class="gs">  -- ✓ goal closed
-</span></pre>
-<div class="deps"><code>mul_ne_zero'</code> <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-cabs-mul" data-h="15"><code>cabs_mul</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25"><code>cabs_zero</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29"><code>eq_zero_of_cabs_eq_zero</code></a><br><b>Used by:</b> <a class="r" href="#decl-mul-ne-zero" data-h="30"><code>pow_ne_zero'</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a></div>
-<div class="deps"><code>pow_ne_zero'</code> <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-zero-ne-one" data-h="34"><code>zero_ne_one'</code></a>, <a class="r" href="#decl-mul-ne-zero" data-h="20"><code>mul_ne_zero'</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-div" data-h="44"><code>div</code></a>, <a class="r" href="#decl-hasderiv-inv-pow" data-h="45"><code>hasDeriv_inv_pow</code></a></div>
-<div class="deps"><code>inv_ne_zero</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-zero-ne-one" data-h="34"><code>zero_ne_one'</code></a>, <a class="r" href="S01_Definition.html#decl-inv-mul" data-h="16"><code>inv_mul</code></a><br><b>Used by:</b> <a class="r" href="#decl-inv-inv" data-h="46"><code>isHolomorphicAut_inv</code></a></div>
-<a id="decl-inv-sub-inv"></a>
-<p><span class="math">1/v - 1/w = (w - v)/(vw)</span>.</p>
-
-<pre class="lean"><b>theorem</b> <a href="#decl-inv-sub-inv" data-h="47">inv_sub_inv</a> {<var data-h="21">v</var> <var data-h="11">w</var> : <var data-h="0">C</var>} (<var data-h="22">hv</var> : <var data-h="21">v</var> ≠ 0) (<var data-h="12">hw</var> : <var data-h="11">w</var> ≠ 0) :
-    <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="21">v</var> - <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var> = (<var data-h="11">w</var> - <var data-h="21">v</var>) * (<a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="21">v</var> * <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var>) := <b>by</b>
-<span class="gs">  -- C : Type u_1
-  -- v w : C
-  -- hv : v ≠ 0
-  -- hw : w ≠ 0
-  -- ⊢ inv v - inv w = (w - v) * (inv v * inv w)
-</span>  <b>calc</b> <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="21">v</var> - <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var> = <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="21">v</var> * (<var data-h="11">w</var> * <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var>) - (<var data-h="21">v</var> * <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="21">v</var>) * <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var> := <b>by</b>
-        rw [<a href="S01_Definition.html#decl-mul-inv" data-h="48">mul_inv</a> <var data-h="12">hw</var>, <a href="S01_Definition.html#decl-mul-inv" data-h="48">mul_inv</a> <var data-h="22">hv</var>]; ring
-<span class="gs">        -- after rewriting with `mul_inv hw`:
-        --   ⊢ inv v - inv w = inv v * 1 - v * inv v * inv w
-        -- after rewriting with `mul_inv hv`:
-        --   ⊢ inv v - inv w = inv v * 1 - 1 * inv w
-</span>    _ = (<var data-h="11">w</var> - <var data-h="21">v</var>) * (<a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="21">v</var> * <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var>) := <b>by</b> ring
-<span class="gs">  -- ✓ goal closed
-</span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="48"><code>mul_inv</code></a><br><b>Used by:</b> <a class="r" href="#decl-continuousat-inv" data-h="18"><code>continuousAt_inv</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a></div>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
 <p><a id="the-rules-for-limits-4-p-20"></a></p>
 <h2>The rules for limits (§4, p. 20)</h2>
 <p>Throughout, <span class="math">S</span> is a set and <span class="math">\alpha</span> a point, and <span class="math">\lim</span> means <span class="math">\lim_{z\to\alpha,\,z\in S}</span>,
@@ -303,7 +177,7 @@ as in §4 (<code>HasLimit f S α w</code>).</p>
 <span class="gs">  -- ε : ℝ
   -- hε : ε &gt; 0
   -- ⊢ ∃ δ &gt; 0, ∀ z ∈ S, cabs (z - α) &lt; δ → cabs ((fun x =&gt; c) z - c) &lt; ε
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a>1, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/ZeroLEOne.lean#L64" data-h="58">one_pos</a>, <b>fun</b> <var data-h="59">z</var> _ _ =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a>1, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/ZeroLEOne.lean#L64" data-h="58">one_pos</a>, <b>fun</b> <var data-h="59">z</var> _ _ =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
 <span class="gs">  -- z : C
   -- x✝¹ : z ∈ S
   -- x✝ : cabs (z - α) &lt; 1
@@ -316,14 +190,14 @@ as in §4 (<code>HasLimit f S α w</code>).</p>
 </span>  exact <var data-h="56">hε</var>
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code></a> · <b>Uses:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25"><code>cabs_zero</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code> <small class="sec">§4</small></a> · <b>Uses:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25"><code>cabs_zero</code> <small class="sec">§4</small></a></div>
 <details class="deps"><summary><b>Used by</b> (7)</summary><a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-const" data-h="63"><code>hasDeriv_const</code></a>, <a class="r" href="#decl-hasderiv-id" data-h="64"><code>hasDeriv_id</code></a>, <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a></details>
 <a id="decl-haslimit-id"></a>
 <p><span class="math">\lim_{z\to\alpha} z = \alpha</span>: take <span class="math">\delta = \varepsilon</span>.</p>
 
 <pre class="lean"><b>theorem</b> <a href="#decl-haslimit-id" data-h="67">HasLimit.id</a> (<var data-h="50">S</var> : <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Defs.lean#L47" data-h="51">Set</a> <var data-h="0">C</var>) (<var data-h="52">α</var> : <var data-h="0">C</var>) : <a href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54">HasLimit</a> (<b>fun</b> <var data-h="59">z</var> =&gt; <var data-h="59">z</var>) <var data-h="50">S</var> <var data-h="52">α</var> <var data-h="52">α</var> :=
-  <b>fun</b> <var data-h="55">ε</var> <var data-h="56">hε</var> =&gt; <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><var data-h="55">ε</var>, <var data-h="56">hε</var>, <b>fun</b> _ _ <var data-h="68">hz</var> =&gt; <var data-h="68">hz</var><a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a></div>
+  <b>fun</b> <var data-h="55">ε</var> <var data-h="56">hε</var> =&gt; <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><var data-h="55">ε</var>, <var data-h="56">hε</var>, <b>fun</b> _ _ <var data-h="68">hz</var> =&gt; <var data-h="68">hz</var><a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a></pre>
+<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code> <small class="sec">§4</small></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a></div>
 <a id="decl-haslimit-mono"></a>
 <p>A limit over <span class="math">S</span> is also a limit over any smaller set <span class="math">T \subseteq S</span>.</p>
 
@@ -345,10 +219,10 @@ as in §4 (<code>HasLimit f S α w</code>).</p>
   -- hδ : δ &gt; 0
   -- hf : ∀ z ∈ S, cabs (z - α) &lt; δ → cabs (f z - w) &lt; ε
   -- ⊢ ∃ δ &gt; 0, ∀ z ∈ T, cabs (z - α) &lt; δ → cabs (f z - w) &lt; ε
-</span>  exact <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><var data-h="74">δ</var>, <var data-h="75">hδ</var>, <b>fun</b> <var data-h="59">z</var> <var data-h="77">hz</var> <var data-h="78">hzα</var> =&gt; <var data-h="76">hf</var> <var data-h="59">z</var> (<var data-h="73">hTS</var> <var data-h="77">hz</var>) <var data-h="78">hzα</var><a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
+</span>  exact <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><var data-h="74">δ</var>, <var data-h="75">hδ</var>, <b>fun</b> <var data-h="59">z</var> <var data-h="77">hz</var> <var data-h="78">hzα</var> =&gt; <var data-h="76">hf</var> <var data-h="59">z</var> (<var data-h="73">hTS</var> <var data-h="77">hz</var>) <var data-h="78">hzα</var><a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code> <small class="sec">§4</small></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a></div>
 <a id="decl-haslimit-congr"></a>
 <p><strong>Only values near <span class="math">\alpha</span> matter.</strong> If <span class="math">f = g</span> on <span class="math">S</span> near <span class="math">\alpha</span> (within some
 <span class="math">r &gt; 0</span>), they have the same limits.</p>
@@ -374,7 +248,7 @@ as in §4 (<code>HasLimit f S α w</code>).</p>
   -- hδ : δ &gt; 0
   -- hf : ∀ z ∈ S, cabs (z - α) &lt; δ → cabs (f z - w) &lt; ε
   -- ⊢ ∃ δ &gt; 0, ∀ z ∈ S, cabs (z - α) &lt; δ → cabs (g z - w) &lt; ε
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="84">min</a> <var data-h="74">δ</var> <var data-h="81">r</var>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="85">lt_min</a> <var data-h="75">hδ</var> <var data-h="82">hr</var>, <b>fun</b> <var data-h="59">z</var> <var data-h="86">hz</var> <var data-h="87">hzα</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="84">min</a> <var data-h="74">δ</var> <var data-h="81">r</var>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="85">lt_min</a> <var data-h="75">hδ</var> <var data-h="82">hr</var>, <b>fun</b> <var data-h="59">z</var> <var data-h="86">hz</var> <var data-h="87">hzα</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
 <span class="gs">  -- z : C
   -- hz : z ∈ S
   -- hzα : cabs (z - α) &lt; min δ r
@@ -384,7 +258,7 @@ as in §4 (<code>HasLimit f S α w</code>).</p>
 </span>  exact <var data-h="76">hf</var> <var data-h="59">z</var> <var data-h="86">hz</var> (<var data-h="87">hzα</var>.trans_le (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L162" data-h="89">min_le_left</a> _ _))
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-cabs" data-h="5"><code>cabs</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-cabs" data-h="5"><code>cabs</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code> <small class="sec">§4</small></a></div>
 <details class="deps"><summary><b>Used by</b> (7)</summary><a class="r" href="#decl-hasderiv-add" data-h="90"><code>add</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-const" data-h="63"><code>hasDeriv_const</code></a>, <a class="r" href="#decl-hasderiv-id" data-h="64"><code>hasDeriv_id</code></a>, <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a></details>
 <a id="decl-haslimit-add"></a>
 <p><strong>Limit of a sum</strong> <span class="math">=</span> sum of the limits: the same <span class="math">\varepsilon/2</span> argument as for
@@ -415,7 +289,7 @@ sequences (<code>SeqLim.add</code>).</p>
   -- hδ' : δ' &gt; 0
   -- hg : ∀ z ∈ S, cabs (z - α) &lt; δ' → cabs (g z - w) &lt; ε / 2
   -- ⊢ ∃ δ &gt; 0, ∀ z ∈ S, cabs (z - α) &lt; δ → cabs ((fun z =&gt; f z + g z) z - (v + w)) &lt; ε
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="84">min</a> <var data-h="74">δ</var> <var data-h="96">δ'</var>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="85">lt_min</a> <var data-h="75">hδ</var> <var data-h="97">hδ'</var>, <b>fun</b> <var data-h="59">z</var> <var data-h="86">hz</var> <var data-h="99">hzα</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="84">min</a> <var data-h="74">δ</var> <var data-h="96">δ'</var>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="85">lt_min</a> <var data-h="75">hδ</var> <var data-h="97">hδ'</var>, <b>fun</b> <var data-h="59">z</var> <var data-h="86">hz</var> <var data-h="99">hzα</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
 <span class="gs">  -- z : C
   -- hz : z ∈ S
   -- hzα : cabs (z - α) &lt; min δ δ'
@@ -435,7 +309,7 @@ sequences (<code>SeqLim.add</code>).</p>
 </span>  linarith only [<var data-h="104">this</var>, <var data-h="100">h1</var>, <var data-h="101">h2</var>]
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-triangle" data-h="103"><code>triangle</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a>, <a class="r" href="#decl-hasderiv-add" data-h="90"><code>add</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code> <small class="sec">§4</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-triangle" data-h="103"><code>triangle</code> <small class="sec">§1</small></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a>, <a class="r" href="#decl-hasderiv-add" data-h="90"><code>add</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a></div>
 <a id="decl-haslimit-mul"></a>
 <p><strong>Limit of a product</strong> <span class="math">=</span> product of the limits.</p>
 <p><em>Proof.</em> Write
@@ -479,7 +353,7 @@ limit of <span class="math">g</span>). So if <span class="math">\lvert f(z) - v\
   -- hδ₃ : δ₃ &gt; 0
   -- hg3 : ∀ z ∈ S, cabs (z - α) &lt; δ₃ → cabs (g z - w) &lt; ε / (2 * (cabs v + 1))
   -- ⊢ ∃ δ &gt; 0, ∀ z ∈ S, cabs (z - α) &lt; δ → cabs ((fun z =&gt; f z * g z) z - v * w) &lt; ε
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="84">min</a> <var data-h="109">δ₁</var> (<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="84">min</a> <var data-h="112">δ₂</var> <var data-h="115">δ₃</var>), <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="85">lt_min</a> <var data-h="110">hδ₁</var> (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="85">lt_min</a> <var data-h="113">hδ₂</var> <var data-h="116">hδ₃</var>), <b>fun</b> <var data-h="59">z</var> <var data-h="86">hz</var> <var data-h="118">hzα</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="84">min</a> <var data-h="109">δ₁</var> (<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="84">min</a> <var data-h="112">δ₂</var> <var data-h="115">δ₃</var>), <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="85">lt_min</a> <var data-h="110">hδ₁</var> (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="85">lt_min</a> <var data-h="113">hδ₂</var> <var data-h="116">hδ₃</var>), <b>fun</b> <var data-h="59">z</var> <var data-h="86">hz</var> <var data-h="118">hzα</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
 <span class="gs">  -- z : C
   -- hz : z ∈ S
   -- hzα : cabs (z - α) &lt; min δ₁ (min δ₂ δ₃)
@@ -543,7 +417,7 @@ limit of <span class="math">g</span>). So if <span class="math">\lvert f(z) - v\
 </span>  linarith only [<var data-h="128">this</var>, <var data-h="125">first</var>, <var data-h="126">second</var>]
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-cabs" data-h="107"><code>cabs_nonneg</code></a>, <a class="r" href="S01_Definition.html#decl-cabs-mul" data-h="15"><code>cabs_mul</code></a>, <a class="r" href="S01_Definition.html#decl-triangle" data-h="103"><code>triangle</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-le-cabs-sub-add" data-h="124"><code>cabs_le_cabs_sub_add</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code> <small class="sec">§4</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-cabs" data-h="107"><code>cabs_nonneg</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-cabs-mul" data-h="15"><code>cabs_mul</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-triangle" data-h="103"><code>triangle</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-le-cabs-sub-add" data-h="124"><code>cabs_le_cabs_sub_add</code> <small class="sec">§4</small></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a></div>
 <a id="decl-continuousat-inv"></a>
 <p><strong><span class="math">1/w</span> is continuous</strong> at every <span class="math">w_0 \neq 0</span>.</p>
 <p><em>Proof.</em> If <span class="math">\lvert w - w_0\rvert &lt; \lvert w_0\rvert/2</span> then
@@ -573,10 +447,10 @@ which is less than <span class="math">\varepsilon</span> once <span class="math"
     -- ⊢ 0 &lt; cabs w₀
 </span>    · exact <var data-h="133">h</var>
 <span class="gs">      -- ✓ goal closed
-</span>    · exact <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L330" data-h="135">absurd</a> (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29">eq_zero_of_cabs_eq_zero</a> <var data-h="134">h</var>.symm) <var data-h="130">hw₀</var>
+</span>    · exact <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L330" data-h="135">absurd</a> (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29">eq_zero_of_cabs_eq_zero</a> <var data-h="134">h</var>.symm) <var data-h="130">hw₀</var>
 <span class="gs">  -- hpos : 0 &lt; cabs w₀
   -- ⊢ ∃ δ &gt; 0, ∀ z ∈ S, cabs (z - w₀) &lt; δ → cabs (inv z - inv w₀) &lt; ε
-</span>  refine ⟨<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="84">min</a> (<a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="129">w₀</var> / 2) (<var data-h="55">ε</var> * <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="129">w₀</var> ^ 2 / 2), <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="85">lt_min</a> (<b>by</b> positivity) (<b>by</b> positivity),
+</span>  refine ⟨<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="84">min</a> (<a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="129">w₀</var> / 2) (<var data-h="55">ε</var> * <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="129">w₀</var> ^ 2 / 2), <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="85">lt_min</a> (<b>by</b> positivity) (<b>by</b> positivity),
     <b>fun</b> <var data-h="11">w</var> _ <var data-h="136">hw</var> =&gt; ?_⟩
 <span class="gs">  -- w : C
   -- x✝ : w ∈ S
@@ -638,7 +512,7 @@ which is less than <span class="math">\varepsilon</span> once <span class="math"
     _ = <var data-h="55">ε</var> := <b>by</b> field_simp
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-continuousat" data-h="131"><code>ContinuousAt'</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-cabs" data-h="107"><code>cabs_nonneg</code></a>, <a class="r" href="S01_Definition.html#decl-cabs-mul" data-h="15"><code>cabs_mul</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-sub-comm" data-h="141"><code>cabs_sub_comm</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-le-cabs-sub-add" data-h="124"><code>cabs_le_cabs_sub_add</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25"><code>cabs_zero</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29"><code>eq_zero_of_cabs_eq_zero</code></a>, <a class="r" href="#decl-cabs-inv" data-h="10"><code>cabs_inv</code></a>, <a class="r" href="#decl-inv-sub-inv" data-h="47"><code>inv_sub_inv</code></a><br><b>Used by:</b> <a class="r" href="#decl-haslimit-recip" data-h="147"><code>recip</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-continuousat" data-h="131"><code>ContinuousAt'</code> <small class="sec">§4</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-cabs" data-h="107"><code>cabs_nonneg</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-cabs-mul" data-h="15"><code>cabs_mul</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-sub-comm" data-h="141"><code>cabs_sub_comm</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-le-cabs-sub-add" data-h="124"><code>cabs_le_cabs_sub_add</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25"><code>cabs_zero</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29"><code>eq_zero_of_cabs_eq_zero</code> <small class="sec">§4</small></a>, <a class="r" href="#decl-cabs-inv" data-h="10"><code>cabs_inv</code></a>, <a class="r" href="#decl-inv-sub-inv" data-h="47"><code>inv_sub_inv</code></a><br><b>Used by:</b> <a class="r" href="#decl-haslimit-recip" data-h="147"><code>recip</code></a></div>
 <a id="decl-haslimit-comp-continuousat"></a>
 <p><strong>Substituting a limit into a continuous function.</strong> If <span class="math">f(z) \to v</span> as
 <span class="math">z \to \alpha</span> and <span class="math">g</span> is continuous at <span class="math">v</span>, then <span class="math">g(f(z)) \to g(v)</span>.</p>
@@ -668,17 +542,17 @@ which is less than <span class="math">\varepsilon</span> once <span class="math"
   -- hδ : δ &gt; 0
   -- hfδ : ∀ z ∈ S, cabs (z - α) &lt; δ → cabs (f z - v) &lt; η
   -- ⊢ ∃ δ &gt; 0, ∀ z ∈ S, cabs (z - α) &lt; δ → cabs ((fun z =&gt; g (f z)) z - g v) &lt; ε
-</span>  exact <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><var data-h="74">δ</var>, <var data-h="75">hδ</var>, <b>fun</b> <var data-h="59">z</var> <var data-h="86">hz</var> <var data-h="78">hzα</var> =&gt; <var data-h="153">hgη</var> (<var data-h="70">f</var> <var data-h="59">z</var>) (<var data-h="150">hST</var> <var data-h="59">z</var> <var data-h="86">hz</var>) (<var data-h="154">hfδ</var> <var data-h="59">z</var> <var data-h="86">hz</var> <var data-h="78">hzα</var>)<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
+</span>  exact <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><var data-h="74">δ</var>, <var data-h="75">hδ</var>, <b>fun</b> <var data-h="59">z</var> <var data-h="86">hz</var> <var data-h="78">hzα</var> =&gt; <var data-h="153">hgη</var> (<var data-h="70">f</var> <var data-h="59">z</var>) (<var data-h="150">hST</var> <var data-h="59">z</var> <var data-h="86">hz</var>) (<var data-h="154">hfδ</var> <var data-h="59">z</var> <var data-h="86">hz</var> <var data-h="78">hzα</var>)<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-continuousat" data-h="131"><code>ContinuousAt'</code></a><br><b>Used by:</b> <a class="r" href="#decl-haslimit-recip" data-h="147"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-continuousat" data-h="131"><code>ContinuousAt'</code> <small class="sec">§4</small></a><br><b>Used by:</b> <a class="r" href="#decl-haslimit-recip" data-h="147"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a></div>
 <a id="decl-haslimit-recip"></a>
 <p><strong>Limit of a quotient.</strong> If <span class="math">g(z) \to w \neq 0</span> then <span class="math">1/g(z) \to 1/w</span>.</p>
 
 <pre class="lean"><b>theorem</b> <a href="#decl-haslimit-recip" data-h="147">HasLimit.recip</a> {<var data-h="80">g</var> : <var data-h="0">C</var> → <var data-h="0">C</var>} {<var data-h="50">S</var> : <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Defs.lean#L47" data-h="51">Set</a> <var data-h="0">C</var>} {<var data-h="52">α</var> <var data-h="11">w</var> : <var data-h="0">C</var>} (<var data-h="93">hg</var> : <a href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54">HasLimit</a> <var data-h="80">g</var> <var data-h="50">S</var> <var data-h="52">α</var> <var data-h="11">w</var>)
     (<var data-h="12">hw</var> : <var data-h="11">w</var> ≠ 0) : <a href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54">HasLimit</a> (<b>fun</b> <var data-h="59">z</var> =&gt; <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> (<var data-h="80">g</var> <var data-h="59">z</var>)) <var data-h="50">S</var> <var data-h="52">α</var> (<a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var>) :=
   <var data-h="93">hg</var>.comp_continuousAt (<a href="#decl-continuousat-inv" data-h="18">continuousAt_inv</a> <var data-h="12">hw</var> <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Defs.lean#L210" data-h="155">Set.univ</a>) (<b>fun</b> _ _ =&gt; <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Operations.lean#L105" data-h="156">Set.mem_univ</a> _)</pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code></a> · <b>Uses:</b> <a class="r" href="#decl-continuousat-inv" data-h="18"><code>continuousAt_inv</code></a>, <a class="r" href="#decl-haslimit-comp-continuousat" data-h="148"><code>comp_continuousAt</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code> <small class="sec">§4</small></a> · <b>Uses:</b> <a class="r" href="#decl-continuousat-inv" data-h="18"><code>continuousAt_inv</code></a>, <a class="r" href="#decl-haslimit-comp-continuousat" data-h="148"><code>comp_continuousAt</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a></div>
 <a id="decl-haslimit-unique"></a>
 <p>A limit is unique, provided <span class="math">\alpha</span> is adherent to <span class="math">S</span> (otherwise there is nothing to
 approach <span class="math">\alpha</span> through): the argument of <code>SeqLim.unique</code>.</p>
@@ -707,7 +581,7 @@ approach <span class="math">\alpha</span> through): the argument of <code>SeqLim
     -- ⊢ 0 &lt; cabs (v - w)
 </span>    · exact <var data-h="164">hlt</var>
 <span class="gs">      -- ✓ goal closed
-</span>    · exact <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L330" data-h="135">absurd</a> (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Basic.lean#L754" data-h="166">sub_eq_zero</a>.mp (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29">eq_zero_of_cabs_eq_zero</a> <var data-h="165">heq</var>.symm)) <var data-h="162">hne</var>
+</span>    · exact <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L330" data-h="135">absurd</a> (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Basic.lean#L754" data-h="166">sub_eq_zero</a>.mp (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29">eq_zero_of_cabs_eq_zero</a> <var data-h="165">heq</var>.symm)) <var data-h="162">hne</var>
 <span class="gs">  -- hpos : 0 &lt; cabs (v - w)
   -- ⊢ False
 </span>  obtain ⟨<var data-h="74">δ</var>, <var data-h="75">hδ</var>, <var data-h="167">hfv</var>⟩ := <var data-h="160">hv</var> _ (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Field/Basic.lean#L112" data-h="95">half_pos</a> <var data-h="163">hpos</var>)
@@ -720,7 +594,7 @@ approach <span class="math">\alpha</span> through): the argument of <code>SeqLim
   -- hδ' : δ' &gt; 0
   -- hfw : ∀ z ∈ S, cabs (z - α) &lt; δ' → cabs (f z - w) &lt; cabs (v - w) / 2
   -- ⊢ False
-</span>  obtain ⟨<var data-h="59">z</var>, <var data-h="86">hz</var>, <var data-h="169">hzα</var>⟩ := <var data-h="158">hα</var> (<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="84">min</a> <var data-h="74">δ</var> <var data-h="96">δ'</var>) (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="85">lt_min</a> <var data-h="75">hδ</var> <var data-h="97">hδ'</var>)
+</span>  obtain ⟨<var data-h="59">z</var>, <var data-h="86">hz</var>, <var data-h="169">hzα</var>⟩ := <var data-h="158">hα</var> (<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1449" data-h="84">min</a> <var data-h="74">δ</var> <var data-h="96">δ'</var>) (<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/LinearOrder.lean#L204" data-h="85">lt_min</a> <var data-h="75">hδ</var> <var data-h="97">hδ'</var>)
 <span class="gs">  -- z : C
   -- hz : z ∈ S
   -- hzα : z ∈ disc α (min δ δ')
@@ -743,8 +617,7 @@ approach <span class="math">\alpha</span> through): the argument of <code>SeqLim
 </span>  linarith only [<var data-h="175">this</var>, <var data-h="171">h1</var>, <var data-h="172">h2</var>]
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-isadherent" data-h="159"><code>IsAdherent</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-cabs" data-h="107"><code>cabs_nonneg</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-sub-comm" data-h="141"><code>cabs_sub_comm</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-dist-triangle" data-h="174"><code>dist_triangle</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29"><code>eq_zero_of_cabs_eq_zero</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-closeddisc" data-h="170"><code>mem_disc</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-unique" data-h="176"><code>unique</code></a></div>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
+<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-isadherent" data-h="159"><code>IsAdherent</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code> <small class="sec">§4</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-cabs" data-h="107"><code>cabs_nonneg</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-sub-comm" data-h="141"><code>cabs_sub_comm</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-dist-triangle" data-h="174"><code>dist_triangle</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29"><code>eq_zero_of_cabs_eq_zero</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-closeddisc" data-h="170"><code>mem_disc</code> <small class="sec">§4</small></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-unique" data-h="176"><code>unique</code></a></div>
 <p><a id="the-derivative-p-27"></a></p>
 <h2>The derivative (p. 27)</h2>
 
@@ -752,14 +625,14 @@ approach <span class="math">\alpha</span> through): the argument of <code>SeqLim
 <p>The <strong>Newton quotient</strong> <span class="math">\bigl(f(z+h) - f(z)\bigr)/h</span>.</p>
 
 <pre class="lean"><b>noncomputable</b> <b>def</b> <a href="#decl-newtonquot" data-h="177">newtonQuot</a> (<var data-h="70">f</var> : <var data-h="0">C</var> → <var data-h="0">C</var>) (<var data-h="59">z</var> <var data-h="178">h</var> : <var data-h="0">C</var>) : <var data-h="0">C</var> := (<var data-h="70">f</var> (<var data-h="59">z</var> + <var data-h="178">h</var>) - <var data-h="70">f</var> <var data-h="59">z</var>) * <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="178">h</var></pre>
-<div class="deps"><b>Built from:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code></a><br><b>Used to build:</b> <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Results about it:</b> <a class="r" href="#decl-newtonquot-mul" data-h="180"><code>newtonQuot_mul</code></a>, <a class="r" href="S06_CauchyRiemann.html#decl-error-eq" data-h="181"><code>error_eq</code></a></div>
-<details class="deps"><summary><b>Unfolded by</b> (9)</summary><a class="r" href="#decl-newtonquot-mul" data-h="180"><code>newtonQuot_mul</code></a>, <a class="r" href="#decl-hasderiv-add" data-h="90"><code>add</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-const" data-h="63"><code>hasDeriv_const</code></a>, <a class="r" href="#decl-hasderiv-id" data-h="64"><code>hasDeriv_id</code></a>, <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a>, <a class="r" href="S06_CauchyRiemann.html#decl-hasderiv-of-hasrealdiff" data-h="19"><code>hasDeriv_of_hasRealDiff</code></a></details>
+<div class="deps"><b>Built from:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code> <small class="sec">§1</small></a><br><b>Used to build:</b> <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Results about it:</b> <a class="r" href="#decl-newtonquot-mul" data-h="180"><code>newtonQuot_mul</code></a>, <a class="r" href="S06_CauchyRiemann.html#decl-error-eq" data-h="181"><code>error_eq</code> <small class="sec">§6</small></a></div>
+<details class="deps"><summary><b>Unfolded by</b> (9)</summary><a class="r" href="#decl-newtonquot-mul" data-h="180"><code>newtonQuot_mul</code></a>, <a class="r" href="#decl-hasderiv-add" data-h="90"><code>add</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-const" data-h="63"><code>hasDeriv_const</code></a>, <a class="r" href="#decl-hasderiv-id" data-h="64"><code>hasDeriv_id</code></a>, <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a>, <a class="r" href="S06_CauchyRiemann.html#decl-hasderiv-of-hasrealdiff" data-h="19"><code>hasDeriv_of_hasRealDiff</code> <small class="sec">§6</small></a></details>
 <a id="decl-hasderiv"></a>
 <p><span class="math">f'(z) = a</span>: the Newton quotient tends to <span class="math">a</span> as <span class="math">h \to 0</span>, <span class="math">h \neq 0</span>.</p>
 
 <pre class="lean"><b>def</b> <a href="#decl-hasderiv" data-h="179">HasDeriv</a> (<var data-h="70">f</var> : <var data-h="0">C</var> → <var data-h="0">C</var>) (<var data-h="59">z</var> <var data-h="182">a</var> : <var data-h="0">C</var>) : Prop := <a href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54">HasLimit</a> (<a href="#decl-newtonquot" data-h="177">newtonQuot</a> <var data-h="70">f</var> <var data-h="59">z</var>) {<var data-h="178">h</var> | <var data-h="178">h</var> ≠ 0} 0 <var data-h="182">a</var></pre>
-<div class="deps"><b>Built from:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code></a>, <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a><br><b>Used to build:</b> <a class="r" href="#decl-holomorphic" data-h="183"><code>Holomorphic</code></a></div>
-<details class="deps"><summary><b>Results about it</b> (20)</summary><a class="r" href="#decl-hasderiv-unique" data-h="176"><code>unique</code></a>, <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a>, <a class="r" href="#decl-hasderiv-continuousat" data-h="184"><code>continuousAt</code></a>, <a class="r" href="#decl-hasderiv-add" data-h="90"><code>add</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-div" data-h="44"><code>div</code></a>, <a class="r" href="#decl-hasderiv-const" data-h="63"><code>hasDeriv_const</code></a>, <a class="r" href="#decl-hasderiv-id" data-h="64"><code>hasDeriv_id</code></a>, <a class="r" href="#decl-hasderiv-pow" data-h="185"><code>hasDeriv_pow</code></a>, <a class="r" href="#decl-hasderiv-inv-pow" data-h="45"><code>hasDeriv_inv_pow</code></a>, <a class="r" href="#decl-hasderiv-polynomial" data-h="186"><code>hasDeriv_polynomial</code></a>, <a class="r" href="#decl-differentiable-rational" data-h="187"><code>differentiable_rational</code></a>, <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a>, <a class="r" href="#decl-inv-eq-inv" data-h="188"><code>hasDeriv_iff</code></a>, <a class="r" href="S06_CauchyRiemann.html#decl-hasrealdiff-of-hasderiv" data-h="189"><code>hasRealDiff_of_hasDeriv</code></a>, <a class="r" href="S06_CauchyRiemann.html#decl-cauchy-riemann" data-h="190"><code>cauchy_riemann</code></a>, <a class="r" href="S06_CauchyRiemann.html#decl-jacobian-det" data-h="191"><code>jacobian_det</code></a>, <a class="r" href="S06_CauchyRiemann.html#decl-hasderiv-of-hasrealdiff" data-h="19"><code>hasDeriv_of_hasRealDiff</code></a></details>
+<div class="deps"><b>Built from:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code> <small class="sec">§4</small></a>, <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a><br><b>Used to build:</b> <a class="r" href="#decl-holomorphic" data-h="183"><code>Holomorphic</code></a></div>
+<details class="deps"><summary><b>Results about it</b> (20)</summary><a class="r" href="#decl-hasderiv-unique" data-h="176"><code>unique</code></a>, <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a>, <a class="r" href="#decl-hasderiv-continuousat" data-h="184"><code>continuousAt</code></a>, <a class="r" href="#decl-hasderiv-add" data-h="90"><code>add</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-div" data-h="44"><code>div</code></a>, <a class="r" href="#decl-hasderiv-const" data-h="63"><code>hasDeriv_const</code></a>, <a class="r" href="#decl-hasderiv-id" data-h="64"><code>hasDeriv_id</code></a>, <a class="r" href="#decl-hasderiv-pow" data-h="185"><code>hasDeriv_pow</code></a>, <a class="r" href="#decl-hasderiv-inv-pow" data-h="45"><code>hasDeriv_inv_pow</code></a>, <a class="r" href="#decl-hasderiv-polynomial" data-h="186"><code>hasDeriv_polynomial</code></a>, <a class="r" href="#decl-differentiable-rational" data-h="187"><code>differentiable_rational</code></a>, <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a>, <a class="r" href="#decl-inv-eq-inv" data-h="188"><code>hasDeriv_iff</code></a>, <a class="r" href="S06_CauchyRiemann.html#decl-hasrealdiff-of-hasderiv" data-h="189"><code>hasRealDiff_of_hasDeriv</code> <small class="sec">§6</small></a>, <a class="r" href="S06_CauchyRiemann.html#decl-cauchy-riemann" data-h="190"><code>cauchy_riemann</code> <small class="sec">§6</small></a>, <a class="r" href="S06_CauchyRiemann.html#decl-jacobian-det" data-h="191"><code>jacobian_det</code> <small class="sec">§6</small></a>, <a class="r" href="S06_CauchyRiemann.html#decl-hasderiv-of-hasrealdiff" data-h="19"><code>hasDeriv_of_hasRealDiff</code> <small class="sec">§6</small></a></details>
 <a id="decl-isadherent-ne-zero"></a>
 <p><span class="math">0</span> is adherent to the nonzero numbers: <span class="math">h = r/2</span> is a nonzero point in <span class="math">D(0, r)</span>. So
 there is something to approach <span class="math">0</span> through.</p>
@@ -771,7 +644,7 @@ there is something to approach <span class="math">0</span> through.</p>
 <span class="gs">  -- r : ℝ
   -- hr : r &gt; 0
   -- ⊢ ∃ z ∈ {h | h ≠ 0}, z ∈ disc 0 r
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a>((<var data-h="81">r</var> / 2 : ℝ) : <var data-h="0">C</var>), <b>fun</b> <var data-h="194">h</var> =&gt; ?_, ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a>((<var data-h="81">r</var> / 2 : ℝ) : <var data-h="0">C</var>), <b>fun</b> <var data-h="194">h</var> =&gt; ?_, ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
 <span class="gs">  -- case refine_1
   -- h : ↑(r / 2) = 0
   -- ⊢ False
@@ -800,7 +673,7 @@ there is something to approach <span class="math">0</span> through.</p>
 </span>    exact <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Field/Basic.lean#L128" data-h="200">half_lt_self</a> <var data-h="193">hr</var>
 <span class="gs">    -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-isadherent" data-h="159"><code>IsAdherent</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-ofreal-inj" data-h="196"><code>ofReal_inj</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="7"><code>cabs_ofReal</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-closeddisc" data-h="170"><code>mem_disc</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-unique" data-h="176"><code>unique</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-isadherent" data-h="159"><code>IsAdherent</code> <small class="sec">§4</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-ofreal-inj" data-h="196"><code>ofReal_inj</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="7"><code>cabs_ofReal</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-closeddisc" data-h="170"><code>mem_disc</code> <small class="sec">§4</small></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-unique" data-h="176"><code>unique</code></a></div>
 <a id="decl-hasderiv-unique"></a>
 <p>The derivative is unique, so Lang can write <span class="math">f'(z)</span> for it.</p>
 
@@ -829,7 +702,7 @@ there is something to approach <span class="math">0</span> through.</p>
 </span>  ring
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a> · <b>Unfolds:</b> <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-inv-mul" data-h="16"><code>inv_mul</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a>, <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a>, <a class="r" href="S06_CauchyRiemann.html#decl-error-eq" data-h="181"><code>error_eq</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a> · <b>Unfolds:</b> <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-inv-mul" data-h="16"><code>inv_mul</code> <small class="sec">§1</small></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a>, <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a>, <a class="r" href="S06_CauchyRiemann.html#decl-error-eq" data-h="181"><code>error_eq</code> <small class="sec">§6</small></a></div>
 <a id="decl-hasderiv-tendsto"></a>
 <p><strong>Differentiable implies continuous</strong> (p. 27), in the form &quot;<span class="math">f(z+h) \to f(z)</span> as
 <span class="math">h \to 0</span>&quot;.</p>
@@ -873,7 +746,7 @@ there is nothing to prove.</p>
   --   ∀ z_1 ∈ {h | h ≠ 0},
   --     cabs (z_1 - 0) &lt; δ → cabs ((fun z_2 =&gt; f z + newtonQuot f z z_2 * z_2) z_1 - f z) &lt; ε
   -- ⊢ ∃ δ &gt; 0, ∀ z_1 ∈ S, cabs (z_1 - 0) &lt; δ → cabs ((fun h =&gt; f (z + h)) z_1 - f z) &lt; ε
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><var data-h="74">δ</var>, <var data-h="75">hδ</var>, <b>fun</b> <var data-h="178">h</var> _ <var data-h="213">hh</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><var data-h="74">δ</var>, <var data-h="75">hδ</var>, <b>fun</b> <var data-h="178">h</var> _ <var data-h="213">hh</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
 <span class="gs">  -- h : C
   -- x✝ : h ∈ S
   -- hh : cabs (h - 0) &lt; δ
@@ -909,7 +782,7 @@ there is nothing to prove.</p>
 </span>    exact <var data-h="211">hfδ</var> <var data-h="178">h</var> <var data-h="215">h0</var> <var data-h="213">hh</var>
 <span class="gs">    -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Uses:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25"><code>cabs_zero</code></a>, <a class="r" href="#decl-haslimit-const" data-h="49"><code>const</code></a>, <a class="r" href="#decl-haslimit-id" data-h="67"><code>id</code></a>, <a class="r" href="#decl-haslimit-add" data-h="91"><code>add</code></a>, <a class="r" href="#decl-haslimit-mul" data-h="105"><code>mul</code></a>, <a class="r" href="#decl-newtonquot-mul" data-h="180"><code>newtonQuot_mul</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-continuousat" data-h="184"><code>continuousAt</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code> <small class="sec">§4</small></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Uses:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25"><code>cabs_zero</code> <small class="sec">§4</small></a>, <a class="r" href="#decl-haslimit-const" data-h="49"><code>const</code></a>, <a class="r" href="#decl-haslimit-id" data-h="67"><code>id</code></a>, <a class="r" href="#decl-haslimit-add" data-h="91"><code>add</code></a>, <a class="r" href="#decl-haslimit-mul" data-h="105"><code>mul</code></a>, <a class="r" href="#decl-newtonquot-mul" data-h="180"><code>newtonQuot_mul</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-continuousat" data-h="184"><code>continuousAt</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a></div>
 <a id="decl-hasderiv-continuousat"></a>
 <p>The same, in the form of §4: <span class="math">f</span> is continuous at <span class="math">z</span>.</p>
 
@@ -930,7 +803,7 @@ there is nothing to prove.</p>
   -- hδ : δ &gt; 0
   -- hfδ : ∀ z_1 ∈ Set.univ, cabs (z_1 - 0) &lt; δ → cabs ((fun h =&gt; f (z + h)) z_1 - f z) &lt; ε
   -- ⊢ ∃ δ &gt; 0, ∀ z_1 ∈ S, cabs (z_1 - z) &lt; δ → cabs (f z_1 - f z) &lt; ε
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><var data-h="74">δ</var>, <var data-h="75">hδ</var>, <b>fun</b> <var data-h="11">w</var> _ <var data-h="217">hw</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><var data-h="74">δ</var>, <var data-h="75">hδ</var>, <b>fun</b> <var data-h="11">w</var> _ <var data-h="217">hw</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
 <span class="gs">  -- w : C
   -- x✝ : w ∈ S
   -- hw : cabs (w - z) &lt; δ
@@ -944,8 +817,7 @@ there is nothing to prove.</p>
 </span>  rwa [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Basic.lean#L961" data-h="219">add_sub_cancel</a>] <b>at</b> <var data-h="220">this</var>
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-continuousat" data-h="131"><code>ContinuousAt'</code></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Uses:</b> <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a></div>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
+<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-continuousat" data-h="131"><code>ContinuousAt'</code> <small class="sec">§4</small></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Uses:</b> <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a></div>
 <p><a id="sums-products-and-quotients-pp-27-28"></a></p>
 <h2>Sums, products and quotients (pp. 27–28)</h2>
 <p>From now on, <span class="math">f</span> and <span class="math">g</span> are differentiable at <span class="math">z</span>, with <span class="math">f'(z) = a</span> and <span class="math">g'(z) = b</span>.</p>
@@ -1074,7 +946,7 @@ is true for small <span class="math">h</span> since <span class="math">g</span> 
     -- ⊢ 0 &lt; cabs (g z)
 </span>    · exact <var data-h="233">h</var>
 <span class="gs">      -- ✓ goal closed
-</span>    · exact <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L330" data-h="135">absurd</a> (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29">eq_zero_of_cabs_eq_zero</a> <var data-h="234">h</var>.symm) <var data-h="225">hgz</var>
+</span>    · exact <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L330" data-h="135">absurd</a> (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29">eq_zero_of_cabs_eq_zero</a> <var data-h="234">h</var>.symm) <var data-h="225">hgz</var>
 <span class="gs">  -- hpos : 0 &lt; cabs (g z)
   -- ⊢ HasDeriv (fun w =&gt; inv (g w)) z (-b * inv (g z ^ 2))
 </span>  obtain ⟨<var data-h="74">δ</var>, <var data-h="75">hδ</var>, <var data-h="235">hδg</var>⟩ := <var data-h="221">hg</var>.tendsto <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Defs.lean#L210" data-h="155">Set.univ</a> (<a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> (<var data-h="80">g</var> <var data-h="59">z</var>)) <var data-h="232">hpos</var>
@@ -1141,7 +1013,7 @@ is true for small <span class="math">h</span> since <span class="math">g</span> 
 </span>  ring
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Unfolds:</b> <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="48"><code>mul_inv</code></a>, <a class="r" href="S01_Definition.html#decl-eq-inv" data-h="249"><code>eq_inv</code></a>, <a class="r" href="S01_Definition.html#decl-cabs" data-h="107"><code>cabs_nonneg</code></a>, <a class="r" href="S01_Definition.html#decl-cabs-neg" data-h="243"><code>cabs_neg</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29"><code>eq_zero_of_cabs_eq_zero</code></a>, <a class="r" href="#decl-mul-ne-zero" data-h="20"><code>mul_ne_zero'</code></a>, <a class="r" href="#decl-mul-ne-zero" data-h="30"><code>pow_ne_zero'</code></a>, <a class="r" href="#decl-inv-sub-inv" data-h="47"><code>inv_sub_inv</code></a>, <a class="r" href="#decl-haslimit-const" data-h="49"><code>const</code></a>, <a class="r" href="#decl-haslimit-congr" data-h="79"><code>congr</code></a>, <a class="r" href="#decl-haslimit-mul" data-h="105"><code>mul</code></a>, <a class="r" href="#decl-haslimit-recip" data-h="147"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-div" data-h="44"><code>div</code></a>, <a class="r" href="#decl-hasderiv-inv-pow" data-h="45"><code>hasDeriv_inv_pow</code></a>, <a class="r" href="#decl-inv-inv" data-h="46"><code>isHolomorphicAut_inv</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Unfolds:</b> <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="48"><code>mul_inv</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-inv" data-h="249"><code>eq_inv</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-cabs" data-h="107"><code>cabs_nonneg</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-cabs-neg" data-h="243"><code>cabs_neg</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29"><code>eq_zero_of_cabs_eq_zero</code> <small class="sec">§4</small></a>, <a class="r" href="#decl-mul-ne-zero" data-h="20"><code>mul_ne_zero'</code></a>, <a class="r" href="#decl-mul-ne-zero" data-h="30"><code>pow_ne_zero'</code></a>, <a class="r" href="#decl-inv-sub-inv" data-h="47"><code>inv_sub_inv</code></a>, <a class="r" href="#decl-haslimit-const" data-h="49"><code>const</code></a>, <a class="r" href="#decl-haslimit-congr" data-h="79"><code>congr</code></a>, <a class="r" href="#decl-haslimit-mul" data-h="105"><code>mul</code></a>, <a class="r" href="#decl-haslimit-recip" data-h="147"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-div" data-h="44"><code>div</code></a>, <a class="r" href="#decl-hasderiv-inv-pow" data-h="45"><code>hasDeriv_inv_pow</code></a>, <a class="r" href="#decl-inv-inv" data-h="46"><code>isHolomorphicAut_inv</code></a></div>
 <a id="decl-hasderiv-div"></a>
 <p><strong>Quotient.</strong> If <span class="math">g(z) \neq 0</span> then
 <span class="math">(f/g)'(z) = \bigl(g(z)f'(z) - f(z)g'(z)\bigr)/g(z)^2</span>: write <span class="math">f/g = f \cdot (1/g)</span> and use
@@ -1180,8 +1052,7 @@ the rules for a product and for <span class="math">1/g</span>.</p>
 </span>  ring
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="48"><code>mul_inv</code></a>, <a class="r" href="S01_Definition.html#decl-eq-inv" data-h="249"><code>eq_inv</code></a>, <a class="r" href="#decl-mul-ne-zero" data-h="30"><code>pow_ne_zero'</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a><br><b>Used by:</b> <a class="r" href="#decl-differentiable-rational" data-h="187"><code>differentiable_rational</code></a></div>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="48"><code>mul_inv</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-inv" data-h="249"><code>eq_inv</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-mul-ne-zero" data-h="30"><code>pow_ne_zero'</code></a>, <a class="r" href="#decl-hasderiv-mul" data-h="62"><code>mul</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a><br><b>Used by:</b> <a class="r" href="#decl-differentiable-rational" data-h="187"><code>differentiable_rational</code></a></div>
 <p><a id="examples-pp-28-29"></a></p>
 <h2>Examples (pp. 28–29)</h2>
 
@@ -1228,7 +1099,7 @@ the rules for a product and for <span class="math">1/g</span>.</p>
   --   ⊢ 1 = 1
   -- ✓ goal closed (`rw` finishes by trying `rfl`)
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Unfolds:</b> <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="48"><code>mul_inv</code></a>, <a class="r" href="#decl-haslimit-const" data-h="49"><code>const</code></a>, <a class="r" href="#decl-haslimit-congr" data-h="79"><code>congr</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-pow" data-h="185"><code>hasDeriv_pow</code></a>, <a class="r" href="#decl-inv-inv" data-h="46"><code>isHolomorphicAut_inv</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Unfolds:</b> <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="48"><code>mul_inv</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-haslimit-const" data-h="49"><code>const</code></a>, <a class="r" href="#decl-haslimit-congr" data-h="79"><code>congr</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-pow" data-h="185"><code>hasDeriv_pow</code></a>, <a class="r" href="#decl-inv-inv" data-h="46"><code>isHolomorphicAut_inv</code></a></div>
 <a id="decl-hasderiv-pow"></a>
 <p><span class="math">\dfrac{d}{dz}z^n = nz^{n-1}</span>, &quot;from the formula for a product and induction&quot;.</p>
 
@@ -1238,10 +1109,10 @@ the rules for a product and for <span class="math">1/g</span>.</p>
   -- z : C
   -- ⊢ HasDeriv (fun w =&gt; w ^ n) z (↑n * z ^ (n - 1))
 </span>  induction <var data-h="31">n</var> <b>with</b>
-  | <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1364" data-h="32">zero</a> =&gt;
+  | <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1364" data-h="32">zero</a> =&gt;
     simpa only [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L407" data-h="33">pow_zero</a>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Cast/Defs.lean#L80" data-h="255">Nat.cast_zero</a>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Defs.lean#L40" data-h="41">zero_mul</a>] using <a href="#decl-hasderiv-const" data-h="63">hasDeriv_const</a> (1 : <var data-h="0">C</var>) <var data-h="59">z</var>
 <span class="gs">    -- ✓ goal closed
-</span>  | <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1371" data-h="35">succ</a> <var data-h="31">n</var> <var data-h="256">ih</var> =&gt;
+</span>  | <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1371" data-h="35">succ</a> <var data-h="31">n</var> <var data-h="256">ih</var> =&gt;
     <b>have</b> <var data-h="257">h</var> := <var data-h="256">ih</var>.mul (<a href="#decl-hasderiv-id" data-h="64">hasDeriv_id</a> <var data-h="59">z</var>)
 <span class="gs">    -- case succ
     -- h : HasDeriv (fun w =&gt; w ^ n * w) z (↑n * z ^ (n - 1) * z + z ^ n * 1)
@@ -1253,13 +1124,13 @@ the rules for a product and for <span class="math">1/g</span>.</p>
 </span>    convert <var data-h="258">h</var> using 1
 <span class="gs">    -- ⊢ ↑(n + 1) * z ^ (n + 1 - 1) = ↑n * z ^ (n - 1) * z + z ^ n * 1
 </span>    <i>-- (n+1) z^n = n z^(n-1) · z + z^n</i>
-    rw [<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Data/Nat/Basic.lean#L998" data-h="259">Nat.add_sub_cancel</a>]
+    rw [<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Data/Nat/Basic.lean#L998" data-h="259">Nat.add_sub_cancel</a>]
 <span class="gs">    -- ⊢ ↑(n + 1) * z ^ n = ↑n * z ^ (n - 1) * z + z ^ n * 1
 </span>    cases <var data-h="31">n</var> <b>with</b>
-    | <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1364" data-h="32">zero</a> =&gt; simp
+    | <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1364" data-h="32">zero</a> =&gt; simp
 <span class="gs">              -- ✓ goal closed
-</span>    | <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1371" data-h="35">succ</a> <var data-h="260">m</var> =&gt;
-      rw [<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Data/Nat/Basic.lean#L998" data-h="259">Nat.add_sub_cancel</a>]
+</span>    | <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1371" data-h="35">succ</a> <var data-h="260">m</var> =&gt;
+      rw [<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Data/Nat/Basic.lean#L998" data-h="259">Nat.add_sub_cancel</a>]
 <span class="gs">      -- case succ
       -- ⊢ ↑(m + 1 + 1) * z ^ (m + 1) = ↑(m + 1) * z ^ m * z + z ^ (m + 1) * 1
 </span>      push_cast
@@ -1286,7 +1157,7 @@ negative integer&quot;: <span class="math">\dfrac{d}{dz}z^{-n} = -nz^{-n-1}</spa
 </span>  convert <var data-h="262">h</var> using 1
 <span class="gs">  -- ⊢ -↑n * inv (z ^ (n + 1)) = -(↑n * z ^ (n - 1)) * inv ((z ^ n) ^ 2)
 </span>  <i>-- n z^(n-1) / z^(2n) = n / z^(n+1)</i>
-  rcases <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Data/Nat/Basic.lean#L324" data-h="263">Nat.eq_zero_or_pos</a> <var data-h="31">n</var> <b>with</b> <var data-h="264">rfl</var> | <var data-h="265">hn</var>
+  rcases <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Data/Nat/Basic.lean#L324" data-h="263">Nat.eq_zero_or_pos</a> <var data-h="31">n</var> <b>with</b> <var data-h="264">rfl</var> | <var data-h="265">hn</var>
 <span class="gs">  -- case inl
   -- h : HasDeriv (fun w =&gt; inv (w ^ 0)) z (-(↑0 * z ^ (0 - 1)) * inv ((z ^ 0) ^ 2))
   -- ⊢ -↑0 * inv (z ^ (0 + 1)) = -(↑0 * z ^ (0 - 1)) * inv ((z ^ 0) ^ 2)
@@ -1296,7 +1167,7 @@ negative integer&quot;: <span class="math">\dfrac{d}{dz}z^{-n} = -nz^{-n-1}</spa
   -- ⊢ -↑n * inv (z ^ (n + 1)) = -(↑n * z ^ (n - 1)) * inv ((z ^ n) ^ 2)
 </span>  · simp
 <span class="gs">    -- ✓ goal closed
-</span>  · obtain ⟨<var data-h="260">m</var>, <var data-h="266">rfl</var>⟩ := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Data/Nat/Lemmas.lean#L383" data-h="267">Nat.exists_eq_add_of_lt</a> <var data-h="265">hn</var>
+</span>  · obtain ⟨<var data-h="260">m</var>, <var data-h="266">rfl</var>⟩ := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Data/Nat/Lemmas.lean#L383" data-h="267">Nat.exists_eq_add_of_lt</a> <var data-h="265">hn</var>
 <span class="gs">    -- case inr
     -- m : ℕ
     -- h :
@@ -1305,7 +1176,7 @@ negative integer&quot;: <span class="math">\dfrac{d}{dz}z^{-n} = -nz^{-n-1}</spa
     -- hn : 0 + m + 1 &gt; 0
     -- ⊢ -↑(0 + m + 1) * inv (z ^ (0 + m + 1 + 1)) =
     --     -(↑(0 + m + 1) * z ^ (0 + m + 1 - 1)) * inv ((z ^ (0 + m + 1)) ^ 2)
-</span>    simp only [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L90" data-h="268">zero_add</a>, <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Data/Nat/Basic.lean#L998" data-h="259">Nat.add_sub_cancel</a>]
+</span>    simp only [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L90" data-h="268">zero_add</a>, <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Data/Nat/Basic.lean#L998" data-h="259">Nat.add_sub_cancel</a>]
 <span class="gs">    -- case inr
     -- ⊢ -↑(m + 1) * inv (z ^ (m + 1 + 1)) = -(↑(m + 1) * z ^ m) * inv ((z ^ (m + 1)) ^ 2)
 </span>    rw [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Defs.lean#L285" data-h="269">neg_mul</a>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Defs.lean#L285" data-h="269">neg_mul</a>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Semigroup.lean#L166" data-h="205">mul_assoc</a>]
@@ -1334,7 +1205,7 @@ negative integer&quot;: <span class="math">\dfrac{d}{dz}z^{-n} = -nz^{-n-1}</spa
       _ = 1 := <a href="S01_Definition.html#decl-mul-inv" data-h="48">mul_inv</a> (<a href="#decl-mul-ne-zero" data-h="30">pow_ne_zero'</a> 2 (<a href="#decl-mul-ne-zero" data-h="30">pow_ne_zero'</a> (<var data-h="260">m</var> + 1) <var data-h="261">hz</var>))
 <span class="gs">    -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="48"><code>mul_inv</code></a>, <a class="r" href="S01_Definition.html#decl-eq-inv" data-h="249"><code>eq_inv</code></a>, <a class="r" href="#decl-mul-ne-zero" data-h="30"><code>pow_ne_zero'</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-pow" data-h="185"><code>hasDeriv_pow</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="48"><code>mul_inv</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-inv" data-h="249"><code>eq_inv</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-mul-ne-zero" data-h="30"><code>pow_ne_zero'</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-pow" data-h="185"><code>hasDeriv_pow</code></a></div>
 <p><strong>Example.</strong> The derivative of <span class="math">z^2/(2z - 1)</span> is
 <span class="math display">\frac{(2z-1)2z - 2z^2}{(2z-1)^2},</span>
 valid wherever <span class="math">2z - 1 \neq 0</span>.</p>
@@ -1420,9 +1291,8 @@ formal derivative <span class="math">P'</span>.</p>
 
 <pre class="lean"><b>theorem</b> <a href="#decl-differentiable-rational" data-h="187">differentiable_rational</a> (<var data-h="274">P</var> <var data-h="277">Q</var> : <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Basic.lean#L69" data-h="275">Polynomial</a> <var data-h="0">C</var>) {<var data-h="59">z</var> : <var data-h="0">C</var>} (<var data-h="285">hQ</var> : <var data-h="277">Q</var>.eval <var data-h="59">z</var> ≠ 0) :
     ∃ <var data-h="182">a</var>, <a href="#decl-hasderiv" data-h="179">HasDeriv</a> (<b>fun</b> <var data-h="11">w</var> =&gt; <var data-h="274">P</var>.eval <var data-h="11">w</var> * <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> (<var data-h="277">Q</var>.eval <var data-h="11">w</var>)) <var data-h="59">z</var> <var data-h="182">a</var> :=
-  <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a>_, (<a href="#decl-hasderiv-polynomial" data-h="186">hasDeriv_polynomial</a> <var data-h="274">P</var> <var data-h="59">z</var>).div (<a href="#decl-hasderiv-polynomial" data-h="186">hasDeriv_polynomial</a> <var data-h="277">Q</var> <var data-h="59">z</var>) <var data-h="285">hQ</var><a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Uses:</b> <a class="r" href="#decl-hasderiv-div" data-h="44"><code>div</code></a>, <a class="r" href="#decl-hasderiv-polynomial" data-h="186"><code>hasDeriv_polynomial</code></a></div>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
+  <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a>_, (<a href="#decl-hasderiv-polynomial" data-h="186">hasDeriv_polynomial</a> <var data-h="274">P</var> <var data-h="59">z</var>).div (<a href="#decl-hasderiv-polynomial" data-h="186">hasDeriv_polynomial</a> <var data-h="277">Q</var> <var data-h="59">z</var>) <var data-h="285">hQ</var><a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a></pre>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Uses:</b> <a class="r" href="#decl-hasderiv-div" data-h="44"><code>div</code></a>, <a class="r" href="#decl-hasderiv-polynomial" data-h="186"><code>hasDeriv_polynomial</code></a></div>
 <p><a id="the-chain-rule-pp-29-30"></a></p>
 <h2>The chain rule (pp. 29–30)</h2>
 <p>&quot;Again the proof is the same as in calculus, and depends on expressing differentiability
@@ -1461,7 +1331,7 @@ function <span class="math">\varphi</span> with <span class="math">\varphi(0) = 
 <span class="gs">    -- case mp
     -- hf : HasDeriv f z a
     -- ⊢ ∃ φ, φ 0 = 0 ∧ (∀ (h : C), f (z + h) - f z = a * h + h * φ h) ∧ HasLimit φ Set.univ 0 0
-</span>    refine ⟨<b>fun</b> <var data-h="178">h</var> =&gt; <b>if</b> <var data-h="178">h</var> = 0 <b>then</b> 0 <b>else</b> <a href="#decl-newtonquot" data-h="177">newtonQuot</a> <var data-h="70">f</var> <var data-h="59">z</var> <var data-h="178">h</var> - <var data-h="182">a</var>, <b>by</b> simp only [↓<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Meta/Tactic/Simp/BuiltinSimprocs/Core.lean#L15" data-h="287">reduceIte</a>],
+</span>    refine ⟨<b>fun</b> <var data-h="178">h</var> =&gt; <b>if</b> <var data-h="178">h</var> = 0 <b>then</b> 0 <b>else</b> <a href="#decl-newtonquot" data-h="177">newtonQuot</a> <var data-h="70">f</var> <var data-h="59">z</var> <var data-h="178">h</var> - <var data-h="182">a</var>, <b>by</b> simp only [↓<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Meta/Tactic/Simp/BuiltinSimprocs/Core.lean#L15" data-h="287">reduceIte</a>],
       <b>fun</b> <var data-h="178">h</var> =&gt; ?_, ?_⟩
 <span class="gs">    -- case mp.refine_1
     -- h : C
@@ -1497,7 +1367,7 @@ function <span class="math">\varphi</span> with <span class="math">\varphi(0) = 
         --   case pos
         --   ⊢ 0 = 0
         -- ✓ goal closed (`rw` finishes by trying `rfl`)
-</span>      · simp only [<var data-h="215">h0</var>, ↓<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Meta/Tactic/Simp/BuiltinSimprocs/Core.lean#L15" data-h="287">reduceIte</a>]
+</span>      · simp only [<var data-h="215">h0</var>, ↓<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Meta/Tactic/Simp/BuiltinSimprocs/Core.lean#L15" data-h="287">reduceIte</a>]
 <span class="gs">        -- case neg
         -- ⊢ f (z + h) - f z = a * h + h * (newtonQuot f z h - a)
 </span>        rw [<a href="#decl-newtonquot-mul" data-h="180">newtonQuot_mul</a> <var data-h="215">h0</var> (f := <var data-h="70">f</var>)]
@@ -1522,7 +1392,7 @@ function <span class="math">\varphi</span> with <span class="math">\varphi(0) = 
       --     ∀ z_1 ∈ Set.univ,
       --       cabs (z_1 - 0) &lt; δ →
       --         cabs ((fun h =&gt; if h = 0 then 0 else newtonQuot f z h - a) z_1 - 0) &lt; ε
-</span>      refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><var data-h="74">δ</var>, <var data-h="75">hδ</var>, <b>fun</b> <var data-h="178">h</var> _ <var data-h="213">hh</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
+</span>      refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><var data-h="74">δ</var>, <var data-h="75">hδ</var>, <b>fun</b> <var data-h="178">h</var> _ <var data-h="213">hh</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
 <span class="gs">      -- case mp.refine_2
       -- h : C
       -- x✝ : h ∈ Set.univ
@@ -1536,12 +1406,12 @@ function <span class="math">\varphi</span> with <span class="math">\varphi(0) = 
       -- case neg
       -- h0 : ¬h = 0
       -- ⊢ cabs ((fun h =&gt; if h = 0 then 0 else newtonQuot f z h - a) h - 0) &lt; ε
-</span>      · simp only [<var data-h="214">h0</var>, ↓<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Meta/Tactic/Simp/BuiltinSimprocs/Core.lean#L15" data-h="287">reduceIte</a>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Defs.lean#L65" data-h="60">sub_self</a>, <a href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25">cabs_zero</a>]
+</span>      · simp only [<var data-h="214">h0</var>, ↓<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Meta/Tactic/Simp/BuiltinSimprocs/Core.lean#L15" data-h="287">reduceIte</a>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Defs.lean#L65" data-h="60">sub_self</a>, <a href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25">cabs_zero</a>]
 <span class="gs">        -- case pos
         -- ⊢ 0 &lt; ε
 </span>        exact <var data-h="56">hε</var>
 <span class="gs">        -- ✓ goal closed
-</span>      · simp only [<var data-h="215">h0</var>, ↓<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Meta/Tactic/Simp/BuiltinSimprocs/Core.lean#L15" data-h="287">reduceIte</a>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Basic.lean#L352" data-h="198">sub_zero</a>]
+</span>      · simp only [<var data-h="215">h0</var>, ↓<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Meta/Tactic/Simp/BuiltinSimprocs/Core.lean#L15" data-h="287">reduceIte</a>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Basic.lean#L352" data-h="198">sub_zero</a>]
 <span class="gs">        -- case neg
         -- ⊢ cabs (newtonQuot f z h - a) &lt; ε
 </span>        exact <var data-h="288">hfδ</var> <var data-h="178">h</var> <var data-h="215">h0</var> <var data-h="213">hh</var>
@@ -1587,10 +1457,10 @@ function <span class="math">\varphi</span> with <span class="math">\varphi(0) = 
           --   ⊢ a + φ h = a * 1 + φ h * (h * inv h)
           -- after rewriting with `mul_inv hh`:
           --   ⊢ a + φ h = a * 1 + φ h * 1
-</span>      _ = _ := <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="296">rfl</a>
+</span>      _ = _ := <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L343" data-h="296">rfl</a>
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Unfolds:</b> <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="48"><code>mul_inv</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25"><code>cabs_zero</code></a>, <a class="r" href="#decl-haslimit-const" data-h="49"><code>const</code></a>, <a class="r" href="#decl-haslimit-mono" data-h="69"><code>mono</code></a>, <a class="r" href="#decl-haslimit-congr" data-h="79"><code>congr</code></a>, <a class="r" href="#decl-haslimit-add" data-h="91"><code>add</code></a>, <a class="r" href="#decl-newtonquot-mul" data-h="180"><code>newtonQuot_mul</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-haslimit" data-h="54"><code>HasLimit</code> <small class="sec">§4</small></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Unfolds:</b> <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="48"><code>mul_inv</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25"><code>cabs_zero</code> <small class="sec">§4</small></a>, <a class="r" href="#decl-haslimit-const" data-h="49"><code>const</code></a>, <a class="r" href="#decl-haslimit-mono" data-h="69"><code>mono</code></a>, <a class="r" href="#decl-haslimit-congr" data-h="79"><code>congr</code></a>, <a class="r" href="#decl-haslimit-add" data-h="91"><code>add</code></a>, <a class="r" href="#decl-newtonquot-mul" data-h="180"><code>newtonQuot_mul</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-comp" data-h="66"><code>comp</code></a></div>
 <a id="decl-hasderiv-comp"></a>
 <p><strong>Chain rule.</strong> If <span class="math">f'(z)</span> exists and <span class="math">g'(w)</span> exists at <span class="math">w = f(z)</span>, then
 <span class="math">(g \circ f)'(z) = g'(f(z))\,f'(z)</span>.</p>
@@ -1696,8 +1566,7 @@ tends to <span class="math">g'(w)f'(z)</span>.</p>
 </span>  ring
 <span class="gs">  -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Unfolds:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-continuousat" data-h="131"><code>ContinuousAt'</code></a>, <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a> · <b>Uses:</b> <a class="r" href="#decl-haslimit-const" data-h="49"><code>const</code></a>, <a class="r" href="#decl-haslimit-congr" data-h="79"><code>congr</code></a>, <a class="r" href="#decl-haslimit-add" data-h="91"><code>add</code></a>, <a class="r" href="#decl-haslimit-mul" data-h="105"><code>mul</code></a>, <a class="r" href="#decl-haslimit-comp-continuousat" data-h="148"><code>comp_continuousAt</code></a>, <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a>, <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a></div>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
+<div class="deps"><b>About:</b> <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Unfolds:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-continuousat" data-h="131"><code>ContinuousAt'</code> <small class="sec">§4</small></a>, <a class="r" href="#decl-newtonquot" data-h="177"><code>newtonQuot</code></a> · <b>Uses:</b> <a class="r" href="#decl-haslimit-const" data-h="49"><code>const</code></a>, <a class="r" href="#decl-haslimit-congr" data-h="79"><code>congr</code></a>, <a class="r" href="#decl-haslimit-add" data-h="91"><code>add</code></a>, <a class="r" href="#decl-haslimit-mul" data-h="105"><code>mul</code></a>, <a class="r" href="#decl-haslimit-comp-continuousat" data-h="148"><code>comp_continuousAt</code></a>, <a class="r" href="#decl-hasderiv-tendsto" data-h="61"><code>tendsto</code></a>, <a class="r" href="#decl-hasderiv-iff-exists-phi" data-h="65"><code>hasDeriv_iff_exists_phi</code></a></div>
 <p><a id="holomorphic-functions-pp-30-31"></a></p>
 <h2>Holomorphic functions (pp. 30–31)</h2>
 
@@ -1706,7 +1575,7 @@ tends to <span class="math">g'(w)f'(z)</span>.</p>
 takes <span class="math">U</span> open; we state that separately where it is needed.)</p>
 
 <pre class="lean"><b>def</b> <a href="#decl-holomorphic" data-h="183">Holomorphic</a> (<var data-h="70">f</var> : <var data-h="0">C</var> → <var data-h="0">C</var>) (<var data-h="314">U</var> : <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Defs.lean#L47" data-h="51">Set</a> <var data-h="0">C</var>) : Prop := ∀ <var data-h="59">z</var> ∈ <var data-h="314">U</var>, ∃ <var data-h="182">a</var>, <a href="#decl-hasderiv" data-h="179">HasDeriv</a> <var data-h="70">f</var> <var data-h="59">z</var> <var data-h="182">a</var></pre>
-<div class="deps"><b>Built from:</b> <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a><br><b>Used to build:</b> <a class="r" href="#decl-isholomorphiciso" data-h="315"><code>IsHolomorphicIso</code></a> · <b>Results about it:</b> <a class="r" href="S06_CauchyRiemann.html#decl-holomorphic-of-cauchy-riemann" data-h="316"><code>holomorphic_of_cauchy_riemann</code></a></div>
+<div class="deps"><b>Built from:</b> <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a><br><b>Used to build:</b> <a class="r" href="#decl-isholomorphiciso" data-h="315"><code>IsHolomorphicIso</code></a> · <b>Results about it:</b> <a class="r" href="S06_CauchyRiemann.html#decl-holomorphic-of-cauchy-riemann" data-h="316"><code>holomorphic_of_cauchy_riemann</code> <small class="sec">§6</small></a></div>
 <a id="decl-isholomorphiciso"></a>
 <p>A <strong>holomorphic isomorphism</strong> <span class="math">f : U \to V</span> between open sets: <span class="math">f</span> is holomorphic and
 has a holomorphic inverse <span class="math">g : V \to U</span>, that is, <span class="math">g \circ f = \mathrm{id}_U</span> and
@@ -1716,7 +1585,7 @@ has a holomorphic inverse <span class="math">g : V \to U</span>, that is, <span 
   <a href="S04_LimitsAndCompactSets.html#decl-isopenset" data-h="318">IsOpenSet</a> <var data-h="314">U</var> ∧ <a href="S04_LimitsAndCompactSets.html#decl-isopenset" data-h="318">IsOpenSet</a> <var data-h="317">V</var> ∧ <a href="#decl-holomorphic" data-h="183">Holomorphic</a> <var data-h="70">f</var> <var data-h="314">U</var> ∧ <a href="#decl-holomorphic" data-h="183">Holomorphic</a> <var data-h="80">g</var> <var data-h="317">V</var> ∧
     (∀ <var data-h="59">z</var> ∈ <var data-h="314">U</var>, <var data-h="70">f</var> <var data-h="59">z</var> ∈ <var data-h="317">V</var>) ∧ (∀ <var data-h="11">w</var> ∈ <var data-h="317">V</var>, <var data-h="80">g</var> <var data-h="11">w</var> ∈ <var data-h="314">U</var>) ∧
     (∀ <var data-h="59">z</var> ∈ <var data-h="314">U</var>, <var data-h="80">g</var> (<var data-h="70">f</var> <var data-h="59">z</var>) = <var data-h="59">z</var>) ∧ (∀ <var data-h="11">w</var> ∈ <var data-h="317">V</var>, <var data-h="70">f</var> (<var data-h="80">g</var> <var data-h="11">w</var>) = <var data-h="11">w</var>)</pre>
-<div class="deps"><b>Built from:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-isopenset" data-h="318"><code>IsOpenSet</code></a>, <a class="r" href="#decl-holomorphic" data-h="183"><code>Holomorphic</code></a><br><b>Used to build:</b> <a class="r" href="#decl-isholomorphicaut" data-h="319"><code>IsHolomorphicAut</code></a></div>
+<div class="deps"><b>Built from:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-isopenset" data-h="318"><code>IsOpenSet</code> <small class="sec">§4</small></a>, <a class="r" href="#decl-holomorphic" data-h="183"><code>Holomorphic</code></a><br><b>Used to build:</b> <a class="r" href="#decl-isholomorphicaut" data-h="319"><code>IsHolomorphicAut</code></a></div>
 <a id="decl-isholomorphicaut"></a>
 <p>A <strong>holomorphic automorphism</strong> of <span class="math">U</span> is a holomorphic isomorphism of <span class="math">U</span> with
 itself.</p>
@@ -1737,7 +1606,7 @@ plane with <span class="math">0</span> removed, and is its own inverse.</p>
 <span class="gs">  -- α : C
   -- hα : α ∈ {z | z ≠ 0}
   -- ⊢ ∃ r &gt; 0, disc α r ⊆ {z | z ≠ 0}
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="52">α</var>, ?_, <b>fun</b> <var data-h="59">z</var> <var data-h="322">hz</var> <var data-h="323">h0</var> =&gt; ?_<a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a><a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="52">α</var>, ?_, <b>fun</b> <var data-h="59">z</var> <var data-h="322">hz</var> <var data-h="323">h0</var> =&gt; ?_<a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
 <span class="gs">  -- case refine_1
   -- ⊢ cabs α &gt; 0
   --
@@ -1756,7 +1625,7 @@ plane with <span class="math">0</span> removed, and is its own inverse.</p>
     -- ⊢ cabs α &gt; 0
 </span>    · exact <var data-h="324">h</var>
 <span class="gs">      -- ✓ goal closed
-</span>    · exact <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L330" data-h="135">absurd</a> (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29">eq_zero_of_cabs_eq_zero</a> <var data-h="325">h</var>.symm) <var data-h="321">hα</var>
+</span>    · exact <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L330" data-h="135">absurd</a> (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29">eq_zero_of_cabs_eq_zero</a> <var data-h="325">h</var>.symm) <var data-h="321">hα</var>
 <span class="gs">      -- ✓ goal closed
 </span>  · rw [<a href="S04_LimitsAndCompactSets.html#decl-closeddisc" data-h="170">mem_disc</a>, <var data-h="323">h0</var>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/DivInvMonoid.lean#L254" data-h="242">zero_sub</a>, <a href="S01_Definition.html#decl-cabs-neg" data-h="243">cabs_neg</a>] <b>at</b> <var data-h="322">hz</var>
 <span class="gs">    -- after rewriting with `mem_disc`:
@@ -1778,7 +1647,7 @@ plane with <span class="math">0</span> removed, and is its own inverse.</p>
 </span>    exact <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/PartialOrder.lean#L86" data-h="245">lt_irrefl</a> _ <var data-h="326">hz</var>
 <span class="gs">    -- ✓ goal closed
 </span></pre>
-<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-isopenset" data-h="318"><code>IsOpenSet</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-cabs" data-h="107"><code>cabs_nonneg</code></a>, <a class="r" href="S01_Definition.html#decl-cabs-neg" data-h="243"><code>cabs_neg</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29"><code>eq_zero_of_cabs_eq_zero</code></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-closeddisc" data-h="170"><code>mem_disc</code></a><br><b>Used by:</b> <a class="r" href="#decl-inv-inv" data-h="46"><code>isHolomorphicAut_inv</code></a></div>
+<div class="deps"><b>About:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-isopenset" data-h="318"><code>IsOpenSet</code> <small class="sec">§4</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-cabs" data-h="107"><code>cabs_nonneg</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-cabs-neg" data-h="243"><code>cabs_neg</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29"><code>eq_zero_of_cabs_eq_zero</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-closeddisc" data-h="170"><code>mem_disc</code> <small class="sec">§4</small></a><br><b>Used by:</b> <a class="r" href="#decl-inv-inv" data-h="46"><code>isHolomorphicAut_inv</code></a></div>
 <a id="decl-inv-inv"></a>
 <p><span class="math">1/(1/z) = z</span>.</p>
 
@@ -1789,7 +1658,7 @@ plane with <span class="math">0</span> removed, and is its own inverse.</p>
 <span class="gs">  -- C : Type u_1
   -- ⊢ IsHolomorphicAut inv inv {z | z ≠ 0}
 </span>  <b>have</b> <var data-h="328">hol</var> : <a href="#decl-holomorphic" data-h="183">Holomorphic</a> <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> {<var data-h="59">z</var> : <var data-h="0">C</var> | <var data-h="59">z</var> ≠ 0} := <b>fun</b> <var data-h="59">z</var> <var data-h="329">hz</var> =&gt;
-    <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a>_, (<a href="#decl-hasderiv-id" data-h="64">hasDeriv_id</a> <var data-h="59">z</var>).recip <var data-h="329">hz</var><a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
+    <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟨</a>_, (<a href="#decl-hasderiv-id" data-h="64">hasDeriv_id</a> <var data-h="59">z</var>).recip <var data-h="329">hz</var><a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L339" data-h="57">⟩</a>
 <span class="gs">  -- hol : Holomorphic inv {z | z ≠ 0}
   -- ⊢ IsHolomorphicAut inv inv {z | z ≠ 0}
 </span>  exact ⟨<a href="#decl-isopenset-ne-zero" data-h="320">isOpenSet_ne_zero</a>, <a href="#decl-isopenset-ne-zero" data-h="320">isOpenSet_ne_zero</a>, <var data-h="328">hol</var>, <var data-h="328">hol</var>, <b>fun</b> _ <var data-h="330">hz</var> =&gt; <a href="#decl-mul-ne-zero" data-h="38">inv_ne_zero</a> <var data-h="330">hz</var>,
@@ -1797,9 +1666,8 @@ plane with <span class="math">0</span> removed, and is its own inverse.</p>
 <span class="gs">  -- ✓ goal closed
 </span>
 <b>end</b> LangComplex</pre>
-<div class="deps"><code>inv_inv'</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-inv-mul" data-h="16"><code>inv_mul</code></a>, <a class="r" href="S01_Definition.html#decl-eq-inv" data-h="249"><code>eq_inv</code></a><br><b>Used by:</b> <a class="r" href="#decl-inv-inv" data-h="46"><code>isHolomorphicAut_inv</code></a></div>
-<div class="deps"><code>isHolomorphicAut_inv</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code></a>, <a class="r" href="#decl-isholomorphicaut" data-h="319"><code>IsHolomorphicAut</code></a> · <b>Uses:</b> <a class="r" href="#decl-mul-ne-zero" data-h="38"><code>inv_ne_zero</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-id" data-h="64"><code>hasDeriv_id</code></a>, <a class="r" href="#decl-isopenset-ne-zero" data-h="320"><code>isOpenSet_ne_zero</code></a>, <a class="r" href="#decl-inv-inv" data-h="327"><code>inv_inv'</code></a></div>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
+<div class="deps"><code>inv_inv'</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code> <small class="sec">§1</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-inv-mul" data-h="16"><code>inv_mul</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-eq-inv" data-h="249"><code>eq_inv</code> <small class="sec">§1</small></a><br><b>Used by:</b> <a class="r" href="#decl-inv-inv" data-h="46"><code>isHolomorphicAut_inv</code></a></div>
+<div class="deps"><code>isHolomorphicAut_inv</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-isholomorphicaut" data-h="319"><code>IsHolomorphicAut</code></a> · <b>Uses:</b> <a class="r" href="#decl-mul-ne-zero" data-h="38"><code>inv_ne_zero</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-id" data-h="64"><code>hasDeriv_id</code></a>, <a class="r" href="#decl-isopenset-ne-zero" data-h="320"><code>isOpenSet_ne_zero</code></a>, <a class="r" href="#decl-inv-inv" data-h="327"><code>inv_inv'</code></a></div>
 <p><a id="mathlib-s-view"></a></p>
 <h2>Mathlib's view</h2>
 <p>Mathlib's <code>HasDerivAt f a z</code> is defined differently: through the <em>Fréchet derivative</em>, a
@@ -1829,14 +1697,14 @@ set <span class="math">U</span>&quot; is <code>DifferentiableOn ℂ f U</code>.<
   --   ⊢ HasDeriv f z a ↔
   --       ∀ ε &gt; 0,
   --         ∃ δ &gt; 0, ∀ ⦃x : ℂ⦄, x ∈ {0}ᶜ → dist x 0 &lt; δ → dist (x⁻¹ • (f (z + x) - f z)) a &lt; ε
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/PropLemmas.lean#L291" data-h="340">forall₂_congr</a> <b>fun</b> <var data-h="55">ε</var> _ =&gt; <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/PropLemmas.lean#L286" data-h="341">exists_congr</a> <b>fun</b> <var data-h="74">δ</var> =&gt; <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/SimpLemmas.lean#L306" data-h="342">and_congr_right</a> <b>fun</b> _ =&gt; ?_
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/PropLemmas.lean#L291" data-h="340">forall₂_congr</a> <b>fun</b> <var data-h="55">ε</var> _ =&gt; <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/PropLemmas.lean#L286" data-h="341">exists_congr</a> <b>fun</b> <var data-h="74">δ</var> =&gt; <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/SimpLemmas.lean#L306" data-h="342">and_congr_right</a> <b>fun</b> _ =&gt; ?_
 <span class="gs">  -- ε : ℝ
   -- x✝¹ : ε &gt; 0
   -- δ : ℝ
   -- x✝ : δ &gt; 0
   -- ⊢ (∀ z_1 ∈ {h | h ≠ 0}, cabs (z_1 - 0) &lt; δ → cabs (newtonQuot f z z_1 - a) &lt; ε) ↔
   --     ∀ ⦃x : ℂ⦄, x ∈ {0}ᶜ → dist x 0 &lt; δ → dist (x⁻¹ • (f (z + x) - f z)) a &lt; ε
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/PropLemmas.lean#L283" data-h="343">forall_congr'</a> <b>fun</b> <var data-h="344">h</var> =&gt; ?_
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/PropLemmas.lean#L283" data-h="343">forall_congr'</a> <b>fun</b> <var data-h="344">h</var> =&gt; ?_
 <span class="gs">  -- h : ℂ
   -- ⊢ h ∈ {h | h ≠ 0} → cabs (h - 0) &lt; δ → cabs (newtonQuot f z h - a) &lt; ε ↔
   --     h ∈ {0}ᶜ → dist h 0 &lt; δ → dist (h⁻¹ • (f (z + h) - f z)) a &lt; ε
@@ -1844,7 +1712,7 @@ set <span class="math">U</span>&quot; is <code>DifferentiableOn ℂ f U</code>.<
     <a href="S01_Definition.html#decl-coe-eq" data-h="348">cabs_eq</a>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Basic.lean#L872" data-h="349">dist_eq_norm</a>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Action/Defs.lean#L72" data-h="350">smul_eq_mul</a>]
 <span class="gs">  -- ⊢ h ≠ 0 → ‖h - 0‖ &lt; δ → ‖(f (z + h) - f z) * inv h - a‖ &lt; ε ↔
   --     ¬h = 0 → ‖h - 0‖ &lt; δ → ‖h⁻¹ * (f (z + h) - f z) - a‖ &lt; ε
-</span>  refine <a class="x" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L1769" data-h="351">imp_congr_right</a> <b>fun</b> <var data-h="204">hh</var> =&gt; ?_
+</span>  refine <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L1769" data-h="351">imp_congr_right</a> <b>fun</b> <var data-h="204">hh</var> =&gt; ?_
 <span class="gs">  -- hh : h ≠ 0
   -- ⊢ ‖h - 0‖ &lt; δ → ‖(f (z + h) - f z) * inv h - a‖ &lt; ε ↔
   --     ‖h - 0‖ &lt; δ → ‖h⁻¹ * (f (z + h) - f z) - a‖ &lt; ε
@@ -1857,8 +1725,8 @@ set <span class="math">U</span>&quot; is <code>DifferentiableOn ℂ f U</code>.<
   --       ‖h - 0‖ &lt; δ → ‖h⁻¹ * (f (z + h) - f z) - a‖ &lt; ε
   -- ✓ goal closed (`rw` finishes by trying `rfl`)
 </span></pre>
-<div class="deps"><code>inv_eq_inv</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code></a>, <a class="r" href="S01_Definition.html#decl-mathlibmodel"><code>mathlibModel</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-eq-inv" data-h="249"><code>eq_inv</code></a><br><b>Used by:</b> <a class="r" href="#decl-inv-eq-inv" data-h="188"><code>hasDeriv_iff</code></a></div>
-<div class="deps"><code>hasDeriv_iff</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-mathlibmodel"><code>mathlibModel</code></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-coe-eq" data-h="348"><code>cabs_eq</code></a>, <a class="r" href="#decl-inv-eq-inv" data-h="332"><code>inv_eq_inv</code></a></div>
+<div class="deps"><code>inv_eq_inv</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-mathlibmodel"><code>mathlibModel</code> <small class="sec">§1</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-eq-inv" data-h="249"><code>eq_inv</code> <small class="sec">§1</small></a><br><b>Used by:</b> <a class="r" href="#decl-inv-eq-inv" data-h="188"><code>hasDeriv_iff</code></a></div>
+<div class="deps"><code>hasDeriv_iff</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-mathlibmodel"><code>mathlibModel</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-hasderiv" data-h="179"><code>HasDeriv</code></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-coe-eq" data-h="348"><code>cabs_eq</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-inv-eq-inv" data-h="332"><code>inv_eq_inv</code></a></div>
 <p>So Lang's chain rule, proved from his axioms, gives Mathlib's.</p>
 
 <pre class="lean"><b>example</b> {<var data-h="335">f</var> <var data-h="352">g</var> : ℂ → ℂ} {<var data-h="333">z</var> <var data-h="336">a</var> <var data-h="353">b</var> : ℂ} (<var data-h="354">hf</var> : <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Basic.lean#L130" data-h="337">HasDerivAt</a> <var data-h="335">f</var> <var data-h="336">a</var> <var data-h="333">z</var>) (<var data-h="355">hg</var> : <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Basic.lean#L130" data-h="337">HasDerivAt</a> <var data-h="352">g</var> <var data-h="353">b</var> (<var data-h="335">f</var> <var data-h="333">z</var>)) :
@@ -1880,7 +1748,132 @@ set <span class="math">U</span>&quot; is <code>DifferentiableOn ℂ f U</code>.<
 <b>end</b> Nancago.Lang.ComplexAnalysis.Ch01
 
 <b>end</b></pre>
-<p class="top-link"><a href="#contents">↑ contents</a></p>
+<p><a id="appendix-the-absolute-value-of-and-zero-divisors"></a></p>
+<h2>Appendix: the absolute value of <span class="math">1/w</span>, and zero divisors</h2>
+<p>Facts that Lang uses in this section without comment; each follows from §1. Lean needs
+them before their first use, so they come first in the source file; on this page they
+are moved to the end.</p>
+
+<a id="decl-cabs-one"></a>
+<pre class="lean"><b>theorem</b> <a href="#decl-cabs-one" data-h="4">cabs_one</a> : <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> (1 : <var data-h="0">C</var>) = 1 := <b>by</b>
+<span class="gs">  -- C : Type u_1
+  -- ⊢ cabs 1 = 1
+</span>  <b>have</b> <var data-h="6">h</var> := <a href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="7">cabs_ofReal</a> (C := <var data-h="0">C</var>) 1
+<span class="gs">  -- h : cabs ↑1 = |1|
+  -- ⊢ cabs 1 = 1
+</span>  rwa [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Algebra/Defs.lean#L126" data-h="8">algebraMap.coe_one</a>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Ring/Abs.lean#L47" data-h="9">abs_one</a>] <b>at</b> <var data-h="6">h</var>
+<span class="gs">  -- ✓ goal closed
+</span></pre>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-cabs" data-h="5"><code>cabs</code> <small class="sec">§1</small></a> · <b>Uses:</b> <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="7"><code>cabs_ofReal</code> <small class="sec">§4</small></a><br><b>Used by:</b> <a class="r" href="#decl-cabs-inv" data-h="10"><code>cabs_inv</code></a></div>
+<a id="decl-cabs-inv"></a>
+<p><span class="math">\lvert 1/w\rvert = 1/\lvert w\rvert</span>, because
+<span class="math">\lvert 1/w\rvert\,\lvert w\rvert = \lvert (1/w) w\rvert = 1</span>.</p>
+
+<pre class="lean"><b>theorem</b> <a href="#decl-cabs-inv" data-h="10">cabs_inv</a> {<var data-h="11">w</var> : <var data-h="0">C</var>} (<var data-h="12">hw</var> : <var data-h="11">w</var> ≠ 0) : <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> (<a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var>) = (<a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="11">w</var>)⁻¹ := <b>by</b>
+<span class="gs">  -- C : Type u_1
+  -- w : C
+  -- hw : w ≠ 0
+  -- ⊢ cabs (inv w) = (cabs w)⁻¹
+</span>  <b>have</b> <var data-h="14">h</var> : <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> (<a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var>) * <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="11">w</var> = 1 := <b>by</b> rw [← <a href="S01_Definition.html#decl-cabs-mul" data-h="15">cabs_mul</a>, <a href="S01_Definition.html#decl-inv-mul" data-h="16">inv_mul</a> <var data-h="12">hw</var>, <a href="#decl-cabs-one" data-h="4">cabs_one</a>]
+<span class="gs">  -- h : cabs (inv w) * cabs w = 1
+  -- ⊢ cabs (inv w) = (cabs w)⁻¹
+</span>  exact <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/DivInvMonoid.lean#L339" data-h="17">eq_inv_of_mul_eq_one_left</a> <var data-h="14">h</var>
+<span class="gs">  -- ✓ goal closed
+</span></pre>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-cabs" data-h="5"><code>cabs</code> <small class="sec">§1</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-inv-mul" data-h="16"><code>inv_mul</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-cabs-mul" data-h="15"><code>cabs_mul</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-cabs-one" data-h="4"><code>cabs_one</code></a><br><b>Used by:</b> <a class="r" href="#decl-continuousat-inv" data-h="18"><code>continuousAt_inv</code></a>, <a class="r" href="S06_CauchyRiemann.html#decl-hasderiv-of-hasrealdiff" data-h="19"><code>hasDeriv_of_hasRealDiff</code> <small class="sec">§6</small></a></div>
+<a id="decl-mul-ne-zero"></a>
+<p><span class="math">\mathbb C</span> has no zero divisors: if <span class="math">v, w \neq 0</span> then
+<span class="math">\lvert vw\rvert = \lvert v\rvert\lvert w\rvert \neq 0</span>.</p>
+
+<pre class="lean"><b>theorem</b> <a href="#decl-mul-ne-zero" data-h="20">mul_ne_zero'</a> {<var data-h="21">v</var> <var data-h="11">w</var> : <var data-h="0">C</var>} (<var data-h="22">hv</var> : <var data-h="21">v</var> ≠ 0) (<var data-h="12">hw</var> : <var data-h="11">w</var> ≠ 0) : <var data-h="21">v</var> * <var data-h="11">w</var> ≠ 0 := <b>by</b>
+<span class="gs">  -- C : Type u_1
+  -- v w : C
+  -- hv : v ≠ 0
+  -- hw : w ≠ 0
+  -- ⊢ v * w ≠ 0
+</span>  intro <var data-h="23">h</var>
+<span class="gs">  -- h : v * w = 0
+  -- ⊢ False
+</span>  <b>have</b> <var data-h="24">h'</var> : <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="21">v</var> * <a href="S01_Definition.html#decl-cabs" data-h="5">cabs</a> <var data-h="11">w</var> = 0 := <b>by</b> rw [← <a href="S01_Definition.html#decl-cabs-mul" data-h="15">cabs_mul</a>, <var data-h="23">h</var>, <a href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25">cabs_zero</a>]
+<span class="gs">  -- h' : cabs v * cabs w = 0
+  -- ⊢ False
+</span>  rcases <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Defs.lean#L293" data-h="26">mul_eq_zero</a>.mp <var data-h="24">h'</var> <b>with</b> <var data-h="27">h0</var> | <var data-h="28">h0</var>
+<span class="gs">  -- case inl
+  -- h0 : cabs v = 0
+  -- ⊢ False
+  --
+  -- case inr
+  -- h0 : cabs w = 0
+  -- ⊢ False
+</span>  · exact <var data-h="22">hv</var> (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29">eq_zero_of_cabs_eq_zero</a> <var data-h="27">h0</var>)
+<span class="gs">    -- ✓ goal closed
+</span>  · exact <var data-h="12">hw</var> (<a href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29">eq_zero_of_cabs_eq_zero</a> <var data-h="28">h0</var>)
+<span class="gs">    -- ✓ goal closed
+</span>
+<b>theorem</b> <a href="#decl-mul-ne-zero" data-h="30">pow_ne_zero'</a> {<var data-h="11">w</var> : <var data-h="0">C</var>} (<var data-h="31">n</var> : ℕ) (<var data-h="12">hw</var> : <var data-h="11">w</var> ≠ 0) : <var data-h="11">w</var> ^ <var data-h="31">n</var> ≠ 0 := <b>by</b>
+<span class="gs">  -- C : Type u_1
+  -- w : C
+  -- n : ℕ
+  -- hw : w ≠ 0
+  -- ⊢ w ^ n ≠ 0
+</span>  induction <var data-h="31">n</var> <b>with</b>
+  | <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1364" data-h="32">zero</a> =&gt;
+    rw [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L407" data-h="33">pow_zero</a>]
+<span class="gs">    -- case zero
+    -- ⊢ 1 ≠ 0
+</span>    exact <a href="S01_Definition.html#decl-zero-ne-one" data-h="34">zero_ne_one'</a>.symm
+<span class="gs">    -- ✓ goal closed
+</span>  | <a class="c" href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1371" data-h="35">succ</a> <var data-h="31">n</var> <var data-h="36">ih</var> =&gt;
+    rw [<a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L411" data-h="37">pow_succ</a>]
+<span class="gs">    -- case succ
+    -- ⊢ w ^ n * w ≠ 0
+</span>    exact <a href="#decl-mul-ne-zero" data-h="20">mul_ne_zero'</a> <var data-h="36">ih</var> <var data-h="12">hw</var>
+<span class="gs">  -- ✓ goal closed
+</span>
+<b>theorem</b> <a href="#decl-mul-ne-zero" data-h="38">inv_ne_zero</a> {<var data-h="11">w</var> : <var data-h="0">C</var>} (<var data-h="12">hw</var> : <var data-h="11">w</var> ≠ 0) : <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var> ≠ 0 := <b>by</b>
+<span class="gs">  -- C : Type u_1
+  -- w : C
+  -- hw : w ≠ 0
+  -- ⊢ inv w ≠ 0
+</span>  intro <var data-h="39">h</var>
+<span class="gs">  -- h : inv w = 0
+  -- ⊢ False
+</span>  <b>have</b> <var data-h="40"></var>:= <a href="S01_Definition.html#decl-inv-mul" data-h="16">inv_mul</a> <var data-h="12">hw</var>
+<span class="gs">  -- this : inv w * w = 1
+  -- ⊢ False
+</span>  rw [<var data-h="39">h</var>, <a class="x" href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Defs.lean#L40" data-h="41">zero_mul</a>] <b>at</b> <var data-h="40">this</var>
+<span class="gs">  -- after rewriting with `h`:
+  --   this : 0 * w = 1
+  --   ⊢ False
+  -- after rewriting with `zero_mul`:
+  --   this : 0 = 1
+  --   ⊢ False
+</span>  exact <a href="S01_Definition.html#decl-zero-ne-one" data-h="34">zero_ne_one'</a> <var data-h="42">this</var>
+<span class="gs">  -- ✓ goal closed
+</span></pre>
+<div class="deps"><code>mul_ne_zero'</code> <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-cabs-mul" data-h="15"><code>cabs_mul</code> <small class="sec">§1</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-cabs-ofreal" data-h="25"><code>cabs_zero</code> <small class="sec">§4</small></a>, <a class="r" href="S04_LimitsAndCompactSets.html#decl-eq-zero-of-cabs-eq-zero" data-h="29"><code>eq_zero_of_cabs_eq_zero</code> <small class="sec">§4</small></a><br><b>Used by:</b> <a class="r" href="#decl-mul-ne-zero" data-h="30"><code>pow_ne_zero'</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a></div>
+<div class="deps"><code>pow_ne_zero'</code> <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-zero-ne-one" data-h="34"><code>zero_ne_one'</code> <small class="sec">§1</small></a>, <a class="r" href="#decl-mul-ne-zero" data-h="20"><code>mul_ne_zero'</code></a><br><b>Used by:</b> <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a>, <a class="r" href="#decl-hasderiv-div" data-h="44"><code>div</code></a>, <a class="r" href="#decl-hasderiv-inv-pow" data-h="45"><code>hasDeriv_inv_pow</code></a></div>
+<div class="deps"><code>inv_ne_zero</code> <b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code> <small class="sec">§1</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-zero-ne-one" data-h="34"><code>zero_ne_one'</code> <small class="sec">§1</small></a>, <a class="r" href="S01_Definition.html#decl-inv-mul" data-h="16"><code>inv_mul</code> <small class="sec">§1</small></a><br><b>Used by:</b> <a class="r" href="#decl-inv-inv" data-h="46"><code>isHolomorphicAut_inv</code></a></div>
+<a id="decl-inv-sub-inv"></a>
+<p><span class="math">1/v - 1/w = (w - v)/(vw)</span>.</p>
+
+<pre class="lean"><b>theorem</b> <a href="#decl-inv-sub-inv" data-h="47">inv_sub_inv</a> {<var data-h="21">v</var> <var data-h="11">w</var> : <var data-h="0">C</var>} (<var data-h="22">hv</var> : <var data-h="21">v</var> ≠ 0) (<var data-h="12">hw</var> : <var data-h="11">w</var> ≠ 0) :
+    <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="21">v</var> - <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var> = (<var data-h="11">w</var> - <var data-h="21">v</var>) * (<a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="21">v</var> * <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var>) := <b>by</b>
+<span class="gs">  -- C : Type u_1
+  -- v w : C
+  -- hv : v ≠ 0
+  -- hw : w ≠ 0
+  -- ⊢ inv v - inv w = (w - v) * (inv v * inv w)
+</span>  <b>calc</b> <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="21">v</var> - <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var> = <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="21">v</var> * (<var data-h="11">w</var> * <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var>) - (<var data-h="21">v</var> * <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="21">v</var>) * <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var> := <b>by</b>
+        rw [<a href="S01_Definition.html#decl-mul-inv" data-h="48">mul_inv</a> <var data-h="12">hw</var>, <a href="S01_Definition.html#decl-mul-inv" data-h="48">mul_inv</a> <var data-h="22">hv</var>]; ring
+<span class="gs">        -- after rewriting with `mul_inv hw`:
+        --   ⊢ inv v - inv w = inv v * 1 - v * inv v * inv w
+        -- after rewriting with `mul_inv hv`:
+        --   ⊢ inv v - inv w = inv v * 1 - 1 * inv w
+</span>    _ = (<var data-h="11">w</var> - <var data-h="21">v</var>) * (<a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="21">v</var> * <a href="S01_Definition.html#decl-inv" data-h="13">inv</a> <var data-h="11">w</var>) := <b>by</b> ring
+<span class="gs">  -- ✓ goal closed
+</span></pre>
+<div class="deps"><b>About:</b> <a class="r" href="S01_Definition.html#decl-inv" data-h="13"><code>inv</code> <small class="sec">§1</small></a> · <b>Uses:</b> <a class="r" href="S01_Definition.html#decl-mul-inv" data-h="48"><code>mul_inv</code> <small class="sec">§1</small></a><br><b>Used by:</b> <a class="r" href="#decl-continuousat-inv" data-h="18"><code>continuousAt_inv</code></a>, <a class="r" href="#decl-hasderiv-recip" data-h="43"><code>recip</code></a></div>
 <hr><p class="source">Source: <a href="../../../../Nancago/Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.lean"><code>Nancago/Lang/ComplexAnalysis/Ch01/S05_ComplexDifferentiability.lean</code></a>, checked by Lean. Under each tactic line, in grey, is the goal state Lean computed there.</p>
 </main>
 </div>

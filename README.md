@@ -41,7 +41,9 @@ code.
 
 **The code is hyperlinked.** Every name in a code block links to where it is defined: in
 this book, or at the exact line of Lean's or Mathlib's source, at the version we build
-against. Hover over a name to see its type. Local variables show their type on hover too.
+against. The colour says which: the book's own names are blue, Mathlib's orange, and Lean's
+core library teal. Hover over a name to see its type. Local variables show their type on
+hover too.
 
 Under each declaration, links show how it fits into the book:
 
@@ -54,7 +56,7 @@ Under each declaration, links show how it fits into the book:
 | **Uses from Mathlib** | Mathlib results a proof cites by name |
 | **Used by**, **Used to build**, **Unfolded by**, **Results about it** | the same, in reverse |
 
-These are read off what Lean checked (`scripts/Deps.lean`, `scripts/GoalStates.lean`), so
+A link to another page is marked with its section (`§4`). These are read off what Lean checked (`scripts/Deps.lean`, `scripts/GoalStates.lean`), so
 the book's call graph is exact: you can follow a big theorem back to the axioms it rests
 on. One caveat: a proof can unfold a definition implicitly, by computation, which leaves
 no record in the proof. We recover most of these from the goal states.
