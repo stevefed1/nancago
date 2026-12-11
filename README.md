@@ -133,6 +133,12 @@ no record in the proof. We recover most of these from the goal states.
     composites; Theorem 4.1 (a power series is analytic on its disc of convergence), with
     the interchange of summation of an absolutely convergent double series that Lang
     assumes; the expansion of $`z^2/(z + 2)`$ at $`1`$.
+  - [§5 Differentiation of Power Series](site/Lang/ComplexAnalysis/Ch02/S05_DifferentiationOfPowerSeries.html):
+    the derived series has the same radius of convergence (Theorem 5.1 (i), from
+    $`n^{1/n} \to 1`$), and a power series is holomorphic on its disc with the derived
+    series as derivative (Theorem 5.1 (ii)); the Taylor coefficients
+    $`a_n = f^{(n)}(z_0)/n!`$; the integrated series, local primitives of analytic
+    functions, and a local logarithm as a primitive of $`1/z`$.
 - [What Lang assumes from calculus and real analysis](site/Lang/ComplexAnalysis/Prerequisites.html):
   the facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
   uses (up to Stirling's formula and Taylor series, in II §2–3), as an interface (Mathlib

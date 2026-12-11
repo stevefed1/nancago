@@ -90,5 +90,6 @@ elab_rules : command
 -- Lang II §3: nothing exempt (the Mathlib's view asides are `example`s).
 -- Lang II §4: the worked example `expansion_sq_div` cites `map_zero`/`map_one`/`map_neg`
 -- for the map ℝ → C (Lang's condition 1), like `inv_cosT` in §1.
+-- Lang II §5: nothing exempt.
 #cited_theorems Nancago.Lang.ComplexAnalysis.Ch02 except
   commRing toPS_pow inv_cosT sinT_eq inv_sinT_div_T expansion_sq_div
