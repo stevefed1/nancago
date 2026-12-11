@@ -91,5 +91,8 @@ elab_rules : command
 -- Lang II §4: the worked example `expansion_sq_div` cites `map_zero`/`map_one`/`map_neg`
 -- for the map ℝ → C (Lang's condition 1), like `inv_cosT` in §1.
 -- Lang II §5: nothing exempt.
+-- Lang II §6: `powSubOne_eq` and `exists_local_iso_pow` cite `map_*` for the ring
+-- homomorphisms `ofPolyHom` and `constHom` of §1, whose laws §1 proves.
 #cited_theorems Nancago.Lang.ComplexAnalysis.Ch02 except
   commRing toPS_pow inv_cosT sinT_eq inv_sinT_div_T expansion_sq_div
+  powSubOne_eq exists_local_iso_pow

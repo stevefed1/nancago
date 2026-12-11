@@ -139,6 +139,12 @@ no record in the proof. We recover most of these from the goal states.
     series as derivative (Theorem 5.1 (ii)); the Taylor coefficients
     $`a_n = f^{(n)}(z_0)/n!`$; the integrated series, local primitives of analytic
     functions, and a local logarithm as a primitive of $`1/z`$.
+  - [§6 The Inverse and Open Mapping Theorems](site/Lang/ComplexAnalysis/Ch02/S06_InverseAndOpenMapping.html):
+    the formal inverse of a series with $`a_1 \neq 0`$ and its convergence (Theorem 6.1,
+    with a direct estimate in place of Lang's closed form), local analytic inverses where
+    $`f'(z_0) \neq 0`$; $`f = a_0 + \psi(z - z_0)^m`$ in a local coordinate (Theorem 6.3,
+    with the $`m`$-th root taken from Theorem 6.1), the open mapping theorem (Theorem 6.2),
+    and injective analytic maps are analytic isomorphisms (Theorem 6.4); Examples 1–4.
 - [What Lang assumes from calculus and real analysis](site/Lang/ComplexAnalysis/Prerequisites.html):
   the facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
   uses (up to Stirling's formula and Taylor series, in II §2–3), as an interface (Mathlib
