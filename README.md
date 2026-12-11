@@ -145,6 +145,10 @@ no record in the proof. We recover most of these from the goal states.
     $`f'(z_0) \neq 0`$; $`f = a_0 + \psi(z - z_0)^m`$ in a local coordinate (Theorem 6.3,
     with the $`m`$-th root taken from Theorem 6.1), the open mapping theorem (Theorem 6.2),
     and injective analytic maps are analytic isomorphisms (Theorem 6.4); Examples 1–4.
+  - [§7 The Local Maximum Modulus Principle](site/Lang/ComplexAnalysis/Ch02/S07_LocalMaximumModulus.html):
+    a maximum of $`\lvert f\rvert`$ or of $`\operatorname{Re} f`$ makes $`f`$ locally
+    constant (Theorem 7.1, Corollary 7.2), and the fundamental theorem of algebra by
+    Lang's compactness argument (Theorem 7.3).
 - [What Lang assumes from calculus and real analysis](site/Lang/ComplexAnalysis/Prerequisites.html):
   the facts about $`\cos`$, $`\sin`$, $`e^x`$, $`\pi`$ and polar coordinates that the book
   uses (up to Stirling's formula and Taylor series, in II §2–3), as an interface (Mathlib

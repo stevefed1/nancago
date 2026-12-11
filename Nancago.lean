@@ -16,3 +16,4 @@ public import Nancago.Lang.ComplexAnalysis.Ch02.S03_FormalAndConvergent
 public import Nancago.Lang.ComplexAnalysis.Ch02.S04_AnalyticFunctions
 public import Nancago.Lang.ComplexAnalysis.Ch02.S05_DifferentiationOfPowerSeries
 public import Nancago.Lang.ComplexAnalysis.Ch02.S06_InverseAndOpenMapping
+public import Nancago.Lang.ComplexAnalysis.Ch02.S07_LocalMaximumModulus

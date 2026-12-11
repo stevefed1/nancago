@@ -93,6 +93,7 @@ elab_rules : command
 -- Lang II §5: nothing exempt.
 -- Lang II §6: `powSubOne_eq` and `exists_local_iso_pow` cite `map_*` for the ring
 -- homomorphisms `ofPolyHom` and `constHom` of §1, whose laws §1 proves.
+-- Lang II §7: nothing exempt.
 #cited_theorems Nancago.Lang.ComplexAnalysis.Ch02 except
   commRing toPS_pow inv_cosT sinT_eq inv_sinT_div_T expansion_sq_div
   powSubOne_eq exists_local_iso_pow
