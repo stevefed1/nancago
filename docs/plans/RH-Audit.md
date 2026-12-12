@@ -27,6 +27,38 @@ kernel-checked proof of the right statement cannot make the theorem false. What 
 is make the code's *names* lie about what the proof does, which is the question our
 machinery (dependency links, maps, goal states) exists to answer.
 
+## Frozen versions (2026-12-12)
+
+We study two editions of the same proof, and freeze each at one commit. The checkouts live
+outside `/workspace`, read-only, in `/home/ubuntu/rh/` (on the VM's disk, like `.lake`).
+
+| tree | repository | commit | Lean | Mathlib | size (all lines) |
+|---|---|---|---|---|---|
+| terse | [lsernau/grh-lean](https://github.com/lsernau/grh-lean) `grh-compact/` | `72fead10` | v4.35.0 | `56a00585` | 794 files, 113k (76k of code) |
+| readable, original | same, `grh/` | `72fead10` | v4.35.0 | `56a00585` | 803 files, 477k |
+| readable, maintained | [leanprover-community/riemann-hypothesis](https://github.com/leanprover-community/riemann-hypothesis) `main` | `0f55afae` | v4.37.0-rc1 | `31ce06ea` | 811 files, 490k |
+| dependency of the above | [TauCetiProject/TauCeti](https://github.com/TauCetiProject/TauCeti) | `1fb0789b` | v4.37.0-rc1 | `31ce06ea` | 53,534 files, 12.8M; the proof reaches 5,020 files, 1.25M |
+| dependency (citations only) | [mathlib-initiative/literature-links](https://github.com/mathlib-initiative/literature-links) | `330833d6` | | | 6 files; not imported by the proof |
+
+The community repository's `main` started from `grh/` at `72fead10` and is being cleaned up by
+many contributors (pull requests numbered near 18,000 by 2026-12-12; batches merged every
+~20 minutes). It lowered `maxHeartbeats` from 4,000,000 to Lean's default 200,000. Its branch
+`alpoge` holds the earlier cleanup of the original 17M-line archive, and `original` the
+archive itself.
+
+The terse edition needs nothing beyond Mathlib. The maintained one also needs the part of Tau
+Ceti it imports, which is 2.5 times its own size.
+
+**Decision (2026-12-12): we do not rebuild to re-verify.** The certification already did that,
+and re-running it ourselves would only move the question of which caches and checkers to trust.
+We assume that the code, if run, does what it says, and build only when a question about the
+text needs Lean's elaborated view to answer it (e.g. a definition that may reduce to `True`).
+A text search of all three trees, and of the 5,020 reached Tau Ceti files, found no code that
+runs at build time (`initialize`, `#eval`, `run_cmd`, `extern`, `implemented_by`, `unsafe`,
+`native_decide`, `opaque`, `axiom`). The only `syntax`/`macro_rules` are three tactic
+abbreviations in `New/Reduction/Data/Magnitudes.lean`, and the only `sorry`s are in
+`Challenge.lean` and in comments.
+
 ## Step 0: handling untrusted code
 
 Compiling Lean runs code: macros, elaborators, `initialize`, `#eval`, and `extern` /
@@ -104,9 +136,10 @@ step with its Lean, the places where "clearly" hides work, and exercises.
 
 ## Open questions
 
-- Where is the rewrite's repository, and at which commit do we freeze it?
-- Is the original archive worth a 52-hour build, or do we audit only the rewrite and cite
-  Schiller for the original?
+- ~~Where is the rewrite's repository, and at which commit do we freeze it?~~ Answered
+  above, under "Frozen versions".
+- ~~Is the original archive worth a 52-hour build?~~ No build for now (see the decision
+  above); we cite Schiller for the original.
 - Do the written accounts Banks mentions (Liu, Wang, Rubinstein's working guide) give us
   a human proof to check the map against?
 
