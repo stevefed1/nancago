@@ -67,7 +67,17 @@ Standard checklist for any claimed formal proof:
 
 Candidate targets: Fermat's Last Theorem (Wiles–Taylor; the ongoing Lean FLT project led
 by Kevin Buzzard), the Prime Number Theorem projects, and any recent claimed
-resolutions of famous conjectures.
+resolutions of famous conjectures. What has appeared in 2026:
+[survey](surveys/Recent-Formalizations-2026.md).
+
+Plans (2026-12), in the suggested order:
+
+1. [Audit the Alpöge–Claude RH proof](plans/RH-Audit.md), starting with whether its
+   `True` predicate can be removed. Small and decisive; it decides whether a book follows.
+2. [The book of sphere packing in dimension 8](plans/SpherePacking-8.md): a short human
+   proof and a finished Lean proof both exist; modular forms and Fourier analysis.
+3. [Fermat's Last Theorem, ourselves](plans/FLT-Ourselves.md): a long-running experiment
+   in building a proof at this scale with an LLM, blinded from the existing formal proof.
 
 ## Phase 4: Everything else
 
