@@ -7,8 +7,8 @@ Reads /home/ubuntu/rh/out/<a>.decls.json and <b>.decls.json (made by decls.py) a
 Method. The landmarks below are paired by hand. From each matched pair, the declarations
 that the two proofs reference (in `New`, the argument proper) are paired in turn: first by
 equal last name component, then by similarity of signature and docstring (words, with the
-renames found so far applied), greedily, above a threshold. Before spreading, every last
-name component that occurs exactly once in each proof's dependency cone pairs its two
+renames found so far and the vocabulary VOCAB applied) or of the names, greedily, above a threshold. Before spreading, every last
+two name components, then last one (translated by VOCAB), that occur exactly once in each proof's dependency cone pairs its two
 declarations. This spreads outward until
 nothing new pairs. Pairs found this way are *candidates*: the editions prove some steps by
 different arguments, so a pair means "plays the same role", to be read and confirmed.
@@ -33,7 +33,44 @@ LANDMARKS = [
     ('Theorem B, enough forms', 'Data.enough_forms', 'New.Data.enough_forms'),
     ('Theorem C, integral forms are long', 'Data.integral_forms_long',
      'New.Data.integral_forms_long'),
+    # Theorem C, followed by hand (the two proofs have the same skeleton; see the plan)
+    ('Theorem C: the volume Z(ϑ) = det(u*u) of the chain', 'Data.𝔷', 'New.Data.chainDeterminant'),
+    ('Theorem C: the volume of the j-th single lift', 'Data.liftVolume', 'New.Data.liftDeterminant'),
+    ('Theorem C: twists with few congruences', 'Data.IsFitFamily', 'New.Data.IsRegularFamily'),
+    ('Theorem C: such twists exist', 'exists_isFitFamily', 'New.exists_isRegularFamily'),
+    ('Theorem C: Z factors into single lifts', 'Data.volume_iota_eq_prod_liftVolume',
+     'New.Data.exists_chainDeterminant_one_div_eq'),
+    ('Theorem C: auxiliary forms complete a basis', 'Data.crude_rows',
+     'New.Data.exists_span_isAuxiliaryForm_eq_top'),
+    ('Theorem C: the lattice lemma', 'one_determinant',
+     'New.TwistedLattice.covolume_add_index_nonneg'),
+    ('Theorem C: the cost of one lift', 'Data.heightLe_liftVolume_ratio',
+     'New.Data.heightLe_liftDeterminant_ratio'),
+    ('Theorem C: height of Z(1)/Z(ϑ)', 'Data.heightLe_volume_ratio_sq',
+     'New.Data.heightLe_chainDeterminant_one_div'),
+    ('Theorem C: height of Z(ϑ)/Z(1), from the family', 'Data.heightLe_volume_rows',
+     'New.Data.integral_forms_long_with_completion_cost'),
 ]
+
+# Words the community edition renamed (its GUIDE.md: "volume for determinant, … fit for
+# regular, and auxiliary pair for descent pair"; "column for source form", "row for target
+# form"), and a few found by hand. Applied to whole camel-case or `_` segments of a name.
+VOCAB = [('𝔷', 'chainDeterminant'), ('mainHeight', 'mainAmount'), ('dirCost', 'directionAmount'),
+         ('iotaAtLevel', 'lowerChainAtLevel'), ('budget', 'errorUnit'),
+         ('auxPair', 'descentPair'), ('AuxPair', 'DescentPair'),
+         ('Volume', 'Determinant'), ('volume', 'determinant'), ('Fit', 'Regular'), ('fit', 'regular'),
+         ('Rows', 'TargetForms'), ('rows', 'targetForms'), ('Row', 'Target'), ('row', 'target'),
+         ('Columns', 'SourceForms'), ('columns', 'sourceForms'), ('Column', 'SourceForm'),
+         ('column', 'sourceForm')]
+_VOCAB = [(re.compile(('(?:(?<=^)|(?<=_)|(?<=[a-z0-9]))' if w[0].isupper() else '(?:(?<=^)|(?<=_))')
+                      + re.escape(w) + r'(?=$|_|[A-Z0-9])'), v) for w, v in VOCAB]
+
+
+def translate(name):
+    for rx, v in _VOCAB:
+        name = rx.sub(v, name)
+    return name
+
 
 WORD = re.compile(r"[^\W\d][\w'₀-₉]*|\d+|[^\s\w]")
 
@@ -58,13 +95,23 @@ def words(d, renames=None):
     text = d['sig'].split(':', 1)[-1] + ' ' + d['doc']
     ws = WORD.findall(text)
     if renames:
-        ws = [renames.get(w, w) for w in ws]
+        ws = [renames.get(w, translate(w)) for w in ws]
     return collections.Counter(w for w in ws if len(w) > 1 or not w.isascii())
 
 
 def sim(a, b):
     inter = sum((a & b).values())
     return 2 * inter / max(1, sum(a.values()) + sum(b.values()))
+
+
+SEGMENT = re.compile(r'[A-Z]?[a-z0-9₀-₉\']+|[A-Z]+(?![a-z])|[^\W_]')
+
+
+def name_sim(a, b):
+    """Similarity of two names, segment by segment (camel case and `_`), after VOCAB."""
+    sa = collections.Counter(x.lower() for x in SEGMENT.findall(translate(short(a))))
+    sb = collections.Counter(x.lower() for x in SEGMENT.findall(short(b)))
+    return sim(sa, sb)
 
 
 def short(n):
@@ -95,19 +142,23 @@ def match(A, B, threshold=0.45):
     # agree, but distinctive lemma names were mostly kept.
     ca, cb = cone(A, ['riemannHypothesis']), cone(B, ['riemannHypothesis'])
     for part in (in_new, lambda d: not in_new(d)):
-        ua = collections.defaultdict(list)
-        ub = collections.defaultdict(list)
-        for n in ca:
-            if part(A[n]):
-                ua[short(n)].append(n)
-        for n in cb:
-            if part(B[n]):
-                ub[short(n)].append(n)
-        for k, xs in ua.items():
-            ys = ub.get(k, [])
-            if len(xs) == 1 and len(ys) == 1 and xs[0] not in pairs and ys[0] not in taken:
-                pairs[xs[0]] = (ys[0], 'same name, unique in both', 1.0)
-                taken.add(ys[0])
+        for k in (2, 1):
+            key = lambda n: translate('.'.join(n.split('.')[-k:]))
+            ua = collections.defaultdict(list)
+            ub = collections.defaultdict(list)
+            for n in ca:
+                if part(A[n]) and n not in pairs and len(n.split('.')) >= k:
+                    ua[key(n)].append(n)
+            for n in cb:
+                if part(B[n]) and n not in taken and len(n.split('.')) >= k:
+                    ub[key(n)].append(n)
+            for kk, xs in ua.items():
+                ys = ub.get(kk, [])
+                if len(xs) == 1 and len(ys) == 1:
+                    same = '.'.join(xs[0].split('.')[-k:]) == '.'.join(ys[0].split('.')[-k:])
+                    how = 'same name' if same else 'renamed (vocabulary)'
+                    pairs[xs[0]] = (ys[0], how + ', unique in both', 1.0)
+                    taken.add(ys[0])
     frontier = list(pairs)
     while frontier:
         nxt = []
@@ -121,7 +172,7 @@ def match(A, B, threshold=0.45):
                 by_short[short(r)].append(r)
             rest_a = []
             for r in ra:
-                cands = by_short.get(renames.get(short(r), short(r)), [])
+                cands = by_short.get(renames.get(short(r), translate(short(r))), [])
                 if len(cands) == 1 and cands[0] not in taken:
                     pairs[r] = (cands[0], f'same name, via {short(a)}', 1.0)
                     taken.add(cands[0])
@@ -131,7 +182,7 @@ def match(A, B, threshold=0.45):
                     rest_a.append(r)
             # 2. similar signature and docstring
             rest_b = [r for r in rb if r not in taken]
-            scored = sorted(((sim(words(A[x], renames), words(B[y])), x, y)
+            scored = sorted(((max(sim(words(A[x], renames), words(B[y])), name_sim(x, y)), x, y)
                              for x in rest_a for y in rest_b), reverse=True)
             for s, x, y in scored:
                 if s < threshold:

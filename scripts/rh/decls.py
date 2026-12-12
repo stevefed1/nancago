@@ -45,7 +45,10 @@ def extract(root):
         own = d['name'].split('.')[:-1]
         for chain in (own, ns):
             prefixes += ['.'.join(chain[:i]) for i in range(len(chain), 0, -1)]
-        prefixes += d['opens'] + ['']
+        # `open X` opens `N.X` for an enclosing namespace `N`, or `M.X` for a namespace `M`
+        # opened before it (`open New Selmer` opens `New.Selmer`), else `X`; try them all.
+        scopes = [p for p in prefixes if p] + d['opens']
+        prefixes += [f'{p}.{o}' for o in d['opens'] for p in scopes if p != o] + d['opens'] + ['']
         for p in prefixes:
             cand = f'{p}.{tok}' if p else tok
             if cand in names:
