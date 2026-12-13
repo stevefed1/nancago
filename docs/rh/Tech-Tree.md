@@ -97,26 +97,38 @@ very top (`Reduction/Zeros`: the prime number theorem for R_q, a zero-free regio
 lemma, L(s, χ) as a Mellin transform), the CM theta and σ functions behind `Derivatives`
 (his XIV), and, less directly, the analysis on real groups behind `Spanning`.
 
-## Measured, not drawn: who references whom
+## Measured, not drawn: the folder map
 
-Counts of text references from one folder's declarations to another's (community edition,
-threshold 15, `dot` guesses included). The ones the picture rests on:
+![Folder map of the community edition](folder-map.svg)
+
+`scripts/rh/foldermap.py`: one box per top folder of `New` (blue) and `Lib` (orange), and an
+arrow from a folder to each folder that references it at least 150 times (text references,
+`decls.py`), thicker for more; the weaker direction of a two-way pair is dashed. `Lib/General`
+is used by everything and its arrows are left out.
+
+The biggest suppliers (General left out):
 
 | user | biggest suppliers |
 |---|---|
-| `New/Congruences` | PadicHodge 2069, ClassField 1496, GaloisRep 1078, Adelic 991 |
-| `New/Determinant` | Adelic 1642, Weil 1481, SiegelWeil 239 |
-| `New/OneLift` | Adelic 1686, Weil 1104, GLn 429 |
-| `New/UpperBound` | Adelic 2372, Weil 1446, GLn 349, Derivatives 278 |
-| `New/Spanning` | DiscreteSeries 2220, Adelic 2117, Weil 317, SiegelWeil 237 |
-| `New/Derivatives` | CM 450, Weil 301, Adelic 293 |
-| `New/Reduction` | UpperBound 108, Adelic 43, Analytic 16 |
-| `Lib/GaloisRep` | Adelic 1927, ClassField 719, Weil 281, LocalGL 172, Shimura 155 |
-| `Lib/PadicComparison` | Cohomology 1609, PadicHodge 374 |
+| `New/Congruences` | PadicHodge 2118, ClassField 1517, GaloisRep 1130, Adelic 908 |
+| `New/Determinant` | Adelic 1657, Weil 1526, ClassField 450 |
+| `New/OneLift` | Adelic 1711, Weil 1163, GLn 431 |
+| `New/UpperBound` | Adelic 2367, Weil 1554, GLn 355, Derivatives 280 |
+| `New/Spanning` | DiscreteSeries 2210, Adelic 2090, Weil 340, SiegelWeil 236 |
+| `New/Derivatives` | CM 482, Weil 364, Adelic 287 |
+| `New/Reduction` | UpperBound 107, Adelic 42, Derivatives 17, Analytic 16 |
+| `Lib/GaloisRep` | Adelic 2013, ClassField 724, Weil 292, LocalGL 157, Shimura 151 |
+| `Lib/PadicComparison` | Cohomology 1630, PadicHodge 366 |
 
-`Lib` is not a layer under `New`: most `Lib` folders also reference `New/UpperBound` and
-`New/Reduction` (where the data and notation live), as the guide warns ("folders are not
-layers").
+`Lib` is a layer under `New`: no `Lib` file imports a `New` module. (A first version of this
+note said otherwise; the extractor then resolved references across files that cannot see
+each other, and now admits only declarations of the file's own import closure.) Inside each,
+folders are not layers (the guide's warning): `New/UpperBound` and `New/Reduction` use each
+other, and so do `Lib/Cohomology` and `Lib/PadicComparison`.
+
+`Adelic` and `Weil` feed almost everything: the proof is, at bottom, about theta lifts of
+automorphic forms on unitary groups. The arithmetic geometry (Cohomology, PadicComparison,
+PadicHodge, Shimura, GaloisRep) feeds exactly one part of the argument, `Congruences`.
 
 ## How many books
 
@@ -139,6 +151,31 @@ The proof itself, measured by its Lean: 490k lines in the community edition. Our
 volume runs about 140 Lean lines per printed page, but it builds ℂ from axioms; at the
 density of a research monograph (perhaps 200–300 lines per page) the community edition is
 roughly 1,600–2,500 pages, so **4–6 volumes**: about two for `New` (the argument) and three
-or four for `Lib` (each theory "in the form needed here"). The Tau Ceti files it imports
-(1.25M lines) are mostly the general material of layers 1–2, which the textbooks above
-cover.
+or four for `Lib` (each theory "in the form needed here").
+
+## Where Tau Ceti fits
+
+Tau Ceti is not part of the research. Its README: "a repository of formal mathematics with
+human-directed and human-reviewed roadmaps, implemented and maintained by AI contributors,
+subject to adversarial review", incubated by the Lean FRO and the Mathlib Initiative. Humans
+write the roadmaps (TauCetiRoadmap, which cite standard texts) and the review rubrics; AIs
+write and review the Lean. Its goal is a reusable library of *known* mathematics, beyond
+Mathlib, "so that downstream projects reach the research frontier"; it says it does not aim
+at Bourbaki-style curation. At our pin it has 12.8M lines across all of mathematics (analysis
+2.3M, geometry 1.8M, algebra 1.4M, number theory 0.9M, …).
+
+The new mathematics is Alpöge's (with Claude), in `New`. Between them sits `Lib`, the
+project's own background, written for this proof, often in weakened forms. So there are
+three strata: Mathlib and Tau Ceti (general, known, reusable), `Lib` (known, specialised),
+`New` (new).
+
+The 1.25M lines of Tau Ceti the proof imports are not all elementary. By area: number
+fields 63k, matrices 57k, group cohomology 47k, topological algebra 47k, **class field
+theory 42k** (class formations, Tate cohomology, Brauer groups, the global existence
+theorem, the local Artin map), special functions 35k, complex analysis 34k, local fields
+29k, perfectoid and Huber rings 19k. Importing is not using, though: all of Tau Ceti's class
+field theory arrives through two imports (`Lib/ClassField/Global` imports its Hilbert 90 for
+ideles, `Lib/GaloisRep/Hilbert90` its Hasse norm theorem), while `Lib/ClassField` (26k lines)
+proves its own `artin_reciprocity`. How much of the imported 1.25M lines the proof actually
+uses needs Lean (or Tau Ceti's declarations in our text graph).
+
