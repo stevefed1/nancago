@@ -126,6 +126,27 @@ each other, and now admits only declarations of the file's own import closure.) 
 folders are not layers (the guide's warning): `New/UpperBound` and `New/Reduction` use each
 other, and so do `Lib/Cohomology` and `Lib/PadicComparison`.
 
+### Which theories serve one part only
+
+Direct references understate this: `New` barely names Shimura varieties or étale cohomology,
+which reach it through `GaloisRep` and `PadicHodge`. `scripts/rh/exclusive.py` follows
+references through `Lib` and asks, for each line of `Lib` reached, which parts of `New`
+reach it:
+
+| `Lib` folder | reached only by |
+|---|---|
+| Analytic | `Reduction` 100% (the zero-free half-plane) |
+| CM | `Derivatives` 95% (Theorem A's side) |
+| DiscreteSeries | `Spanning` 59% (Theorem B), rest shared |
+| SiegelWeil | `Determinant` 41%, `Spanning` 18%, rest shared |
+| GaloisRep, PadicHodge, PadicComparison, Cohomology, Shimura, Cyclotomic | `Congruences` 95–100% |
+| LocalGL; ClassField; General | `Congruences` 67%; 46%; 48% |
+| Adelic, Weil, GLn | mostly shared |
+
+So step 1 of Theorem C is the one large exclusive branch (about 60k lines of `Lib`, plus half
+of class field theory), and there are three small ones: analytic number theory for the
+reduction, complex multiplication for the derivatives, discrete series for spanning.
+
 `Adelic` and `Weil` feed almost everything: the proof is, at bottom, about theta lifts of
 automorphic forms on unitary groups. The arithmetic geometry (Cohomology, PadicComparison,
 PadicHodge, Shimura, GaloisRep) feeds exactly one part of the argument, `Congruences`.

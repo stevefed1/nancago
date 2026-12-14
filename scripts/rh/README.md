@@ -13,6 +13,7 @@ Trees are named `terse` (`grh-compact/`), `readable` (`grh/`), `community` and `
 | `tauceti_closure.py` | the Tau Ceti files a tree reaches through imports |
 | `decls.py` | every declaration with docstring, signature and references to the tree's other declarations |
 | `foldermap.py` | the folder map: top folders of `New` and `Lib`, arrows weighted by references (SVG) |
+| `exclusive.py` | for each `Lib` folder, the share of it that only one part of `New` reaches |
 | `match.py` | pairs the declarations of two editions, from hand-chosen landmarks outward |
 
 Everything here approximates Lean. In particular a reference graph read from text misses
