@@ -97,6 +97,22 @@ very top (`Reduction/Zeros`: the prime number theorem for R_q, a zero-free regio
 lemma, L(s, χ) as a Mellin transform), the CM theta and σ functions behind `Derivatives`
 (his XIV), and, less directly, the analysis on real groups behind `Spanning`.
 
+## The strategy in one paragraph (first reading, to be confirmed)
+
+`MainInequality` names its ancestors: "bounds for sums over primes by size against
+divisibility" (Gelfond–Schnirelman, after Chebyshev; Granville–Stark; Bombieri's account of
+Stepanov's method for curves over finite fields). The shape: a nonzero algebraic quantity
+(a determinant of theta lifts of automorphic forms over the CM field E ⊃ K = ℚ(√−d)) is
+divisible by many primes, since derivatives of CM theta functions at inert primes p
+gain p-adic divisibility (`Derivatives`, "derivatives that count primes", the weight
+Λ(n)(1 − χ_K(n)) counting inert primes twice and split primes not at all); and it is
+small (Theorems A, B, archimedean sizes). The product formula over all primes ℓ (Theorem C,
+with its ℓ-adic denominators controlled by Galois representations and Selmer groups) says
+divisibility cannot exceed size, so the prime sum cannot exceed its expected value by much:
+a one-sided bound, which is exactly what Landau's criterion needs. Orthogonality of the
+characters mod q brings in every L(s, ψ) mod q, which is why the result is GRH; `grh` takes
+q₀ = 18480·q and the character induced from the given one.
+
 ## Measured, not drawn: the folder map
 
 ![Folder map of the community edition](folder-map.svg)
