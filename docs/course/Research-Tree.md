@@ -131,10 +131,10 @@ flowchart BT
 
   TR --> EPI
 
-  classDef done fill:#d8f0d8,stroke:#3a7d3a
-  classDef todo fill:#dde8f8,stroke:#3a5d9d
-  classDef grad fill:#fbe6cf,stroke:#b5762a
-  classDef goal fill:#f8d8d8,stroke:#a33
+  classDef done fill:#d8f0d8,stroke:#3a7d3a,color:#111
+  classDef todo fill:#dde8f8,stroke:#3a5d9d,color:#111
+  classDef grad fill:#fbe6cf,stroke:#b5762a,color:#111
+  classDef goal fill:#f8d8d8,stroke:#a33,color:#111
   class L1,L2,L3 done
   class EIG,LAN,PTS,EIS,DEL,THQ,CMJ,FWR,CAP,WT1,E8L,QM,LLL todo
   class TATE,NEW,CMT,WEIL,SW,ADEL,DS,FIN,CFT,GAL,PH,DEF,CE,TR grad
@@ -208,3 +208,21 @@ the way:
 A target becomes a book project (see the plans) when its column of course techs is done
 and each graduate tech in its path has a chosen source. For the RH proof the sources are
 `Lib`'s folders; the [plan](../plans/RH-Audit.md) audits first, and only then writes.
+
+## Other candidates that land on this tree
+
+From the [survey of 2026 results](../surveys/Recent-Formalizations-2026.md) (unaudited;
+each needs checking against a primary source before we commit to it):
+
+| candidate | kind | where it attaches | note |
+|---|---|---|---|
+| Strong prime number theorem (Math, Inc.) | known proof, formalized | Landau lesson → RH · Reduction | Lang XVI; the zero-free region the RH proof's `Reduction/Zeros` also needs |
+| More than 2/3 of ζ's zeros on the line (Claude) | new, reported only | L2 → Landau | Levinson–Conrey: mollifiers and Mellin transforms; secondary source only |
+| Sphere packing in dimension 24 (Math, Inc.) | known proof, formalized | the sphere-packing branch, with Δ | the Leech lattice; a second volume after dimension 8 |
+| Alpöge's 41 statements (abc over number fields, effective Roth and subspace, effective Mordell and Shafarevich, Vojta, Zilber–Pink, ERH, Artin holomorphy, Dedekind, Skolem decidability) | statements only, proofs withheld | several: Artin and Dedekind on L-functions and weight 1; Roth and subspace on the transcendence branch; Mordell, Shafarevich and abc beside FLT; Skolem on linear recurrences (Pisot numbers) | only a statement-fidelity audit is possible now |
+| Erdős problems in number theory (#728, #397) | new, small, formalized | L1-level elementary number theory | practice-sized write-ups |
+| VP ≠ VNP (Claude) | new, claimed | GL_n over finite fields, Schur–Weyl (loosely) | algebraic complexity; representation theory is the only shared ground |
+| Carleson's theorem | known proof, formalized | Fourier analysis (L2, the interlude) | real harmonic analysis, a different branch above the Fourier node |
+
+The rest of the survey (Poincaré and geometrization, De Giorgi–Nash–Moser, the ETH
+refutation, combinatorial Erdős problems, finance, numerical analysis) sits on other trees.
