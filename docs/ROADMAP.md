@@ -78,6 +78,8 @@ Plans (2026-12), in the suggested order:
    proof and a finished Lean proof both exist; modular forms and Fourier analysis.
 3. [Fermat's Last Theorem, ourselves](plans/FLT-Ourselves.md): a long-running experiment
    in building a proof at this scale with an LLM, blinded from the existing formal proof.
+4. [Audit Alpöge's 41 statements](plans/Alpoge-41-Audit.md) (abc, Vojta, ERH and others):
+   statement fidelity first, through Sutherland's readable edition of the coded proofs.
 
 ## Phase 4: Everything else
 

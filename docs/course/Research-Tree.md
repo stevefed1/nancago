@@ -57,6 +57,8 @@ flowchart BT
     SP8["Sphere packing in dimension 8"]
     FLT["Fermat's Last Theorem"]
     EPI["e + π and the Schanuel family"]
+    A14["Alpöge 41 · project 14:<br/>ERH, Artin holomorphy, Dedekind"]
+    A41["Alpöge 41 · Diophantine:<br/>abc, Roth, Mordell, Vojta, Zilber–Pink"]
   end
 
   L1 --> L2 --> LAN
@@ -131,6 +133,14 @@ flowchart BT
 
   TR --> EPI
 
+  LAN --> A14
+  WT1 --> A14
+  GAL --> A14
+  TR --> A41
+  CAP --> A41
+  GAL --> A41
+  PH --> A41
+
   classDef done fill:#d8f0d8,stroke:#3a7d3a,color:#111
   classDef todo fill:#dde8f8,stroke:#3a5d9d,color:#111
   classDef grad fill:#fbe6cf,stroke:#b5762a,color:#111
@@ -138,7 +148,7 @@ flowchart BT
   class L1,L2,L3 done
   class EIG,LAN,PTS,EIS,DEL,THQ,CMJ,FWR,CAP,WT1,E8L,QM,LLL todo
   class TATE,NEW,CMT,WEIL,SW,ADEL,DS,FIN,CFT,GAL,PH,DEF,CE,TR grad
-  class RED,RHA,RHB,RHC,SP8,FLT,EPI goal
+  class RED,RHA,RHB,RHC,SP8,FLT,EPI,A14,A41 goal
 ```
 
 `LLL` and `PTS` are partly built already: the near-miss factory (session scratchpad) and
@@ -219,7 +229,7 @@ each needs checking against a primary source before we commit to it):
 | Strong prime number theorem (Math, Inc.) | known proof, formalized | Landau lesson → RH · Reduction | Lang XVI; the zero-free region the RH proof's `Reduction/Zeros` also needs |
 | More than 2/3 of ζ's zeros on the line (Claude) | new, reported only | L2 → Landau | Levinson–Conrey: mollifiers and Mellin transforms; secondary source only |
 | Sphere packing in dimension 24 (Math, Inc.) | known proof, formalized | the sphere-packing branch, with Δ | the Leech lattice; a second volume after dimension 8 |
-| Alpöge's 41 statements (abc over number fields, effective Roth and subspace, effective Mordell and Shafarevich, Vojta, Zilber–Pink, ERH, Artin holomorphy, Dedekind, Skolem decidability) | statements only, proofs withheld | several: Artin and Dedekind on L-functions and weight 1; Roth and subspace on the transcendence branch; Mordell, Shafarevich and abc beside FLT; Skolem on linear recurrences (Pisot numbers) | only a statement-fidelity audit is possible now |
+| Alpöge's 41 statements, proofs released Dec 12 with coded names; [readable edition](https://github.com/AndrewVSutherland/alpoge-anon-claude) Dec 16 | new, proofs checked (448 checks pass), fidelity open | project 14 (ERH, Artin holomorphy, Dedekind) on the RH branch; Roth, subspace, Ridout, Skolem on the transcendence branch; abc and Szpiro beside FLT; Mordell, Faltings, Shafarevich, torsion, Serre uniformity on the arithmetic-geometry layer; Vojta, Bombieri–Lang, Zilber–Pink above it | [audit plan](../plans/Alpoge-41-Audit.md) |
 | Erdős problems in number theory (#728, #397) | new, small, formalized | L1-level elementary number theory | practice-sized write-ups |
 | VP ≠ VNP (Claude) | new, claimed | GL_n over finite fields, Schur–Weyl (loosely) | algebraic complexity; representation theory is the only shared ground |
 | Carleson's theorem | known proof, formalized | Fourier analysis (L2, the interlude) | real harmonic analysis, a different branch above the Fourier node |
