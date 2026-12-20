@@ -1,0 +1,98 @@
+[
+ {
+  "kind": "Weber class invariant",
+  "claim": "e^(pi*sqrt(163)*24/24) ~ 262537412640768744",
+  "S": 12.12,
+  "C": 3.49,
+  "score": 8.64,
+  "why": "f(sqrt(-163))^24 has degree 3 (h=3); other roots <= 7.99e-06 (Pisot unit); minpoly x^3 - 262537412640768768*x^2 + 196608*x - 16777216"
+ },
+ {
+  "kind": "Weber class invariant",
+  "claim": "e^(pi*sqrt(163)*8/24) ~ 640320",
+  "S": 9.22,
+  "C": 3.49,
+  "score": 5.73,
+  "why": "f(sqrt(-163))^8 has degree 3 (h=3); other roots <= 0.02 (Pisot unit); minpoly x^3 - 640320*x^2 - 256"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(2)",
+  "claim": "e^(2*pi*sqrt(29/2)) ~ 24591257752",
+  "S": 6.75,
+  "C": 3.13,
+  "score": 3.62,
+  "why": "t_2(i sqrt(29/2)) has degree 2; other roots <= 1.67e-07; minpoly x^2 - 24591257728*x + 4096"
+ },
+ {
+  "kind": "Weber class invariant",
+  "claim": "e^(pi*sqrt(58)*24/24) ~ 24591257752",
+  "S": 6.75,
+  "C": 3.49,
+  "score": 3.26,
+  "why": "f1(sqrt(-58))^24 has degree 2 (h=2); other roots <= 1.67e-07 (Pisot unit); minpoly x^2 - 24591257728*x + 4096"
+ },
+ {
+  "kind": "Weber class invariant",
+  "claim": "e^(pi*sqrt(67)*24/24) ~ 147197952744",
+  "S": 5.87,
+  "C": 3.49,
+  "score": 2.39,
+  "why": "f(sqrt(-67))^24 has degree 3 (h=3); other roots <= 0.0107 (Pisot unit); minpoly x^3 - 147197952768*x^2 + 196608*x - 16777216"
+ },
+ {
+  "kind": "Weber class invariant",
+  "claim": "e^(pi*sqrt(67)*8/24) ~ 5280",
+  "S": 5.05,
+  "C": 3.49,
+  "score": 1.56,
+  "why": "f(sqrt(-67))^8 has degree 3 (h=3); other roots <= 0.22 (Pisot unit); minpoly x^3 - 5280*x^2 - 256"
+ },
+ {
+  "kind": "Weber class invariant",
+  "claim": "e^(pi*sqrt(37)*24/24) ~ 199148648",
+  "S": 4.66,
+  "C": 3.49,
+  "score": 1.17,
+  "why": "f(sqrt(-37))^24 has degree 2 (h=2); other roots <= 2.06e-05 (Pisot unit); minpoly x^2 - 199148672*x + 4096"
+ },
+ {
+  "kind": "Weber class invariant",
+  "claim": "e^(pi*sqrt(43)*24/24) ~ 884736744",
+  "S": 3.65,
+  "C": 3.49,
+  "score": 0.17,
+  "why": "f(sqrt(-43))^24 has degree 3 (h=3); other roots <= 0.138 (Pisot unit); minpoly x^3 - 884736768*x^2 + 196608*x - 16777216"
+ },
+ {
+  "kind": "Weber class invariant",
+  "claim": "e^(pi*sqrt(43)*8/24) ~ 960",
+  "S": 3.57,
+  "C": 3.49,
+  "score": 0.08,
+  "why": "f(sqrt(-43))^8 has degree 3 (h=3); other roots <= 0.516 (Pisot unit); minpoly x^3 - 960*x^2 - 256"
+ },
+ {
+  "kind": "Weber class invariant",
+  "claim": "e^(pi*sqrt(58)*12/24) ~ 156816",
+  "S": 3.48,
+  "C": 3.49,
+  "score": -0.01,
+  "why": "f1(sqrt(-58))^12 has degree 2 (h=2); other roots <= 0.000408 (Pisot unit); minpoly x^2 - 156816*x + 64"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(2)",
+  "claim": "e^(2*pi*sqrt(11/2)) ~ 2508952",
+  "S": 2.76,
+  "C": 3.13,
+  "score": -0.37,
+  "why": "t_2(i sqrt(11/2)) has degree 2; other roots <= 0.00163; minpoly x^2 - 2508928*x + 4096"
+ },
+ {
+  "kind": "Weber class invariant",
+  "claim": "e^(pi*sqrt(7)*2/24) ~ 2",
+  "S": 3.01,
+  "C": 3.49,
+  "score": -0.48,
+  "why": "f(sqrt(-7))^2 has degree 1 (h=1); other roots <= 0 (Pisot unit); minpoly x - 2"
+ }
+]

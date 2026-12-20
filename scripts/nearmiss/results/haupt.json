@@ -1,0 +1,154 @@
+[
+ {
+  "kind": "Hauptmodul Gamma0(2)",
+  "claim": "e^(pi*sqrt(652)/2) ~ 262537412640768744",
+  "S": 12.12,
+  "C": 2.41,
+  "score": 9.72,
+  "why": "t_2 at the Heegner point of D=-652 (h=3, b=2): degree 3, other roots <= 7.99e-06; minpoly x^3 + 262537412640768768*x^2 + 196608*x + 16777216"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(3)",
+  "claim": "e^(pi*sqrt(1467)/3) ~ 262537412640768744",
+  "S": 12.12,
+  "C": 2.41,
+  "score": 9.72,
+  "why": "t_3 at the Heegner point of D=-1467 (h=4, b=3): degree 4, other roots <= 0.00114; minpoly x^4 + 262537412640768756*x^3 + 196830*x^2 + 19131876*x + 387"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(2)",
+  "claim": "e^(pi*sqrt(232)/2) ~ 24591257752",
+  "S": 6.75,
+  "C": 2.41,
+  "score": 4.34,
+  "why": "t_2 at the Heegner point of D=-232 (h=2, b=0): degree 2, other roots <= 1.67e-07; minpoly x^2 - 24591257728*x + 4096"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(2)",
+  "claim": "e^(pi*sqrt(268)/2) ~ 147197952744",
+  "S": 5.87,
+  "C": 2.41,
+  "score": 3.47,
+  "why": "t_2 at the Heegner point of D=-268 (h=3, b=2): degree 3, other roots <= 0.0107; minpoly x^3 + 147197952768*x^2 + 196608*x + 16777216"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(3)",
+  "claim": "e^(pi*sqrt(603)/3) ~ 147197952744",
+  "S": 5.87,
+  "C": 2.41,
+  "score": 3.47,
+  "why": "t_3 at the Heegner point of D=-603 (h=4, b=3): degree 4, other roots <= 0.138; minpoly x^4 + 147197952756*x^3 + 196830*x^2 + 19131876*x + 387420489"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(2)",
+  "claim": "e^(pi*sqrt(928)/2) ~ 604729957825300084760",
+  "S": 5.11,
+  "C": 2.41,
+  "score": 2.7,
+  "why": "t_2 at the Heegner point of D=-928 (h=4, b=0): degree 4, other roots <= 0.0261; minpoly x^4 - 604729957825300084736*x^3 + 4734112233947136*x^2 + 412"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(2)",
+  "claim": "e^(pi*sqrt(148)/2) ~ 199148648",
+  "S": 4.66,
+  "C": 2.41,
+  "score": 2.25,
+  "why": "t_2 at the Heegner point of D=-148 (h=2, b=2): degree 2, other roots <= 2.06e-05; minpoly x^2 + 199148672*x + 4096"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(3)",
+  "claim": "e^(pi*sqrt(267)/3) ~ 27000042",
+  "S": 4.54,
+  "C": 2.41,
+  "score": 2.13,
+  "why": "t_3 at the Heegner point of D=-267 (h=2, b=3): degree 2, other roots <= 2.7e-05; minpoly x^2 + 27000054*x + 729"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(2)",
+  "claim": "e^(pi*sqrt(172)/2) ~ 884736744",
+  "S": 3.65,
+  "C": 2.41,
+  "score": 1.24,
+  "why": "t_2 at the Heegner point of D=-172 (h=3, b=2): degree 3, other roots <= 0.138; minpoly x^3 + 884736768*x^2 + 196608*x + 16777216"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(3)",
+  "claim": "e^(pi*sqrt(387)/3) ~ 884736744",
+  "S": 3.65,
+  "C": 2.41,
+  "score": 1.24,
+  "why": "t_3 at the Heegner point of D=-387 (h=4, b=3): degree 4, other roots <= 0.764; minpoly x^4 + 884736756*x^3 + 196830*x^2 + 19131876*x + 387420489"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(2)",
+  "claim": "e^(pi*sqrt(100)/2) ~ 6635624",
+  "S": 3.18,
+  "C": 2.41,
+  "score": 0.77,
+  "why": "t_2 at the Heegner point of D=-100 (h=2, b=2): degree 2, other roots <= 0.000617; minpoly x^2 + 6635648*x + 4096"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(2)",
+  "claim": "e^(pi*sqrt(592)/2) ~ 39660184000219160",
+  "S": 3.01,
+  "C": 2.41,
+  "score": 0.61,
+  "why": "t_2 at the Heegner point of D=-592 (h=4, b=0): degree 4, other roots <= 0.29; minpoly x^4 - 39660184000219136*x^3 - 38338482929664*x^2 - 334115867"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(2)",
+  "claim": "e^(pi*sqrt(88)/2) ~ 2508952",
+  "S": 2.76,
+  "C": 2.41,
+  "score": 0.35,
+  "why": "t_2 at the Heegner point of D=-88 (h=2, b=0): degree 2, other roots <= 0.00163; minpoly x^2 - 2508928*x + 4096"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(3)",
+  "claim": "e^(pi*sqrt(147)/3) ~ 326634",
+  "S": 2.62,
+  "C": 2.41,
+  "score": 0.21,
+  "why": "t_3 at the Heegner point of D=-147 (h=2, b=3): degree 2, other roots <= 0.00223; minpoly x^2 + 326646*x + 729"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(7)",
+  "claim": "e^(pi*sqrt(427)/7) ~ 10657",
+  "S": 2.32,
+  "C": 2.41,
+  "score": -0.09,
+  "why": "t_7 at the Heegner point of D=-427 (h=2, b=7): degree 2, other roots <= 0.0046; minpoly x^2 + 10661*x + 49"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(2)",
+  "claim": "e^(pi*sqrt(72)/2) ~ 614552",
+  "S": 2.15,
+  "C": 2.41,
+  "score": -0.26,
+  "why": "t_2 at the Heegner point of D=-72 (h=2, b=0): degree 2, other roots <= 0.00667; minpoly x^2 - 614528*x + 4096"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(3)",
+  "claim": "e^(pi*sqrt(123)/3) ~ 110634",
+  "S": 2.15,
+  "C": 2.41,
+  "score": -0.26,
+  "why": "t_3 at the Heegner point of D=-123 (h=2, b=3): degree 2, other roots <= 0.00659; minpoly x^2 + 110646*x + 729"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(5)",
+  "claim": "e^(pi*sqrt(235)/5) ~ 15244",
+  "S": 2.06,
+  "C": 2.41,
+  "score": -0.35,
+  "why": "t_5 at the Heegner point of D=-235 (h=2, b=5): degree 2, other roots <= 0.0082; minpoly x^2 + 15250*x + 125"
+ },
+ {
+  "kind": "Hauptmodul Gamma0(3)",
+  "claim": "e^(pi*sqrt(252)/3) ~ 16580631",
+  "S": 1.93,
+  "C": 2.41,
+  "score": -0.48,
+  "why": "t_3 at the Heegner point of D=-252 (h=4, b=0): degree 4, other roots <= 3; minpoly x^4 - 16580619*x^3 + 196830*x^2 + 19131876*x + 387420489"
+ }
+]

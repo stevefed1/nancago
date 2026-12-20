@@ -151,7 +151,7 @@ flowchart BT
   class RED,RHA,RHB,RHC,SP8,FLT,EPI,A14,A41 goal
 ```
 
-`LLL` and `PTS` are partly built already: the near-miss factory (session scratchpad) and
+`LLL` and `PTS` are partly built already: the near-miss factory ([`scripts/nearmiss/`](../../scripts/nearmiss/README.md)) and
 lesson 3's point counts.
 
 ## Distance to each target

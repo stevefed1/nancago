@@ -1,0 +1,162 @@
+[
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (6k)!/((3k)!k!^3) (1 + 154/15*k) (-1/32^3)^k = sqrt(2048/225)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 1.3 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (6k)!/((3k)!k!^3) (1 + 63/5*k) (1/66^3)^k = sqrt(3993/400)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 2.2 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (6k)!/((3k)!k!^3) (1 + 342/25*k) (-1/96^3)^k = sqrt(6144/625)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 2.7 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (6k)!/((3k)!k!^3) (1 + 133/8*k) (1/255^3)^k = sqrt(614125/62208)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 4.0 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (6k)!/((3k)!k!^3) (1 + 545140134/13591409*k) (-1/640320^3)^k = sqrt(1823176476672000/184726398605281)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 14.2 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (6k)!/((3k)!k!^3) (1 + 261702/10177*k) (-1/5280^3)^k = sqrt(1022208000/103571329)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 7.9 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (6k)!/((3k)!k!^3) (1 + 5418/263*k) (-1/960^3)^k = sqrt(2048000/207507)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 5.7 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (4k)!/k!^4 (1 + 10*k) (1/12^4)^k = sqrt(81/8)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 1.9 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (4k)!/k!^4 (1 + 40/3*k) (1/28^4)^k = sqrt(2401/243)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 3.4 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (4k)!/k!^4 (1 + 8*k) (1/48^2)^k = sqrt(12)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 1.0 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (4k)!/k!^4 (1 + 65/8*k) (-1/63^2)^k = sqrt(567/64)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 1.2 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (4k)!/k!^4 (1 + 260/23*k) (-1/288^2)^k = sqrt(5184/529)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 2.5 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (4k)!/k!^4 (1 + 26390/1103*k) (1/396^4)^k = sqrt(96059601/9732872)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 8.0 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (4k)!/k!^4 (1 + 280/19*k) (1/1584^2)^k = sqrt(3564/361)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 4.0 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (3k)!(2k)!/k!^5 (1 + 51/7*k) (-1/12^3)^k = sqrt(432/49)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 1.2 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (3k)!(2k)!/k!^5 (1 + 33/4*k) (1/15^3)^k = sqrt(675/64)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 1.5 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (3k)!(2k)!/k!^5 (1 + 615/53*k) (-1/48^3)^k = sqrt(27648/2809)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 3.0 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum (3k)!(2k)!/k!^5 (1 + 14151/827*k) (-1/300^3)^k = sqrt(6750000/683929)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 5.4 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum C(2k,k)^3 (1 + 6*k) (-1/8^3)^k = sqrt(8)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 0.9 digits of pi per term"
+ },
+ {
+  "kind": "Ramanujan-Sato series",
+  "claim": "sum C(2k,k)^3 (1 + 42/5*k) (1/8^4)^k = sqrt(256/25)/pi",
+  "S": 140,
+  "C": 4.16,
+  "score": 135.84,
+  "why": "exact to 140 digits (tested); 1.8 digits of pi per term"
+ }
+]

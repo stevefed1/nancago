@@ -1,0 +1,637 @@
+{
+ "expressions": 1815315,
+ "hits": [
+  {
+   "kind": "floor/Beatty series",
+   "claim": "sum floor(k*tanh(pi*sqrt(163)/4))/10^k ~ 1/81 (first 2.562e+08 digits)",
+   "S": 256192025.0,
+   "C": 1.18,
+   "score": 256192023.82,
+   "why": "floor(k x) = k-1 until k > 1/(1-x); tanh(pi s) is exponentially close to 1"
+  },
+  {
+   "kind": "floor/Beatty series",
+   "claim": "sum floor(k*tanh(pi*2))/10^k ~ 1/81 (first 1.434e+05 digits)",
+   "S": 143377.0,
+   "C": 1.18,
+   "score": 143375.82,
+   "why": "floor(k x) = k-1 until k > 1/(1-x); tanh(pi s) is exponentially close to 1"
+  },
+  {
+   "kind": "floor/Beatty series",
+   "claim": "sum floor(k*tanh(pi*sqrt(3)))/10^k ~ 1/81 (first 2.663e+04 digits)",
+   "S": 26627.0,
+   "C": 1.18,
+   "score": 26625.82,
+   "why": "floor(k x) = k-1 until k > 1/(1-x); tanh(pi s) is exponentially close to 1"
+  },
+  {
+   "kind": "floor/Beatty series",
+   "claim": "sum floor(k*tanh(pi*sqrt(2)))/10^k ~ 1/81 (first 3615 digits)",
+   "S": 3615.0,
+   "C": 1.18,
+   "score": 3613.82,
+   "why": "floor(k x) = k-1 until k > 1/(1-x); tanh(pi s) is exponentially close to 1"
+  },
+  {
+   "kind": "floor/Beatty series",
+   "claim": "sum floor(k*tanh(pi*1))/10^k ~ 1/81 (first 269 digits)",
+   "S": 269.0,
+   "C": 1.18,
+   "score": 267.82,
+   "why": "floor(k x) = k-1 until k > 1/(1-x); tanh(pi s) is exponentially close to 1"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(2+sqrt3)^400 ~ 60120005735059864501...",
+   "S": 228.78,
+   "C": 3.56,
+   "score": 225.22,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(phi^2)^400 ~ 15492168073908932237...",
+   "S": 167.19,
+   "C": 3.56,
+   "score": 163.63,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(silver 1+sqrt2)^400 ~ 12890629766274115848...",
+   "S": 153.11,
+   "C": 3.56,
+   "score": 149.55,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(golden ratio)^400 ~ 39360091557196525704...",
+   "S": 83.6,
+   "C": 3.56,
+   "score": 80.04,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(tribonacci)^400 ~ 72406473112172676981...",
+   "S": 52.65,
+   "C": 3.56,
+   "score": 49.09,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "Borwein integral",
+   "claim": "int_0^oo prod_(k=0..17) sinc(a_k x) dx ~ pi/2, a_k=1/(3k+1)",
+   "S": 36.58,
+   "C": 2.3,
+   "score": 34.28,
+   "why": "equals pi/2 exactly while sum_(k>=1) a_k <= 1; the deficit is the volume of a tiny corner of a box"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(supergolden 1.4656)^400 ~ 25279740176595315277...",
+   "S": 33.31,
+   "C": 3.56,
+   "score": 29.76,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(plastic number 1.3247)^400 ~ 70691854808468794210...",
+   "S": 24.56,
+   "C": 3.56,
+   "score": 21.01,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(2+sqrt3)^25 ~ 198924689265124...",
+   "S": 14.3,
+   "C": 3.56,
+   "score": 10.74,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "log inversion",
+   "claim": "pi ~ log(640320^3+744)/sqrt(163)  (30.7 digits)",
+   "S": 13.23,
+   "C": 3.0,
+   "score": 10.23,
+   "why": "inverts the CM near-integer e^(pi sqrt n)"
+  },
+  {
+   "kind": "Borwein integral",
+   "claim": "int_0^oo prod_(k=0..9) sinc(a_k x) dx ~ pi/2, a_k=1/p (odd primes)",
+   "S": 12.04,
+   "C": 2.3,
+   "score": 9.74,
+   "why": "equals pi/2 exactly while sum_(k>=1) a_k <= 1; the deficit is the volume of a tiny corner of a box"
+  },
+  {
+   "kind": "Borwein integral",
+   "claim": "int_0^oo prod_(k=0..7) sinc(a_k x) dx ~ pi/2, a_k=1/(2k+1)",
+   "S": 11.13,
+   "C": 2.3,
+   "score": 8.83,
+   "why": "equals pi/2 exactly while sum_(k>=1) a_k <= 1; the deficit is the volume of a tiny corner of a box"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(1.4433)^400 ~ 54813593901609481960...",
+   "S": 12.23,
+   "C": 3.56,
+   "score": 8.67,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(pi*sqrt(163)) ~ 262537412640768744",
+   "S": 12.12,
+   "C": 3.95,
+   "score": 8.17,
+   "why": "q-expansion of a modular function at a CM point; h(-4*163)=3"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(phi^2)^25 ~ 28143753123...",
+   "S": 10.45,
+   "C": 3.56,
+   "score": 6.89,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(1.3803)^400 ~ 96955427902041945008...",
+   "S": 10.37,
+   "C": 3.56,
+   "score": 6.81,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "Borwein integral",
+   "claim": "int_0^oo prod_(k=0..6) sinc(a_k x) dx ~ pi/2, a_k=2/(k+1)^2",
+   "S": 8.83,
+   "C": 2.3,
+   "score": 6.53,
+   "why": "equals pi/2 exactly while sum_(k>=1) a_k <= 1; the deficit is the volume of a tiny corner of a box"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(silver 1+sqrt2)^25 ~ 3710155682...",
+   "S": 9.57,
+   "C": 3.56,
+   "score": 6.01,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(2/1*pi*sqrt(163)) ~ 68925893036109279891085639286943768",
+   "S": 9.79,
+   "C": 3.95,
+   "score": 5.83,
+   "why": "q-expansion of a modular function at a CM point; h(-4*163)=3"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/3*pi*sqrt(163)) ~ 640320",
+   "S": 9.22,
+   "C": 3.95,
+   "score": 5.26,
+   "why": "q-expansion of a modular function at a CM point; h(-4*163)=3"
+  },
+  {
+   "kind": "log inversion",
+   "claim": "pi ~ log(396^4-104)/sqrt(58)  (18.0 digits)",
+   "S": 7.63,
+   "C": 3.0,
+   "score": 4.63,
+   "why": "inverts the CM near-integer e^(pi sqrt n)"
+  },
+  {
+   "kind": "log inversion",
+   "claim": "pi ~ log(5280^3+744)/sqrt(67)  (18.0 digits)",
+   "S": 6.79,
+   "C": 3.0,
+   "score": 3.79,
+   "why": "inverts the CM near-integer e^(pi sqrt n)"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(pi*sqrt(58)) ~ 24591257752",
+   "S": 6.75,
+   "C": 3.95,
+   "score": 2.8,
+   "why": "q-expansion of a modular function at a CM point; h(-4*58)=2"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/4*pi*sqrt(58)) ~ 396",
+   "S": 6.38,
+   "C": 3.95,
+   "score": 2.42,
+   "why": "q-expansion of a modular function at a CM point; h(-4*58)=2"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(pi*sqrt(67)) ~ 147197952744",
+   "S": 5.87,
+   "C": 3.95,
+   "score": 1.92,
+   "why": "q-expansion of a modular function at a CM point; h(-4*67)=3"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(golden ratio)^25 ~ 167761...",
+   "S": 5.22,
+   "C": 3.56,
+   "score": 1.67,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "expression miner",
+   "claim": "(exp((2)/(exp(9))))-(4)  ~  (6)-(log((exp(9))-(2)))",
+   "S": 12.08,
+   "C": 10.49,
+   "score": 1.59,
+   "why": "best of 1,815,315 expressions; birthday bound subtracted"
+  },
+  {
+   "kind": "expression miner",
+   "claim": "(log((exp(9))-(2)))-(6)  ~  (4)-(exp((2)/(exp(9))))",
+   "S": 12.08,
+   "C": 10.49,
+   "score": 1.59,
+   "why": "best of 1,815,315 expressions; birthday bound subtracted"
+  },
+  {
+   "kind": "log inversion",
+   "claim": "pi ~ log(960^3+744)/sqrt(43)  (13.4 digits)",
+   "S": 4.47,
+   "C": 3.0,
+   "score": 1.47,
+   "why": "inverts the CM near-integer e^(pi sqrt n)"
+  },
+  {
+   "kind": "expression miner",
+   "claim": "exp((sqrt(3))/((8)^(9)))  ~  exp((5)/((9)^(9)))",
+   "S": 11.96,
+   "C": 10.49,
+   "score": 1.47,
+   "why": "best of 1,815,315 expressions; birthday bound subtracted"
+  },
+  {
+   "kind": "expression miner",
+   "claim": "(2)-(exp((6)/(exp(8))))  ~  exp((6)/((6)-(exp(8))))",
+   "S": 11.86,
+   "C": 10.49,
+   "score": 1.37,
+   "why": "best of 1,815,315 expressions; birthday bound subtracted"
+  },
+  {
+   "kind": "expression miner",
+   "claim": "(exp(exp((1)-(9))))-(5)  ~  (4)-(log((exp(8))-(1)))",
+   "S": 11.8,
+   "C": 10.49,
+   "score": 1.31,
+   "why": "best of 1,815,315 expressions; birthday bound subtracted"
+  },
+  {
+   "kind": "expression miner",
+   "claim": "(log((exp(8))-(1)))-(4)  ~  (5)-(exp(exp((1)-(9))))",
+   "S": 11.8,
+   "C": 10.49,
+   "score": 1.31,
+   "why": "best of 1,815,315 expressions; birthday bound subtracted"
+  },
+  {
+   "kind": "expression miner",
+   "claim": "(exp((pi)/(exp(9))))-(6)  ~  (4)-(log((exp(9))-(pi)))",
+   "S": 11.71,
+   "C": 10.49,
+   "score": 1.22,
+   "why": "best of 1,815,315 expressions; birthday bound subtracted"
+  },
+  {
+   "kind": "expression miner",
+   "claim": "(log((exp(9))-(pi)))-(4)  ~  (6)-(exp((pi)/(exp(9))))",
+   "S": 11.71,
+   "C": 10.49,
+   "score": 1.22,
+   "why": "best of 1,815,315 expressions; birthday bound subtracted"
+  },
+  {
+   "kind": "expression miner",
+   "claim": "(exp((3)/(exp(9))))-(5)  ~  (5)-(log((exp(9))-(3)))",
+   "S": 11.67,
+   "C": 10.49,
+   "score": 1.18,
+   "why": "best of 1,815,315 expressions; birthday bound subtracted"
+  },
+  {
+   "kind": "expression miner",
+   "claim": "(log((exp(9))-(3)))-(5)  ~  (5)-(exp((3)/(exp(9))))",
+   "S": 11.67,
+   "C": 10.49,
+   "score": 1.18,
+   "why": "best of 1,815,315 expressions; birthday bound subtracted"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(2/1*pi*sqrt(58)) ~ 604729957825300084760",
+   "S": 5.11,
+   "C": 3.95,
+   "score": 1.15,
+   "why": "q-expansion of a modular function at a CM point; h(-4*58)=2"
+  },
+  {
+   "kind": "expression miner",
+   "claim": "(exp((pi)/(exp(9))))-(5)  ~  (5)-(log((exp(9))-(pi)))",
+   "S": 11.61,
+   "C": 10.49,
+   "score": 1.12,
+   "why": "best of 1,815,315 expressions; birthday bound subtracted"
+  },
+  {
+   "kind": "expression miner",
+   "claim": "(log((exp(9))-(pi)))-(5)  ~  (5)-(exp((pi)/(exp(9))))",
+   "S": 11.61,
+   "C": 10.49,
+   "score": 1.12,
+   "why": "best of 1,815,315 expressions; birthday bound subtracted"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/3*pi*sqrt(67)) ~ 5280",
+   "S": 5.05,
+   "C": 3.95,
+   "score": 1.1,
+   "why": "q-expansion of a modular function at a CM point; h(-4*67)=3"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(pi*sqrt(719)) ~ 3842614373539548891490294277805829193",
+   "S": 4.89,
+   "C": 3.95,
+   "score": 0.94,
+   "why": "q-expansion of a modular function at a CM point; h(-4*719)=31"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(pi*sqrt(37)) ~ 199148648",
+   "S": 4.66,
+   "C": 3.95,
+   "score": 0.7,
+   "why": "q-expansion of a modular function at a CM point; h(-4*37)=2"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/3*pi*sqrt(267)) ~ 27000042",
+   "S": 4.54,
+   "C": 3.95,
+   "score": 0.58,
+   "why": "q-expansion of a modular function at a CM point; h(-4*267)=6"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/3*pi*sqrt(177)) ~ 1123610",
+   "S": 4.15,
+   "C": 3.95,
+   "score": 0.2,
+   "why": "q-expansion of a modular function at a CM point; h(-4*177)=4"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/2*pi*sqrt(782)) ~ 11936844387317780659",
+   "S": 3.97,
+   "C": 3.95,
+   "score": 0.01,
+   "why": "q-expansion of a modular function at a CM point; h(-4*782)=24"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(pi*sqrt(522)) ~ 14871070263238043663567627879008",
+   "S": 3.82,
+   "C": 3.95,
+   "score": -0.13,
+   "why": "q-expansion of a modular function at a CM point; h(-4*522)=8"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(tribonacci)^25 ~ 4132721...",
+   "S": 3.27,
+   "C": 3.56,
+   "score": -0.28,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(pi*sqrt(43)) ~ 884736744",
+   "S": 3.65,
+   "C": 3.95,
+   "score": -0.3,
+   "why": "q-expansion of a modular function at a CM point; h(-4*43)=3"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/3*pi*sqrt(43)) ~ 960",
+   "S": 3.57,
+   "C": 3.95,
+   "score": -0.38,
+   "why": "q-expansion of a modular function at a CM point; h(-4*43)=3"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(2/1*pi*sqrt(67)) ~ 21667237292024856735768",
+   "S": 3.53,
+   "C": 3.95,
+   "score": -0.42,
+   "why": "q-expansion of a modular function at a CM point; h(-4*67)=3"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/2*pi*sqrt(58)) ~ 156816",
+   "S": 3.48,
+   "C": 3.95,
+   "score": -0.47,
+   "why": "q-expansion of a modular function at a CM point; h(-4*58)=2"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/12*pi*sqrt(949)) ~ 3181",
+   "S": 3.48,
+   "C": 3.95,
+   "score": -0.47,
+   "why": "q-expansion of a modular function at a CM point; h(-4*949)=12"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/12*pi*sqrt(107)) ~ 15",
+   "S": 3.45,
+   "C": 3.95,
+   "score": -0.51,
+   "why": "q-expansion of a modular function at a CM point; h(-4*107)=9"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/24*pi*sqrt(221)) ~ 7",
+   "S": 3.42,
+   "C": 3.95,
+   "score": -0.53,
+   "why": "q-expansion of a modular function at a CM point; h(-4*221)=16"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/6*pi*sqrt(455)) ~ 70880",
+   "S": 3.39,
+   "C": 3.95,
+   "score": -0.57,
+   "why": "q-expansion of a modular function at a CM point; h(-4*455)=20"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/24*pi*sqrt(701)) ~ 32",
+   "S": 3.26,
+   "C": 3.95,
+   "score": -0.7,
+   "why": "q-expansion of a modular function at a CM point; h(-4*701)=34"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/3*pi*sqrt(708)) ~ 1262499431942",
+   "S": 3.2,
+   "C": 3.95,
+   "score": -0.75,
+   "why": "q-expansion of a modular function at a CM point; h(-4*708)=8"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/2*pi*sqrt(19)) ~ 941",
+   "S": 3.19,
+   "C": 3.95,
+   "score": -0.77,
+   "why": "q-expansion of a modular function at a CM point; h(-4*19)=3"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/3*pi*sqrt(212)) ~ 4186713",
+   "S": 3.17,
+   "C": 3.95,
+   "score": -0.78,
+   "why": "q-expansion of a modular function at a CM point; h(-4*212)=12"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/2*pi*sqrt(735)) ~ 3124094320771571696",
+   "S": 3.13,
+   "C": 3.95,
+   "score": -0.82,
+   "why": "q-expansion of a modular function at a CM point; h(-4*735)=16"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/3*pi*sqrt(343)) ~ 264769464",
+   "S": 3.12,
+   "C": 3.95,
+   "score": -0.83,
+   "why": "q-expansion of a modular function at a CM point; h(-4*343)=7"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(2/1*pi*sqrt(468)) ~ 107633344087088750110483164611005972787304802294303445731719",
+   "S": 3.12,
+   "C": 3.95,
+   "score": -0.83,
+   "why": "q-expansion of a modular function at a CM point; h(-4*468)=16"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/3*pi*sqrt(652)) ~ 410009702400",
+   "S": 3.11,
+   "C": 3.95,
+   "score": -0.84,
+   "why": "q-expansion of a modular function at a CM point; h(-4*652)=6"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(pi*sqrt(74)) ~ 545518122090",
+   "S": 3.08,
+   "C": 3.95,
+   "score": -0.87,
+   "why": "q-expansion of a modular function at a CM point; h(-4*74)=10"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/4*pi*sqrt(147)) ~ 13663",
+   "S": 3.04,
+   "C": 3.95,
+   "score": -0.91,
+   "why": "q-expansion of a modular function at a CM point; h(-4*147)=6"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(2/1*pi*sqrt(333)) ~ 62382700950473563258623210672143849649476315193453",
+   "S": 3.04,
+   "C": 3.95,
+   "score": -0.92,
+   "why": "q-expansion of a modular function at a CM point; h(-4*333)=8"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(2/1*pi*sqrt(37)) ~ 39660184000219160",
+   "S": 3.01,
+   "C": 3.95,
+   "score": -0.94,
+   "why": "q-expansion of a modular function at a CM point; h(-4*37)=2"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/12*pi*sqrt(7)) ~ 2",
+   "S": 3.01,
+   "C": 3.95,
+   "score": -0.95,
+   "why": "q-expansion of a modular function at a CM point; h(-4*7)=1"
+  },
+  {
+   "kind": "CM point (modular)",
+   "claim": "e^(1/6*pi*sqrt(683)) ~ 876657",
+   "S": 2.99,
+   "C": 3.95,
+   "score": -0.97,
+   "why": "q-expansion of a modular function at a CM point; h(-4*683)=15"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(supergolden 1.4656)^25 ~ 14131...",
+   "S": 1.89,
+   "C": 3.56,
+   "score": -1.66,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(plastic number 1.3247)^25 ~ 1130...",
+   "S": 1.73,
+   "C": 3.56,
+   "score": -1.83,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(1.3803)^25 ~ 3156...",
+   "S": 0.76,
+   "C": 3.56,
+   "score": -2.79,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  },
+  {
+   "kind": "Pisot power",
+   "claim": "(1.4433)^25 ~ 9631...",
+   "S": 0.69,
+   "C": 3.56,
+   "score": -2.86,
+   "why": "conjugates have |.|<1, so a^n + conjugates^n is an integer"
+  }
+ ]
+}

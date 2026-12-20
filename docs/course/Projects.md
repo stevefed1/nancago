@@ -453,7 +453,7 @@ Where the notebooks stop and something else has to carry the student:
 
 ## Existing code to reuse
 
-The near-miss experiments (outside the repo, in the session scratchpad) already contain
+The near-miss experiments ([`scripts/nearmiss/`](../../scripts/nearmiss/README.md)) already contain
 working versions of parts of projects 1, 7, 8 and 14: continued fractions and convergent
 scoring, Pisot powers, $j$ and Weber invariants at CM points, Hauptmoduln at Heegner points,
 Ramanujan–Sato series for $1/\pi$, and Apéry-like recurrences for $\zeta(3)$.
