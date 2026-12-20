@@ -20,7 +20,7 @@ flowchart BT
     L2["L2 · functional equation:<br/>Poisson, Mellin, Gauss sums"]
     L3["L3 · trig with a second period:<br/>sn, the group law, SL₂(ℤ), j"]
     EIG["Interlude · Fourier eigenfunctions:<br/>Hermite, DFT, Schur's Gauss sign"]
-    LAN["Landau and the explicit formula:<br/>positive coefficients, one-sided bounds ⇒ no zeros"]
+    LAN["L4 · Landau and the explicit formula:<br/>positive coefficients, one-sided bounds ⇒ no zeros"]
     PTS["Points mod p: circle, k = 0, 1, generic;<br/>Hasse, Λ² and Frobenius"]
     EIS["Eisenstein series as lattice sums;<br/>proof by dimension counting (E₈ = E₄²)"]
     DEL["Δ, τ(n), Hecke operators;<br/>L(Δ, s), degree-2 Euler factors"]
@@ -145,8 +145,8 @@ flowchart BT
   classDef todo fill:#dde8f8,stroke:#3a5d9d,color:#111
   classDef grad fill:#fbe6cf,stroke:#b5762a,color:#111
   classDef goal fill:#f8d8d8,stroke:#a33,color:#111
-  class L1,L2,L3 done
-  class EIG,LAN,PTS,EIS,DEL,THQ,CMJ,FWR,CAP,WT1,E8L,QM,LLL todo
+  class L1,L2,L3,LAN done
+  class EIG,PTS,EIS,DEL,THQ,CMJ,FWR,CAP,WT1,E8L,QM,LLL todo
   class TATE,NEW,CMT,WEIL,SW,ADEL,DS,FIN,CFT,GAL,PH,DEF,CE,TR grad
   class RED,RHA,RHB,RHC,SP8,FLT,EPI,A14,A41 goal
 ```
