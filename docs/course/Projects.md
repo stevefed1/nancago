@@ -360,6 +360,51 @@ flowchart BT
   tables); Riemann; Hadamard and de la Vallée Poussin (1896); Mertens; Odlyzko and te Riele
   (1985, disproved Mertens' conjecture with lattice reduction).
 
+### 12½ · Positivity: Pringsheim, Landau, Newman
+
+Why a one-sided bound is enough, and so why the RH proof's whole machine (Theorems A, B, C)
+aims at an *upper* bound only. Easy to state and easy to get subtly wrong, so this one is
+built slowly. Lesson 4 is the first pass.
+
+- **Build:**
+  - Pringsheim by its proof, not its statement: $\lvert f^{(k)}(re^{i\theta})\rvert \le f^{(k)}(r)$
+    for every $k$, the radius of each re-expansion read off its coefficients (root test),
+    and the rearrangement of a double series of positive terms that turns "analytic at $R$"
+    into "converges past $R$".
+  - The cautions, one experiment each: a singularity where $f$ stays bounded
+    ($\sum z^n/n^2$ at 1); ties on other rays ($1/(1-z^k)$); signs hiding a wall ($\eta$ is
+    entire, $\zeta$ is not).
+  - Landau for Laplace transforms of positive measures (moment generating functions), then
+    for Dirichlet series.
+  - The criterion: a bound $\psi(x) - x \le Cx^\beta$ in, no zeros with real part above $\beta$
+    out; a fake zero against it; why real zeros need their own argument.
+  - The RH proof's form (`Criterion.lean`, `Landau.lean`): the weight on $n \equiv 1 \bmod q$,
+    orthogonality making every zero push the same way, the twisted family and the choice of
+    $d$, the smoothing $\sum \lambda(n)(1/n - 1/x)$ and its residues $n(s)/(\varphi(q)\,s(1-s))$.
+  - The other direction, Tauberian: Newman's contour proof of the prime number theorem
+    (analytic continuation to $\mathrm{Re}\, s \ge 1$ in, convergence out). The RH proof uses it
+    (`Lib/Analytic/Primes.lean`, a Siegel–Walfisz-type count).
+- **See:** positivity turns information about *size* into information about *where the
+  singularities are*, in one direction only; Tauberian theorems go back, and need more.
+  Riemann's $\xi$ has positive Taylor coefficients at $\tfrac12$, but that says nothing about
+  zeros on the line (lesson 4b: truncations with the same coefficients have their zeros off it).
+- **Who:** Vivanti (1893) and Pringsheim (1894); Landau (1905); D. J. Newman (1980);
+  Montgomery–Vaughan, *Multiplicative Number Theory I*, §15.1.
+
+### Side project · The de Bruijn–Newman constant
+
+- **Build:** Riemann's kernel $\Phi$ (lesson 4b); the deformation
+  $H_t(z) = \int_0^\infty e^{tu^2}\Phi(u)\cos(zu)\,du$, which runs the heat equation backwards in
+  $t$; track the zeros of $H_t$ as $t$ moves. Watch zeros collide on the real line at
+  negative $t$ and leave it as complex pairs.
+- **See:** $\Lambda$ is the smallest $t$ from which every $H_t$ has only real zeros. de Bruijn
+  (1950): $\Lambda \le \tfrac12$. RH $\iff \Lambda \le 0$. Newman (1976) conjectured
+  $\Lambda \ge 0$, "RH, if true, is only barely true"; Rodgers and Tao (2018) proved it.
+  Polymath 15 (2019): $\Lambda \le 0.22$. With RH, $\Lambda = 0$ exactly: the zeros are
+  balanced so finely that the slightest backward heat flow pushes some off the line.
+- **Who:** de Bruijn; C. M. Newman (not D. J. Newman of 12½); Rodgers and Tao; Polymath 15;
+  Csordas, Smith and Varga (the collisions, computed).
+
 ### 13 · Counting points mod p, and Hasse's bound
 
 - **Build:** $\#E(\mathbb F_p)$ by a loop over $x$ and a set of squares; $a_p = p + 1 - \#E$.
