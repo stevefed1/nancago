@@ -6,6 +6,7 @@ import sys
 from collections import defaultdict
 
 import factory as base
+import lemniscate as lem
 import stations as st
 
 
@@ -26,6 +27,7 @@ def main():
     st.gen_weber()
     st.gen_hauptmoduln()
     st.gen_ramanujan_sato(feed=[640320, 5280, 960, 396, 882, 255, 66, 1584, 300, 4096])
+    lem.gen_monomials([int(nm.split("_")[1]) for nm in lem.gen_relations()])
     groups = defaultdict(list)
     for h in base.HITS:
         groups[key(h)].append(h)

@@ -17,6 +17,7 @@ Used in the course: [Projects](../../docs/course/Projects.md) (projects 1, 7, 8,
 |---|---|
 | `factory.py` | the shared scorer, plus generators: Pisot powers, $e^{a\pi\sqrt n/b}$, $\pi$ from $\log N/\sqrt n$, Borwein-type integrals, a small grammar of expressions in 1–9, π, e |
 | `stations.py` | Weber class invariants, Hauptmoduln of Γ₀(N), Ramanujan–Sato series for 1/π |
+| `lemniscate.py` | higher-order lemniscate constants $\varpi_n = 2\int_0^1 dt/\sqrt{1-t^n}$ ($\varpi_2 = \pi$, $\varpi_4 = \varpi$; for $n = 2m$ the petal length of $r^m = \cos m\theta$): exact relations between them by `lindep` ($\varpi_6 = \tfrac{\sqrt3}{2}\varpi_3$, $\varpi_{12} = 3^{-3/4}\sqrt{2+\sqrt3}\,\varpi_4$), and monomial fits in 2, 3, 5, φ, π, where $\Gamma(1/4) \approx \sqrt{12\sqrt\pi/\varphi}$ ranks 25th and scores below 0 |
 | `merge.py` | runs every station and merges hits into `leaderboard.json`, one row per number |
 | `nearmiss.py` | the first version: partial-quotient statistics, rational near misses, the modular explanation of $e^{\pi\sqrt n}$, polynomial curves through (e, π) |
 | `zeta.py` | Apéry-like recurrences and sums for ζ(3) and ζ(5) |
@@ -36,6 +37,7 @@ Python 3 with `cypari2`, `mpmath` and `numpy` (`bases.py` and `powers.py` need o
 ```
 python3 factory.py 6 > results/factory6.json   # grammar up to cost 6
 python3 stations.py W H R > results/stations.json
+python3 lemniscate.py > results/lemniscate.json
 python3 merge.py                               # writes leaderboard.json
 python3 bases.py
 ```
